@@ -213,6 +213,12 @@ No existe un usuario con el código indicado. La ficha no se abre.
 
 **Qué hacer:** verifique el código o busque el usuario con <kbd>F4</kbd> por nombre o email. Para darlo de alta, use [Crear usuario](/administracion/crear-usuario).
 
+### `OPERATION_NOT_FOUND` {#operation-not-found}
+
+No existe una operación con el número indicado en los depósitos que el usuario consulta. La operación no se abre.
+
+**Qué hacer:** verifique el número, o búsquela en la [lista de movimientos](/operario/lista-de-movimientos) por artículo, ubicación o fecha.
+
 ### `SUPPLIER_PRODUCT_NOT_FOUND` {#supplier-product-not-found}
 
 El artículo existe, pero no está vinculado al proveedor indicado. La ficha no se abre.

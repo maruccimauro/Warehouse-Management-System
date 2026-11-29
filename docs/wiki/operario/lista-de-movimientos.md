@@ -54,4 +54,5 @@ La [lista](/primeros-pasos/listas) muestra un movimiento por fila, del más reci
 - Se ordena solo por **Fecha y hora**, de la más reciente a la más antigua o al revés.
 - La lista no cuenta el total de movimientos: se recorre por [páginas](/primeros-pasos/listas#paginas) hacia adelante y hacia atrás, y no ofrece totales.
 - La [exportación](/primeros-pasos/listas#exportar) toma hasta 5.000 movimientos; para el resto, restrinja la selección, por ejemplo por fecha.
+- Doble clic o <kbd>Enter</kbd> en una línea abre su operación en [Visualizar operación](./visualizar-operacion).
 - <kbd>F3</kbd> vuelve a la selección con los criterios cargados.

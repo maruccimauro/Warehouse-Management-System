@@ -65,6 +65,7 @@ export default defineConfig({
         items: [
           { text: 'Lista de stock (MMBE)', link: '/operario/lista-de-stock' },
           { text: 'Lista de movimientos (MB51)', link: '/operario/lista-de-movimientos' },
+          { text: 'Visualizar operación (MB03)', link: '/operario/visualizar-operacion' },
         ],
       },
       {

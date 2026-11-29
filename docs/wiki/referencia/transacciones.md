@@ -20,6 +20,7 @@ Cada pantalla del sistema es una transacción con un código, que la abre desde 
 | `ZW05` | Bloquear o desbloquear ubicación | Logística ▸ Estructura del depósito | [`locations.block`](./permisos#locations-block) | [Bloqueo de ubicaciones](/supervisor/bloqueo-de-ubicaciones) |
 | `MMBE` | Lista de stock | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Lista de stock](/operario/lista-de-stock) |
 | `MB51` | Lista de movimientos | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Lista de movimientos](/operario/lista-de-movimientos) |
+| `MB03` | Visualizar operación | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar operación](/operario/visualizar-operacion) |
 | `ZW04` | Gestionar stock mínimo | Logística ▸ Inventario | [`catalog.min_stock.manage`](./permisos#catalog-min-stock-manage) | [Gestionar stock mínimo](/supervisor/stock-minimo) |
 | `ZW42` | Modificar stock mínimo | Logística ▸ Inventario | [`catalog.min_stock.manage`](./permisos#catalog-min-stock-manage) | [Modificar stock mínimo](/supervisor/modificar-stock-minimo) |
 | `ZW43` | Visualizar stock mínimo | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar stock mínimo](/supervisor/visualizar-stock-minimo) |

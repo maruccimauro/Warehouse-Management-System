@@ -1,8 +1,16 @@
 import { z } from 'zod';
 import { api } from '@/shared/api/apiClient';
-import { cursorListPath, cursorPageSchema, type CursorListParams, type CursorPage } from '@/shared/api/listing';
+import {
+  cursorListPath,
+  cursorPageSchema,
+  listPageSchema,
+  listPath,
+  type CursorListParams,
+  type CursorPage,
+} from '@/shared/api/listing';
 
-// Libro de inventario (E3.12): líneas de GET /inventory/movements, por cursor y sin total.
+// Libro de inventario (E3.12): líneas de GET /inventory/movements, por cursor y sin total, y
+// operaciones de GET /inventory/operations y /inventory/operations/{id}.
 
 export const operationTypes = [
   'receipt',
@@ -54,6 +62,47 @@ export const movementSchema = movementLineSchema.extend({
 
 export type Movement = z.infer<typeof movementSchema>;
 
+// Línea del detalle de una operación (MB03): original, revertido y neto, en unidades.
+export const operationLineSchema = movementLineSchema.extend({
+  quantity_reversed: z.number().int(),
+  quantity_net: z.number().int(),
+});
+
+export type OperationLine = z.infer<typeof operationLineSchema>;
+
+const operationHeaderSchema = z.object({
+  id: z.number().int(),
+  number: z.string(),
+  type: operationTypeSchema,
+  warehouse_id: z.number().int(),
+  reason_code: z.string().nullable(),
+  reference_type: z.string().nullable(),
+  reference_id: z.number().int().nullable(),
+  reverses_operation_id: z.number().int().nullable(),
+  notes: z.string().nullable(),
+  performed_by: z.number().int(),
+  performed_at: z.string(),
+});
+
+export const operationSchema = operationHeaderSchema.extend({
+  warehouse_code: z.string().nullable(),
+  reference_number: z.string().nullable().optional(),
+  reverses_operation_number: z.string().nullable(),
+  performed_by_username: z.string().nullable(),
+  reversible_from_ledger: z.boolean(),
+  movements: z.array(operationLineSchema),
+  reversals: z.array(
+    z.object({
+      id: z.number().int(),
+      number: z.string(),
+      performed_by_username: z.string().nullable(),
+      performed_at: z.string(),
+    }),
+  ),
+});
+
+export type Operation = z.infer<typeof operationSchema>;
+
 // Prefijo de caché del libro: las transacciones que muevan stock (E3.17 en adelante) lo
 // invalidan junto con el de las existencias.
 export const ledgerQueryKey = ['inventory', 'ledger'] as const;
@@ -69,4 +118,43 @@ export function fetchMovements(params: CursorListParams, signal?: AbortSignal): 
   const path = `${cursorListPath('/inventory/movements', params)}&${new URLSearchParams({ timezone: browserTimeZone() }).toString()}`;
 
   return api.request('GET', path, { schema: movementPage, signal });
+}
+
+const operationHeaderPage = listPageSchema(operationHeaderSchema);
+
+// Busca una operación visible por su número; undefined si no existe o no se puede consultar
+// (REG-005: un depósito fuera del alcance no se distingue de uno inexistente).
+export async function findOperationId(number: string, signal?: AbortSignal): Promise<number | undefined> {
+  const page = await api.request(
+    'GET',
+    listPath('/inventory/operations', {
+      page: 1,
+      perPage: 1,
+      filters: { number: [{ sign: 'I', option: 'EQ', low: number }] },
+    }),
+    { schema: operationHeaderPage, signal },
+  );
+
+  return page.items[0]?.id;
+}
+
+const operationResponse = z.object({ data: operationSchema }).transform((response) => response.data);
+
+export function fetchOperation(id: number, signal?: AbortSignal): Promise<Operation> {
+  return api.request('GET', `/inventory/operations/${String(id)}`, { schema: operationResponse, signal });
+}
+
+// Número de operación como lo escribe el usuario: solo dígitos, sin los ceros a la izquierda
+// que agrega el formato de 10 posiciones.
+export function normalizeOperationNumber(text: string): string {
+  const digits = text.trim();
+
+  return /^\d+$/.test(digits) ? digits.replace(/^0+(?=\d)/, '') : digits;
+}
+
+// Enlace a una operación: MB51 abre MB03 en la operación de una línea.
+export const ledgerLinkParams = { operation: 'operation' } as const;
+
+export function operationLink(number: string): string {
+  return `/t/MB03?${new URLSearchParams({ [ledgerLinkParams.operation]: number }).toString()}`;
 }

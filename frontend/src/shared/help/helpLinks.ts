@@ -26,6 +26,7 @@ const lx03Page = 'administracion/lista-de-ubicaciones';
 const zw05Page = 'supervisor/bloqueo-de-ubicaciones';
 const mmbePage = 'operario/lista-de-stock';
 const mb51Page = 'operario/lista-de-movimientos';
+const mb03Page = 'operario/visualizar-operacion';
 const zw04Page = 'supervisor/stock-minimo';
 const zw42Page = 'supervisor/modificar-stock-minimo';
 const zw43Page = 'supervisor/visualizar-stock-minimo';
@@ -151,10 +152,11 @@ const documentedMessageCodes = [
   'SUPPLIER_PRODUCT_NOT_FOUND',
   'USER_NOT_FOUND',
   'WAREHOUSE_NOT_ASSIGNED',
+  'OPERATION_NOT_FOUND',
 ] as const;
 
 // Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
-// disponibles. La columna de código de MB51 enlaza a su explicación.
+// disponibles. La columna de código de MB51 y MB03 enlaza a su explicación.
 const documentedMovementCodes = [931, 932, 551, 552, 711, 712, 561, 562] as const;
 
 const documentedStates = {
@@ -213,6 +215,7 @@ const fixedLinks = {
   'transaction.ZW05': zw05Page,
   'transaction.MMBE': mmbePage,
   'transaction.MB51': mb51Page,
+  'transaction.MB03': mb03Page,
   'transaction.ZW04': zw04Page,
   'transaction.ZW42': zw42Page,
   'transaction.ZW43': zw43Page,
@@ -272,6 +275,7 @@ const fixedLinks = {
   ...fieldLinks('ZW05', zw05Page, ['warehouse', 'code', 'reason']),
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
   ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
+  ...fieldLinks('MB03', mb03Page, ['operation']),
   ...fieldLinks('ZW04', zw04Page, ['sku', ...minStockFields]),
   ...fieldLinks('ZW42', zw42Page, minStockFields),
   ...fieldLinks('ZW43', zw43Page, minStockFields),

@@ -1,0 +1,217 @@
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
+import { useTransactionActions } from '@/app/shell/shellActions';
+import { errorMessage, useStatusBar } from '@/app/shell/statusMessages';
+import { useInitialScreenFlow } from '@/app/shell/useInitialScreenFlow';
+import { formatDateTime } from '@/shared/format/format';
+import { FormSection } from '@/shared/ui/form/FormSection';
+import { DataGrid } from '@/shared/ui/grid/DataGrid';
+import type { GridColumn } from '@/shared/ui/grid/gridTypes';
+import { InfoNotice } from '@/shared/ui/InfoNotice';
+import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
+import { parameterValue } from '@/shared/ui/selection/selection';
+import type { SelectionField } from '@/shared/ui/selection/selectionTypes';
+import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
+import {
+  fetchOperation,
+  findOperationId,
+  ledgerLinkParams,
+  normalizeOperationNumber,
+  operationLink,
+  operationTypes,
+  type Operation,
+  type OperationLine,
+} from './movementApi';
+import { MovementCode } from './MovementCode';
+
+const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as const;
+
+// MB03: visualizar operación (E3.16). Pantalla inicial con el número de operación; con F8, la
+// cabecera (tipo, depósito, motivo, documento origen, operación que revierte, usuario y fecha),
+// los movimientos con original, revertido y neto por línea, y las reversiones. La reversión es
+// otra operación: el original no cambia y muestra cuánto se revirtió (DM-15). MB51 la abre con
+// el número de la línea; los números de la operación revertida y de las reversiones abren la
+// suya. Sin permiso propio: alcanza con el alcance de consulta (REG-005).
+export function OperationDisplayTransaction() {
+  const { t } = useTranslation('ledger');
+  const { show } = useStatusBar();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const flow = useInitialScreenFlow((operation: Operation) => operation.number);
+
+  const load = async (typed: string) => {
+    const number = normalizeOperationNumber(typed);
+
+    try {
+      const id = /^\d{1,18}$/.test(number) ? await findOperationId(number) : undefined;
+
+      if (id === undefined) {
+        show({ type: 'E', text: t('operation.notFound', { number: typed.trim() }), id: 'OPERATION_NOT_FOUND' });
+
+        return;
+      }
+
+      flow.open(await fetchOperation(id));
+    } catch (error) {
+      show(errorMessage(error, t('operation.loadFailed')));
+    }
+  };
+
+  // Abierta desde un enlace (MB51 o el número de otra operación en esta misma pantalla): la lee
+  // sin esperar F8 y quita el parámetro para que F3 vuelva a una pantalla inicial normal.
+  const linked = searchParams.get(ledgerLinkParams.operation);
+
+  useEffect(() => {
+    if (linked !== null) {
+      setSearchParams({}, { replace: true });
+      void load(linked);
+    }
+    // Solo al llegar un enlace nuevo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked]);
+
+  if (flow.target === undefined) {
+    return (
+      <OperationInitialScreen
+        initial={flow.last ?? linked ?? ''}
+        onContinue={(number) => {
+          void load(number);
+        }}
+      />
+    );
+  }
+
+  return <OperationDetail operation={flow.target} onBack={flow.close} />;
+}
+
+function OperationInitialScreen({ initial, onContinue }: { initial: string; onContinue: (number: string) => void }) {
+  const { t } = useTranslation('ledger');
+  const { show } = useStatusBar();
+
+  const fields = useMemo(
+    (): SelectionField[] => [{ kind: 'parameter', id: 'operation', label: t('fields.operation'), required: true }],
+    [t],
+  );
+  const selection = useSelectionScreen(fields, { operation: initial });
+
+  useTransactionActions({
+    execute: () => {
+      const values = selection.validate(show);
+
+      if (values !== undefined) {
+        onContinue(parameterValue(values, 'operation'));
+      }
+    },
+  });
+
+  return <SelectionScreen selection={selection} title={t('operation.initial')} onMessage={show} />;
+}
+
+function OperationLinkTo({ number }: { number: string }) {
+  return (
+    <Link to={operationLink(number)} className="underline underline-offset-2 hover:text-ink">
+      {number}
+    </Link>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-ink-muted">{label}</dt>
+      <dd>{children}</dd>
+    </>
+  );
+}
+
+function OperationDetail({ operation, onBack }: { operation: Operation; onBack: () => void }) {
+  const { t } = useTranslation('ledger');
+  const { show } = useStatusBar();
+
+  useTransactionActions({ back: onBack });
+
+  const typeLabel = (operationTypes as readonly string[]).includes(operation.type)
+    ? t(`operationTypes.${operation.type as (typeof operationTypes)[number]}`)
+    : operation.type;
+  const reason = operation.reason_code;
+  const reasonLabel = reason === null ? undefined : (reasons as readonly string[]).includes(reason) ? t(`reasons.${reason as (typeof reasons)[number]}`) : reason;
+  const reference =
+    operation.reference_type === null
+      ? undefined
+      : operation.reference_type === 'stock_adjustment'
+        ? t('referenceTypes.stock_adjustment', { number: operation.reference_number ?? String(operation.reference_id) })
+        : `${operation.reference_type} ${String(operation.reference_id)}`;
+
+  const columns = useMemo(
+    (): GridColumn<OperationLine>[] => [
+      { id: 'item_number', header: t('fields.item'), value: (row) => row.item_number, type: 'number' },
+      {
+        id: 'movement_code',
+        header: t('fields.movementCodeShort'),
+        value: (row) => row.movement_code,
+        format: (value) => String(value),
+        cell: (row) => <MovementCode code={row.movement_code} />,
+      },
+      { id: 'movement_name', header: t('fields.movementName'), value: (row) => row.movement_name },
+      { id: 'direction', header: t('fields.direction'), value: (row) => row.direction, format: (value) => t(`directions.${value === 'in' ? 'in' : 'out'}`) },
+      { id: 'sku', header: t('fields.sku'), value: (row) => row.sku },
+      { id: 'product_name', header: t('fields.productName'), value: (row) => row.product_name },
+      { id: 'location_code', header: t('fields.location'), value: (row) => row.location_code },
+      { id: 'original', header: t('fields.original'), value: (row) => Math.abs(row.delta), type: 'number', summable: true },
+      { id: 'quantity_reversed', header: t('fields.reversed'), value: (row) => row.quantity_reversed, type: 'number', summable: true },
+      { id: 'quantity_net', header: t('fields.net'), value: (row) => row.quantity_net, type: 'number', summable: true },
+      { id: 'balance_after', header: t('fields.balanceAfter'), value: (row) => row.balance_after, type: 'number' },
+    ],
+    [t],
+  );
+  const source = useMemo(() => ({ kind: 'local' as const, rows: operation.movements }), [operation.movements]);
+
+  return (
+    <div className="grid max-w-6xl gap-3">
+      <FormSection title={t('operation.header')}>
+        <dl className="grid grid-cols-[minmax(8rem,12rem)_1fr] gap-x-4 gap-y-1.5">
+          <Row label={t('fields.operation')}>{operation.number}</Row>
+          <Row label={t('fields.operationType')}>{typeLabel}</Row>
+          <Row label={t('fields.warehouse')}>{operation.warehouse_code ?? operation.warehouse_id}</Row>
+          {reasonLabel !== undefined && <Row label={t('fields.reason')}>{reasonLabel}</Row>}
+          {reference !== undefined && <Row label={t('fields.reference')}>{reference}</Row>}
+          {operation.reverses_operation_number !== null && (
+            <Row label={t('fields.reverses')}>
+              <OperationLinkTo number={operation.reverses_operation_number} />
+            </Row>
+          )}
+          <Row label={t('fields.user')}>{operation.performed_by_username ?? operation.performed_by}</Row>
+          <Row label={t('fields.performedAt')}>{formatDateTime(operation.performed_at)}</Row>
+          {operation.notes !== null && operation.notes !== '' && <Row label={t('fields.notes')}>{operation.notes}</Row>}
+        </dl>
+      </FormSection>
+
+      <DataGrid
+        label={t('operation.lines')}
+        columns={columns}
+        source={source}
+        rowKey={(row) => row.id}
+        exportName={`operacion-${operation.number}`}
+        onMessage={show}
+      />
+
+      <FormSection title={t('operation.reversals')}>
+        {operation.reversals.length === 0 ? (
+          <InfoNotice>{t('operation.noReversals')}</InfoNotice>
+        ) : (
+          <ul className="grid gap-1">
+            {operation.reversals.map((reversal) => (
+              <li key={reversal.id}>
+                <OperationLinkTo number={reversal.number} />
+                <span className="text-ink-muted">
+                  {' '}
+                  {formatDateTime(reversal.performed_at)}, {reversal.performed_by_username ?? ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </FormSection>
+    </div>
+  );
+}

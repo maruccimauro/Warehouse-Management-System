@@ -14,11 +14,56 @@
     "item": "Posición",
     "quantity": "Cantidad",
     "baseUom": "Unidad base",
-    "balanceAfter": "Saldo"
+    "balanceAfter": "Saldo",
+    "operationType": "Tipo",
+    "reason": "Motivo",
+    "notes": "Notas",
+    "performedAt": "Fecha y hora",
+    "reference": "Documento origen",
+    "reverses": "Revierte a",
+    "direction": "Dirección",
+    "original": "Original",
+    "reversed": "Revertido",
+    "net": "Neto"
+  },
+  "operationTypes": {
+    "receipt": "Recepción",
+    "putaway": "Guardado",
+    "transfer": "Transferencia",
+    "adjustment_in": "Ajuste positivo",
+    "adjustment_out": "Ajuste negativo",
+    "pick": "Picking",
+    "dispatch": "Despacho",
+    "stocktake_adjustment": "Ajuste de inventario físico",
+    "reversal": "Reversión"
+  },
+  "reasons": {
+    "damage": "Daño",
+    "loss": "Pérdida",
+    "found": "Sobrante",
+    "correction": "Corrección",
+    "initial_load": "Carga inicial"
+  },
+  "referenceTypes": {
+    "stock_adjustment": "Ajuste {{number}}"
+  },
+  "directions": {
+    "in": "Entrada",
+    "out": "Salida"
   },
   "movements": {
     "selection": "Lista de movimientos",
-    "hint": "Acote por depósito, SKU, ubicación, código de movimiento o usuario (un valor, un rango o un patrón con *) y por fecha, o ejecute con F8 sin criterios para ver los movimientos de todos los depósitos que consulta, del más reciente al más antiguo.",
+    "hint": "Acote por depósito, SKU, ubicación, código de movimiento o usuario (un valor, un rango o un patrón con *) y por fecha, o ejecute con F8 sin criterios para ver los movimientos de todos los depósitos que consulta, del más reciente al más antiguo. Doble clic en una línea abre su operación.",
     "title": "Movimientos"
+  },
+  "operation": {
+    "initial": "Visualizar operación",
+    "header": "Cabecera",
+    "lines": "Movimientos",
+    "reversals": "Reversiones",
+    "noReversals": "La operación no tiene reversiones.",
+    "reversalRow": "{{number}}, {{date}}, {{user}}",
+    "notFound": "La operación {{number}} no existe.",
+    "loadFailed": "No se pudo leer la operación."
   }
 }
