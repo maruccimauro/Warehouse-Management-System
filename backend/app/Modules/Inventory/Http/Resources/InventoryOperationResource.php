@@ -24,7 +24,7 @@ class InventoryOperationResource extends JsonResource
 {
     /**
      * Relaciones que el recurso muestra: líneas por posición, la salida antes
-     * que la entrada, con el SKU y el código de ubicación. Con prefijo, para
+     * que la entrada, con el SKU, el nombre del artículo y el código de ubicación. Con prefijo, para
      * cargarlas desde un documento ('operations.').
      *
      * @return array<int|string, string|(Closure(Relation<*, *, *>): mixed)>
@@ -33,7 +33,7 @@ class InventoryOperationResource extends JsonResource
     {
         return [
             $prefix.'movements' => fn (Relation $query) => $query->orderBy('item_number')->orderByDesc('direction')->orderBy('id'),
-            $prefix.'movements.product:id,sku',
+            $prefix.'movements.product:id,sku,name',
             $prefix.'movements.location:id,code',
         ];
     }
@@ -41,8 +41,9 @@ class InventoryOperationResource extends JsonResource
     /**
      * Relaciones del detalle (GET /inventory/operations/{id}): las líneas con
      * lo revertido de cada una (la suma de los delta de sus reversiones, como
-     * ReverseOperation::remaining), el documento origen, la operación revertida
-     * y las reversiones en orden.
+     * ReverseOperation::remaining), el nombre del artículo y el texto del
+     * código de movimiento; el depósito y el usuario por su código; el
+     * documento origen, la operación revertida y las reversiones en orden.
      *
      * @return array<int|string, string|(Closure(Relation<*, *, *>): mixed)>
      */
@@ -50,9 +51,16 @@ class InventoryOperationResource extends JsonResource
     {
         $relations = [
             ...self::relations(),
-            'movements' => fn (Relation $query) => $query->withSum('reversals', 'delta')->orderBy('item_number')->orderByDesc('direction')->orderBy('id'),
+            'movements' => function (Relation $query): void {
+                $query->withSum('reversals', 'delta');
+                StockMovement::selectMovementName($query->getQuery());
+                $query->orderBy('item_number')->orderByDesc('direction')->orderBy('id');
+            },
+            'warehouse:id,code',
+            'performer:id,username',
             'reversedOperation:id,number',
             'reversals' => fn (Relation $query) => $query->select(['id', 'number', 'reverses_operation_id', 'performed_by', 'performed_at'])->orderBy('id'),
+            'reversals.performer:id,username',
         ];
 
         // Un tipo de documento de una etapa posterior todavía no tiene modelo
@@ -76,6 +84,7 @@ class InventoryOperationResource extends JsonResource
             'number' => $this->resource->formattedNumber(),
             'type' => $this->resource->type->value,
             'warehouse_id' => $this->resource->warehouse_id,
+            'warehouse_code' => $this->whenLoaded('warehouse', fn (): ?string => $this->resource->warehouse?->code),
             'reason_code' => $this->resource->reason_code?->value,
             'reference_type' => $this->resource->reference_type,
             'reference_id' => $this->resource->reference_id,
@@ -87,6 +96,7 @@ class InventoryOperationResource extends JsonResource
             'reverses_operation_number' => $this->whenLoaded('reversedOperation', fn (): ?string => $this->resource->reversedOperation?->formattedNumber()),
             'notes' => $this->resource->notes,
             'performed_by' => $this->resource->performed_by,
+            'performed_by_username' => $this->whenLoaded('performer', fn (): ?string => $this->resource->performer?->username),
             'performed_at' => $this->resource->performed_at->toJSON(),
             'reversible_from_ledger' => $this->when($this->resource->relationLoaded('movements'), fn (): bool => $this->reversibleFromLedger()),
             'movements' => StockMovementResource::collection($this->whenLoaded('movements')),
@@ -94,6 +104,7 @@ class InventoryOperationResource extends JsonResource
                 'id' => $reversal->id,
                 'number' => $reversal->formattedNumber(),
                 'performed_by' => $reversal->performed_by,
+                'performed_by_username' => $reversal->relationLoaded('performer') ? $reversal->performer?->username : null,
                 'performed_at' => $reversal->performed_at->toJSON(),
             ])->all()),
         ];

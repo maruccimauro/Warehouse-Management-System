@@ -7249,19 +7249,6 @@
                         }
                     },
                     {
-                        "name": "filter[movement_code][]",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "integer",
-                                "minimum": 100,
-                                "maximum": 999
-                            }
-                        }
-                    },
-                    {
                         "name": "filter[performed_by][]",
                         "in": "query",
                         "required": true,
@@ -7291,6 +7278,32 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "warehouse_code": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "$ref": "#/components/schemas/SelectionOption"
+                                            },
+                                            "low": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            },
+                                            "high": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
                                 "sku": {
                                     "type": "array",
                                     "items": {
@@ -7318,6 +7331,71 @@
                                     }
                                 },
                                 "location_code": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "$ref": "#/components/schemas/SelectionOption"
+                                            },
+                                            "low": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            },
+                                            "high": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
+                                "movement_code": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "type": "string",
+                                                "description": "Operador de una entrada de FilterMode::Selection, con los c\u00f3digos de OPTION de un SELECT-OPTIONS de SAP. CP y NP comparan con un patr\u00f3n en el que * reemplaza cualquier cantidad de caracteres (E2.12, D3); el resto del valor se busca literal y sin distinguir may\u00fasculas. + y # de SAP no se admiten.\n",
+                                                "enum": [
+                                                    "EQ",
+                                                    "NE",
+                                                    "GT",
+                                                    "GE",
+                                                    "LT",
+                                                    "LE",
+                                                    "BT",
+                                                    "NB"
+                                                ]
+                                            },
+                                            "low": {
+                                                "type": "integer",
+                                                "minimum": 100,
+                                                "maximum": 999
+                                            },
+                                            "high": {
+                                                "type": "integer",
+                                                "minimum": 100,
+                                                "maximum": 999
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
+                                "username": {
                                     "type": "array",
                                     "items": {
                                         "type": "object",
@@ -11002,6 +11080,9 @@
                     "warehouse_id": {
                         "type": "integer"
                     },
+                    "warehouse_code": {
+                        "type": "string"
+                    },
                     "reason_code": {
                         "type": [
                             "string",
@@ -11052,6 +11133,9 @@
                     "performed_by": {
                         "type": "integer"
                     },
+                    "performed_by_username": {
+                        "type": "string"
+                    },
                     "performed_at": {
                         "type": [
                             "string",
@@ -11081,6 +11165,12 @@
                                 "performed_by": {
                                     "type": "integer"
                                 },
+                                "performed_by_username": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
                                 "performed_at": {
                                     "type": [
                                         "string",
@@ -11092,6 +11182,7 @@
                                 "id",
                                 "number",
                                 "performed_by",
+                                "performed_by_username",
                                 "performed_at"
                             ]
                         }
@@ -13223,8 +13314,14 @@
                             "null"
                         ]
                     },
+                    "performed_by_username": {
+                        "type": "string"
+                    },
                     "warehouse_id": {
                         "type": "integer"
+                    },
+                    "warehouse_code": {
+                        "type": "string"
                     },
                     "item_number": {
                         "type": "integer"
@@ -13238,6 +13335,18 @@
                             "null"
                         ]
                     },
+                    "product_name": {
+                        "description": "En la lista sale de la consulta; en el detalle, del art\u00edculo cargado con su nombre.",
+                        "anyOf": [
+                            {},
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "base_uom_code": {
+                        "type": "string"
+                    },
                     "location_id": {
                         "type": "integer"
                     },
@@ -13249,6 +13358,9 @@
                     },
                     "movement_code": {
                         "type": "integer"
+                    },
+                    "movement_name": {
+                        "type": "string"
                     },
                     "direction": {
                         "type": "string",

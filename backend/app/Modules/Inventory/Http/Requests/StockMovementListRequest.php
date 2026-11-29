@@ -14,8 +14,12 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
  * los depósitos visibles (REG-005), sin permiso propio, para la lista de
  * movimientos (E3.16). Pagina por cursor sobre (created_at, id), sin total,
  * porque el libro crece sin límite. Criterios: depósito como selección
- * múltiple, artículo (id o SKU), ubicación (id o código), código de
- * movimiento, usuario de la operación, operación y día del movimiento.
+ * múltiple o código con criterio de selección, artículo (id o SKU),
+ * ubicación (id o código), código de movimiento con criterio de selección,
+ * usuario de la operación (id o código de usuario), operación y día del
+ * movimiento. Cada línea suma el código del depósito, el nombre del artículo,
+ * su unidad base, el texto del código de movimiento y el código del usuario,
+ * para que la lista de movimientos (MB51) los muestre sin otra consulta.
  */
 class StockMovementListRequest extends ListRequest
 {
@@ -28,12 +32,14 @@ class StockMovementListRequest extends ListRequest
     {
         return [
             'warehouse_id' => FilterMode::In,
+            'warehouse_code' => FilterMode::Selection,
             'product_id' => FilterMode::In,
             'sku' => FilterMode::Selection,
             'location_id' => FilterMode::In,
             'location_code' => FilterMode::Selection,
-            'movement_code' => FilterMode::In,
+            'movement_code' => FilterMode::Selection,
             'performed_by' => FilterMode::In,
+            'username' => FilterMode::Selection,
             'operation_id' => FilterMode::Exact,
             'created_at' => FilterMode::Selection,
         ];
@@ -45,6 +51,8 @@ class StockMovementListRequest extends ListRequest
             'sku' => 'products.sku',
             'location_code' => 'locations.code',
             'performed_by' => 'inventory_operations.performed_by',
+            'username' => 'users.username',
+            'warehouse_code' => 'warehouses.code',
         ];
     }
 
@@ -76,8 +84,9 @@ class StockMovementListRequest extends ListRequest
     }
 
     /**
-     * Las tablas unidas sirven a los criterios; lo que se muestra de ellas se
-     * carga con las relaciones de StockMovementResource::listRelations().
+     * Las tablas unidas sirven a los criterios y a las columnas de la lista;
+     * el resto se carga con las relaciones de
+     * StockMovementResource::listRelations().
      *
      * @return CursorPaginator<int, StockMovement>
      */
@@ -88,8 +97,19 @@ class StockMovementListRequest extends ListRequest
             ->join('inventory_operations', 'inventory_operations.id', '=', 'stock_movements.operation_id')
             ->join('products', 'products.id', '=', 'stock_movements.product_id')
             ->join('locations', 'locations.id', '=', 'stock_movements.location_id')
-            ->select('stock_movements.*')
+            ->join('warehouses', 'warehouses.id', '=', 'stock_movements.warehouse_id')
+            ->join('users', 'users.id', '=', 'inventory_operations.performed_by')
+            ->join('units_of_measure', 'units_of_measure.id', '=', 'products.base_uom_id')
+            ->select([
+                'stock_movements.*',
+                'warehouses.code as warehouse_code',
+                'products.name as product_name',
+                'units_of_measure.code as base_uom_code',
+                'users.username as performed_by_username',
+            ])
             ->with(StockMovementResource::listRelations());
+
+        StockMovement::selectMovementName($query);
 
         return $this->cursorPaginate($query);
     }

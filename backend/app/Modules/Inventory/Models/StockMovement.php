@@ -8,6 +8,7 @@ use App\Modules\Inventory\Models\Concerns\WrittenOnlyByStockLedger;
 use App\Modules\Warehouse\Models\Concerns\ScopedByWarehouse;
 use App\Modules\Warehouse\Models\Location;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -111,6 +112,28 @@ class StockMovement extends Model
     public function reversals(): HasMany
     {
         return $this->hasMany(self::class, 'reverses_movement_id');
+    }
+
+    /**
+     * Suma movement_name, el texto del código de movimiento de la línea, con
+     * una subconsulta al catálogo por código y dirección: movement_types
+     * tiene clave compuesta y Eloquent no la carga como relación. Sin columnas
+     * previas selecciona antes la línea entera, porque addSelect sola dejaría
+     * solo la subconsulta. Recibe el builder de una consulta de líneas, sea la
+     * lista de movimientos o la relación de una operación.
+     *
+     * @param  Builder<covariant Model>  $query
+     */
+    public static function selectMovementName(Builder $query): void
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select('stock_movements.*');
+        }
+
+        $query->addSelect(['movement_name' => MovementType::query()
+            ->select('name')
+            ->whereColumn('movement_types.code', 'stock_movements.movement_code')
+            ->whereColumn('movement_types.direction', 'stock_movements.direction')]);
     }
 
     public function movementType(): ?MovementType

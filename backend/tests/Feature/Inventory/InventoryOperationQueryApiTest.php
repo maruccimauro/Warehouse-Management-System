@@ -129,6 +129,12 @@ describe('show', function () {
             ->assertJsonPath('data.reverses_operation_number', null)
             ->assertJsonPath('data.reversals.0.number', $first->formattedNumber())
             ->assertJsonPath('data.reversals.1.number', $second->formattedNumber())
+            ->assertJsonPath('data.reversals.0.performed_by_username', $this->admin->username)
+            ->assertJsonPath('data.warehouse_code', 'CENTRAL')
+            ->assertJsonPath('data.performed_by_username', $this->admin->username)
+            ->assertJsonPath('data.movements.0.product_name', $this->bolt->name)
+            ->assertJsonPath('data.movements.0.movement_name', 'Transferencia, salida')
+            ->assertJsonPath('data.movements.1.movement_name', 'Transferencia, entrada')
             ->assertJsonCount(4, 'data.movements');
 
         $lines = array_map(

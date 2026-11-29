@@ -89,6 +89,12 @@ it('lists the lines of the visible warehouses, newest first, with their operatio
         ->assertJsonPath('data.0.operation_type', 'transfer')
         ->assertJsonPath('data.0.performed_by', $this->admin->id)
         ->assertJsonPath('data.0.warehouse_id', $this->central->id)
+        ->assertJsonPath('data.0.warehouse_code', 'CENTRAL')
+        ->assertJsonPath('data.0.product_name', $this->bolt->name)
+        ->assertJsonPath('data.0.base_uom_code', $this->bolt->baseUom->code)
+        ->assertJsonPath('data.0.movement_name', 'Transferencia, entrada')
+        ->assertJsonPath('data.1.movement_name', 'Transferencia, salida')
+        ->assertJsonPath('data.0.performed_by_username', $this->admin->username)
         ->assertJsonPath('data.0.balance_after', 6)
         ->assertJsonPath('data.0.direction', 'in');
 });
@@ -106,18 +112,29 @@ it('walks the ledger forward and back by cursor without repeating or skipping li
 it('filters by warehouse, item, location, movement code, user and operation', function () {
     $this->actingAs(userWithAccess(null)->givePermissionTo(Permission::WarehousesViewAll->value));
 
-    $sku = http_build_query(['filter' => ['sku' => [['option' => 'EQ', 'low' => 'TUE-M8']]]]);
-    $location = http_build_query(['filter' => ['location_code' => [['option' => 'CP', 'low' => 'B-*']]]]);
+    $selection = fn (string $field, array ...$entries): string => http_build_query(['filter' => [$field => $entries]]);
+    $sku = $selection('sku', ['option' => 'EQ', 'low' => 'TUE-M8']);
+    $location = $selection('location_code', ['option' => 'CP', 'low' => 'B-*']);
 
     expect(listedMovements("filter[warehouse_id][]={$this->north->id}"))->toBe(['561 TOR-M8@N-01-01 3'])
+        ->and(listedMovements($selection('warehouse_code', ['option' => 'CP', 'low' => 'NOR*'])))->toBe(['561 TOR-M8@N-01-01 3'])
+        ->and(listedMovements($selection('movement_code', ['option' => 'BT', 'low' => '900', 'high' => '999'])))->toBe(['931 TOR-M8@B-01-01 6', '931 TOR-M8@A-01-01 -6'])
+        ->and(listedMovements($selection('movement_code', ['sign' => 'E', 'option' => 'EQ', 'low' => '561'])))->toBe(['931 TOR-M8@B-01-01 6', '931 TOR-M8@A-01-01 -6'])
+        ->and(listedMovements($selection('username', ['option' => 'EQ', 'low' => $this->admin->username])))->toHaveCount(5)
+        ->and(listedMovements($selection('username', ['option' => 'EQ', 'low' => 'NADIE'])))->toBe([])
         ->and(listedMovements($sku))->toBe(['561 TUE-M8@A-01-01 8'])
         ->and(listedMovements("filter[product_id][]={$this->nut->id}"))->toBe(['561 TUE-M8@A-01-01 8'])
         ->and(listedMovements($location))->toBe(['931 TOR-M8@B-01-01 6'])
         ->and(listedMovements("filter[location_id][]={$this->b->id}"))->toBe(['931 TOR-M8@B-01-01 6'])
-        ->and(listedMovements('filter[movement_code][]=931'))->toBe(['931 TOR-M8@B-01-01 6', '931 TOR-M8@A-01-01 -6'])
         ->and(listedMovements("filter[performed_by][]={$this->admin->id}"))->toHaveCount(5)
         ->and(listedMovements("filter[performed_by][]={$this->admin->id}0"))->toBe([])
         ->and(listedMovements("filter[operation_id]={$this->load->id}&sort=created_at"))->toBe(['561 TOR-M8@A-01-01 10', '561 TUE-M8@A-01-01 8']);
+});
+
+it('rejects a movement code that is not a number', function () {
+    $this->getJson('/api/v1/inventory/movements?'.http_build_query(['filter' => ['movement_code' => [['option' => 'CP', 'low' => '9*']]]]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['filter.movement_code.0.option'], 'errors');
 });
 
 it('returns nothing for a warehouse outside the query scope', function () {
