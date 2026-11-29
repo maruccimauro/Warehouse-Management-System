@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
+use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\ReservationStatus;
@@ -32,9 +33,9 @@ use LogicException;
 
 /**
  * Motor del libro de inventario (ADR-002): la única clase que escribe en
- * stocks y stock_movements. Las Actions de negocio arman un OperationDraft y
- * lo contabilizan con apply, dentro de su propia transacción
- * (DB::transaction(..., attempts: 3), ADR-004).
+ * stocks, stock_movements y stock_reservations. Las Actions de negocio arman
+ * un OperationDraft y lo contabilizan con apply, dentro de su propia
+ * transacción (DB::transaction(..., attempts: 3), ADR-004).
  *
  * Bloquea en el orden global de ADR-003: depósito (nivel 0), artículos con
  * FOR SHARE (REG-017, fuera de los niveles), ubicaciones por id (nivel 3),
@@ -45,13 +46,18 @@ use LogicException;
  *
  * Un borrador mal armado (sin líneas, delta cero, código que no corresponde
  * al tipo) es un error de programación de la Action: LogicException, 500.
+ *
+ * Las reservas (E3.07) siguen el mismo orden sin mover stock: reserve crea
+ * reservas y suma quantity_reserved; release las libera y lo resta. Las dos
+ * trabajan en lote, para que un documento con varias líneas bloquee todas sus
+ * existencias por id en una sola consulta y no en el orden de sus líneas.
  */
 final class StockLedger
 {
     /** Mayor posición que admite stock_movements.item_number (SMALLINT). */
     public const MAX_ITEM_NUMBER = 32767;
 
-    /** Profundidad de contabilización: habilita la escritura de Stock y StockMovement. */
+    /** Profundidad de escritura del motor: habilita Stock, StockMovement y StockReservation. */
     private static int $applying = 0;
 
     public function __construct(
@@ -60,7 +66,7 @@ final class StockLedger
     ) {}
 
     /**
-     * Si hay una contabilización en curso; lo consulta WrittenOnlyByStockLedger.
+     * Si el motor está escribiendo; lo consulta WrittenOnlyByStockLedger.
      */
     public static function isApplying(): bool
     {
@@ -83,13 +89,7 @@ final class StockLedger
 
         $this->checkAvailability($draft, $stocks, $products, $locations);
 
-        self::$applying++;
-
-        try {
-            $operation = $this->record($draft, $stocks, $reservations);
-        } finally {
-            self::$applying--;
-        }
+        $operation = self::writing(fn (): InventoryOperation => $this->record($draft, $stocks, $reservations));
 
         $this->audit->record('inventory_operation.created', $operation, $operation->warehouse_id, null, [
             'number' => $operation->number,
@@ -102,6 +102,234 @@ final class StockLedger
         ], $operation->id);
 
         return $operation;
+    }
+
+    /**
+     * Reserva stock para los documentos de las líneas (INV-005). Bloquea el
+     * depósito (nivel 0), las ubicaciones con FOR SHARE por id (nivel 3) y las
+     * existencias con FOR UPDATE por id en una sola consulta (nivel 4), y
+     * valida bajo bloqueo: ubicación activa (INV-009) y disponible suficiente
+     * para todo lo que el lote reserva sobre cada existencia. Lo que falta es
+     * RESERVED_STOCK_NOT_AVAILABLE si el físico sin bloquear alcanza, e
+     * INSUFFICIENT_STOCK si no, como en un retiro. Una existencia que no
+     * existe no tiene stock: no se crea.
+     *
+     * No valida el estado del artículo: una reserva no es un movimiento, y el
+     * documento que la pide aplica REG-017 a su propia alta. Tampoco rechaza
+     * las ubicaciones de sistema: PACKING y RECEPCION se reservan (pick y
+     * solicitud de guardado).
+     *
+     * @param  list<ReservationLine>  $lines
+     * @return Collection<int, StockReservation> En el orden de las líneas
+     *
+     * @throws LocationBlocked
+     * @throws ReservedStockNotAvailable
+     * @throws InsufficientStock
+     */
+    public function reserve(int $warehouseId, array $lines, int $createdBy): Collection
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('StockLedger::reserve se invoca dentro de la transacción de la Action.');
+        }
+
+        if ($lines === []) {
+            throw new LogicException('Una reserva tiene al menos una línea.');
+        }
+
+        /** @var array<string, array{int, int, int}> $requested artículo, ubicación y cantidad por existencia */
+        $requested = [];
+
+        foreach ($lines as $line) {
+            if ($line->quantity <= 0) {
+                throw new LogicException('Una reserva compromete una cantidad mayor que cero.');
+            }
+
+            $key = self::stockKey($line->productId, $line->locationId);
+            $requested[$key] = [$line->productId, $line->locationId, ($requested[$key][2] ?? 0) + $line->quantity];
+        }
+
+        ($this->lockActiveWarehouse)($warehouseId);
+        $locations = $this->lockReservedLocations($warehouseId, $lines);
+        $stocks = self::lockExistingStocks($warehouseId, array_map(fn (array $entry): array => [$entry[0], $entry[1]], array_values($requested)));
+
+        foreach ($requested as $key => [$productId, $locationId, $quantity]) {
+            $stock = $stocks->get($key);
+
+            if ($stock !== null && $quantity <= $stock->quantity_available) {
+                continue;
+            }
+
+            $stock ??= new Stock(['warehouse_id' => $warehouseId, 'product_id' => $productId, 'location_id' => $locationId]);
+            $product = Product::query()->findOrFail($productId);
+            /** @var Location $location */
+            $location = $locations->get($locationId);
+
+            throw $quantity <= $stock->quantity_on_hand - $stock->quantity_blocked
+                ? new ReservedStockNotAvailable($stock, $product, $location, $quantity)
+                : new InsufficientStock($stock, $product, $location, $quantity);
+        }
+
+        /** @var Collection<int, StockReservation> $reservations */
+        $reservations = self::writing(function () use ($lines, $stocks, $createdBy): Collection {
+            $created = new Collection;
+
+            foreach ($lines as $line) {
+                $stock = self::stockOf($stocks, $line->productId, $line->locationId);
+                $stock->quantity_reserved += $line->quantity;
+
+                $created->push(StockReservation::query()->create([
+                    'stock_id' => $stock->id,
+                    'reference_type' => $line->referenceType,
+                    'reference_id' => $line->referenceId,
+                    'quantity' => $line->quantity,
+                    'created_by' => $createdBy,
+                ]));
+            }
+
+            $stocks->each(fn (Stock $stock): bool => $stock->save());
+
+            return $created;
+        });
+
+        foreach ($reservations as $reservation) {
+            $this->audit->record('stock_reservation.created', $reservation, $warehouseId, null, self::reservationAudit($reservation));
+        }
+
+        return $reservations;
+    }
+
+    /**
+     * Libera reservas activas enteras (DM-12): pasan a released y su cantidad
+     * deja de estar comprometida. Para reservar menos se libera y se vuelve a
+     * reservar por el saldo; lo consumido lo resuelve apply al retirar.
+     *
+     * Lee las reservas sin bloqueo para conocer sus existencias (stock_id no
+     * cambia), bloquea el depósito, las existencias por id y después las
+     * reservas por id, y recién entonces exige que sigan activas. Una reserva
+     * que no está activa es un error del documento, que la eligió bajo su
+     * propio bloqueo: LogicException. No valida ubicaciones ni artículos:
+     * liberar siempre se admite, también en una ubicación bloqueada.
+     *
+     * @param  list<int>  $reservationIds
+     * @return Collection<int, StockReservation> Ordenadas por id
+     */
+    public function release(array $reservationIds): Collection
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('StockLedger::release se invoca dentro de la transacción de la Action.');
+        }
+
+        $ids = array_values(array_unique($reservationIds));
+        sort($ids);
+
+        if ($ids === [] || count($ids) !== count($reservationIds)) {
+            throw new LogicException('Una liberación indica al menos una reserva, cada una una sola vez.');
+        }
+
+        $preview = StockReservation::query()->whereKey($ids)->with('stock')->get();
+
+        if ($preview->count() !== count($ids)) {
+            throw (new ModelNotFoundException)->setModel(StockReservation::class, array_values(array_diff($ids, $preview->modelKeys())));
+        }
+
+        $warehouseIds = $preview->map(fn (StockReservation $reservation): int => (int) $reservation->stock?->warehouse_id)->unique();
+
+        if ($warehouseIds->count() !== 1) {
+            throw new LogicException('Una liberación es de reservas de un mismo depósito.');
+        }
+
+        $warehouseId = (int) $warehouseIds->first();
+
+        ($this->lockActiveWarehouse)($warehouseId);
+        $stockIds = $preview->pluck('stock_id')->unique()->sort()->values()->all();
+        $stocks = Stock::query()->whereKey($stockIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $reservations = StockReservation::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+
+        foreach ($reservations as $reservation) {
+            if ($reservation->status !== ReservationStatus::Active) {
+                throw new LogicException("La reserva {$reservation->id} no está activa.");
+            }
+        }
+
+        $now = Carbon::now();
+
+        self::writing(function () use ($reservations, $stocks, $now): void {
+            foreach ($reservations as $reservation) {
+                /** @var Stock $stock */
+                $stock = $stocks->get($reservation->stock_id);
+                $stock->quantity_reserved -= $reservation->quantity;
+                $reservation->forceFill(['status' => ReservationStatus::Released, 'resolved_at' => $now])->save();
+            }
+
+            $stocks->each(fn (Stock $stock): bool => $stock->save());
+        });
+
+        foreach ($reservations as $reservation) {
+            $this->audit->record('stock_reservation.released', $reservation, $warehouseId, ['status' => ReservationStatus::Active->value], [
+                ...self::reservationAudit($reservation),
+                'status' => ReservationStatus::Released->value,
+            ]);
+        }
+
+        return $reservations;
+    }
+
+    /**
+     * Habilita la escritura de los modelos del libro mientras corre $write.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $write
+     * @return T
+     */
+    private static function writing(callable $write): mixed
+    {
+        self::$applying++;
+
+        try {
+            return $write();
+        } finally {
+            self::$applying--;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function reservationAudit(StockReservation $reservation): array
+    {
+        return [
+            'stock_id' => $reservation->stock_id,
+            'reference_type' => $reservation->reference_type->value,
+            'reference_id' => $reservation->reference_id,
+            'quantity' => $reservation->quantity,
+        ];
+    }
+
+    /**
+     * Ubicaciones de las reservas con FOR SHARE por id (nivel 3), activas.
+     *
+     * @param  list<ReservationLine>  $lines
+     * @return Collection<int, Location>
+     */
+    private function lockReservedLocations(int $warehouseId, array $lines): Collection
+    {
+        $ids = array_values(array_unique(array_map(fn (ReservationLine $line): int => $line->locationId, $lines)));
+        sort($ids);
+
+        $locations = self::locationsOf($warehouseId, $ids)->orderBy('id')->sharedLock()->get()->keyBy('id');
+
+        if ($locations->count() !== count($ids)) {
+            throw (new ModelNotFoundException)->setModel(Location::class, array_values(array_diff($ids, $locations->keys()->all())));
+        }
+
+        foreach ($locations as $location) {
+            if ($location->status !== LocationStatus::Active) {
+                throw new LocationBlocked($location);
+            }
+        }
+
+        return $locations;
     }
 
     /**
@@ -334,8 +562,20 @@ final class StockLedger
             $bindings,
         );
 
+        return self::lockExistingStocks($draft->warehouseId, $pairs);
+    }
+
+    /**
+     * Existencias sin lote de los pares [artículo, ubicación], con FOR UPDATE
+     * por id en una sola consulta (nivel 4). Las que no existen no aparecen.
+     *
+     * @param  list<array{int, int}>  $pairs
+     * @return Collection<string, Stock>
+     */
+    private static function lockExistingStocks(int $warehouseId, array $pairs): Collection
+    {
         return Stock::query()
-            ->where('warehouse_id', $draft->warehouseId)
+            ->where('warehouse_id', $warehouseId)
             ->whereNull('lot_id')
             ->where(function (Builder $query) use ($pairs): void {
                 foreach ($pairs as [$productId, $locationId]) {
@@ -402,7 +642,7 @@ final class StockLedger
                 continue;
             }
 
-            $stock = self::stockOf($stocks, $line);
+            $stock = self::stockOf($stocks, $line->productId, $line->locationId);
             $requested = -$line->delta;
 
             if ($requested <= $stock->quantity_available) {
@@ -461,7 +701,7 @@ final class StockLedger
         $movements = new Collection;
 
         foreach ($lines as [$line, $itemNumber]) {
-            $stock = self::stockOf($stocks, $line);
+            $stock = self::stockOf($stocks, $line->productId, $line->locationId);
             $reservation = $line->reservationId !== null ? $reservations->get($line->reservationId) : null;
 
             $stock->quantity_on_hand += $line->delta;
@@ -502,9 +742,9 @@ final class StockLedger
     /**
      * @param  Collection<string, Stock>  $stocks
      */
-    private static function stockOf(Collection $stocks, MovementLine $line): Stock
+    private static function stockOf(Collection $stocks, int $productId, int $locationId): Stock
     {
-        return $stocks->get(self::stockKey($line->productId, $line->locationId))
+        return $stocks->get(self::stockKey($productId, $locationId))
             ?? throw new LogicException('La existencia de la línea no quedó bloqueada.');
     }
 

@@ -6,8 +6,10 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
+use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\OperationType;
+use App\Modules\Inventory\Enums\ReservationReference;
 use App\Modules\Inventory\Enums\ReservationStatus;
 use App\Modules\Inventory\Exceptions\InsufficientStock;
 use App\Modules\Inventory\Exceptions\LocationBlocked;
@@ -96,6 +98,13 @@ function ledgerRemoval(Product $product, Location $location, int $quantity): Ope
     return ledgerDraft(OperationType::AdjustmentOut, [
         new MovementLine($product->id, $location->id, 711, -$quantity),
     ], ['reason' => AdjustmentReason::Loss]);
+}
+
+function ledgerReserve(Product $product, Location $location, int $quantity): StockReservation
+{
+    return DB::transaction(fn () => app(StockLedger::class)->reserve(test()->warehouse->id, [
+        new ReservationLine($product->id, $location->id, $quantity, ReservationReference::CustomerOrderItem, 1),
+    ], test()->user->id))->sole();
 }
 
 function ledgerOnHand(Product $product, Location $location): int
@@ -323,14 +332,7 @@ describe('availability (INV-001, INV-005)', function () {
     });
 
     it('consumes a reservation whole: takes what is removed and releases the rest', function () {
-        DB::table('stocks')->where('id', $this->stock->id)->update(['quantity_reserved' => 6]);
-        $reservation = StockReservation::query()->create([
-            'stock_id' => $this->stock->id,
-            'reference_type' => 'customer_order_item',
-            'reference_id' => 1,
-            'quantity' => 6,
-            'created_by' => $this->user->id,
-        ]);
+        $reservation = ledgerReserve($this->product, $this->a, 6);
 
         $operation = ledgerPost(ledgerDraft(OperationType::Dispatch, [
             new MovementLine($this->product->id, $this->a->id, 601, -4, reservationId: $reservation->id),
@@ -348,15 +350,11 @@ describe('availability (INV-001, INV-005)', function () {
     });
 
     it('rejects a reservation that does not cover the withdrawal or is not active', function (ReservationStatus $status, int $quantity) {
-        $reservation = StockReservation::query()->create([
-            'stock_id' => $this->stock->id,
-            'reference_type' => 'customer_order_item',
-            'reference_id' => 1,
-            'quantity' => 3,
-            'status' => $status,
-            'resolved_at' => $status === ReservationStatus::Active ? null : now(),
-            'created_by' => $this->user->id,
-        ]);
+        $reservation = ledgerReserve($this->product, $this->a, 3);
+
+        if ($status === ReservationStatus::Released) {
+            DB::transaction(fn () => app(StockLedger::class)->release([$reservation->id]));
+        }
 
         $error = ledgerRejection(ledgerDraft(OperationType::Dispatch, [
             new MovementLine($this->product->id, $this->a->id, 601, -$quantity, reservationId: $reservation->id),
@@ -400,7 +398,7 @@ describe('reversals', function () {
 });
 
 describe('single write path (ADR-002)', function () {
-    it('rejects writing a stock row or a movement outside StockLedger', function (Closure $write) {
+    it('rejects writing a stock row, a movement or a reservation outside StockLedger', function (Closure $write) {
         ledgerLoad($this->product, $this->a, 1);
 
         $write->call($this);
@@ -408,5 +406,6 @@ describe('single write path (ADR-002)', function () {
         'stock save' => [fn () => Stock::query()->firstOrFail()->forceFill(['quantity_on_hand' => 99])->save()],
         'stock create' => [fn () => Stock::query()->create(['warehouse_id' => $this->warehouse->id, 'location_id' => $this->b->id, 'product_id' => $this->product->id])],
         'movement create' => [fn () => StockMovement::query()->create(['operation_id' => 1])],
+        'reservation create' => [fn () => StockReservation::query()->create(['stock_id' => Stock::query()->firstOrFail()->id, 'reference_type' => 'putaway_task', 'reference_id' => 1, 'quantity' => 1, 'created_by' => $this->user->id])],
     ])->throws(LogicException::class, 'solo desde StockLedger');
 });

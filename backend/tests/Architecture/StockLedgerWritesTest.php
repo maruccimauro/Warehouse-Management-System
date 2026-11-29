@@ -2,16 +2,16 @@
 
 /*
 | Única puerta de escritura sobre el stock (ADR-002, E3.03): ninguna clase
-| fuera de StockLedger escribe en stocks ni en stock_movements. Los save() y
-| delete() de los modelos los frena en ejecución WrittenOnlyByStockLedger;
-| esta prueba busca en el código lo que no pasa por los eventos del modelo:
-| DB::table, SQL directo, escrituras masivas del query builder y las
-| variantes que no disparan eventos.
+| fuera de StockLedger escribe en stocks, stock_movements ni stock_reservations
+| (E3.07). Los save() y delete() de los modelos los frena en ejecución
+| WrittenOnlyByStockLedger; esta prueba busca en el código lo que no pasa por
+| los eventos del modelo: DB::table, SQL directo, escrituras masivas del query
+| builder y las variantes que no disparan eventos.
 */
 
-const LEDGER_TABLES = 'stocks|stock_movements';
+const LEDGER_TABLES = 'stocks|stock_movements|stock_reservations';
 
-const LEDGER_MODELS = 'Stock|StockMovement';
+const LEDGER_MODELS = 'Stock|StockMovement|StockReservation';
 
 /**
  * Escrituras sobre las tablas del libro que encuentra en el texto de un archivo.
@@ -58,7 +58,7 @@ it('finds the writes of StockLedger itself, so the search is not blind', functio
         ->and(ledgerWritesIn("Stock::query()->where('id', 1)->sum('quantity_on_hand');"))->toBeEmpty();
 });
 
-it('writes stocks and stock_movements only from StockLedger', function () {
+it('writes stocks, stock_movements and stock_reservations only from StockLedger', function () {
     $root = ledgerApplicationRoot();
     $allowed = [
         $root.'/Modules/Inventory/Services/StockLedger.php',

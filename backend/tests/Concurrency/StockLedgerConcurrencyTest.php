@@ -15,6 +15,7 @@ use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\Stock;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\Warehouse\Enums\ZoneType;
 use App\Modules\Warehouse\Models\Location;
@@ -105,6 +106,42 @@ it('lets exactly as many withdrawals as the stock covers (INV-001)', function ()
     expect(concurrentOutcomes($results))->toBe(['INSUFFICIENT_STOCK' => 40, 'ok' => 10])
         ->and(concurrentOnHand($this->product, $this->a))->toBe(0)
         ->and(InventoryOperation::query()->where('type', OperationType::AdjustmentOut)->count())->toBe(10)
+        ->and(concurrentLedgerBalances())->toBeTrue();
+});
+
+it('never reserves more than the available stock for simultaneous orders (INV-005)', function () {
+    concurrentLoad($this->user->id, $this->product, $this->a, 10);
+    $payloads = [];
+
+    for ($i = 1; $i <= 10; $i++) {
+        $payloads[] = [...$this->base, 'location' => $this->a->id, 'quantity' => 3, 'reference' => $i];
+    }
+
+    $results = ConcurrentRun::scenario('reserve', $payloads);
+    $stock = Stock::query()->where('location_id', $this->a->id)->sole();
+
+    expect(concurrentOutcomes($results))->toBe(['RESERVED_STOCK_NOT_AVAILABLE' => 7, 'ok' => 3])
+        ->and($stock->quantity_reserved)->toBe(9)
+        ->and((int) StockReservation::query()->where('stock_id', $stock->id)->sum('quantity'))->toBe(9);
+});
+
+it('lets reservations and free withdrawals of the same stock take no more than it has together (INV-005)', function () {
+    concurrentLoad($this->user->id, $this->product, $this->a, 10);
+    $payloads = [];
+
+    for ($i = 1; $i <= 12; $i++) {
+        $payloads[] = [...$this->base, 'location' => $this->a->id, 'quantity' => 2, 'reference' => $i, 'withdraw' => $i % 2];
+    }
+
+    $results = ConcurrentRun::scenario('reserve-or-withdraw', $payloads);
+    $stock = Stock::query()->where('location_id', $this->a->id)->sole();
+    $outcomes = concurrentOutcomes($results);
+
+    expect($outcomes['ok'] ?? 0)->toBe(5)
+        ->and(array_sum($outcomes))->toBe(12)
+        ->and($stock->quantity_reserved + (10 - $stock->quantity_on_hand))->toBe(10)
+        ->and($stock->quantity_available)->toBe(0)
+        ->and($stock->quantity_reserved)->toBe((int) StockReservation::query()->where('stock_id', $stock->id)->sum('quantity'))
         ->and(concurrentLedgerBalances())->toBeTrue();
 });
 

@@ -62,9 +62,9 @@ Las invariantes son condiciones que el sistema garantiza en todo momento, sin ex
 | - | - |
 | Enunciado | Un retiro solo puede usar stock disponible, salvo que consuma explícitamente una reserva existente (picking, baja por daño en PACKING y despacho del pedido que la creó, y la solicitud de guardado que comprometió el stock de su origen) |
 | Garantía en base de datos | `CHECK (quantity_reserved + quantity_blocked <= quantity_on_hand)` |
-| Garantía en aplicación | `StockLedger` distingue líneas que consumen reservas de líneas libres |
-| Error | 422 `RESERVED_STOCK_NOT_AVAILABLE` |
-| Pruebas | Transferencia de stock reservado rechazada. Dos pedidos concurrentes por las últimas 10 unidades nunca reservan más de 10 |
+| Garantía en aplicación | `StockLedger` distingue líneas que consumen reservas de líneas libres. Las reservas las crean y liberan solo `ReserveStock` y `ReleaseReservation` a través de `StockLedger`, que valida el disponible con la existencia bloqueada (E3.07) |
+| Error | 422 `RESERVED_STOCK_NOT_AVAILABLE`; una reserva que el disponible no cubre responde el mismo código si el físico sin bloquear alcanza, e `INSUFFICIENT_STOCK` si no |
+| Pruebas | Transferencia de stock reservado rechazada. Dos pedidos concurrentes por las últimas 10 unidades nunca reservan más de 10. Reservas y retiros libres simultáneos sobre la misma existencia no toman, juntos, más que su físico |
 | Etapa | E3, E5 |
 
 ### INV-006. Una recepción no supera lo permitido sin autorización

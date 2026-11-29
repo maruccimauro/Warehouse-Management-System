@@ -366,9 +366,10 @@ Los cambios de roles y depósitos se auditan (`user.roles_changed`, `user.wareho
 
 | Entidad | Desde | Hacia | Disparador |
 | - | - | - | - |
-| `StockReservation` | `active` | `consumed` | Pick (reserva de almacenamiento) o despacho (reserva de PACKING); registra la cantidad consumida y la operación |
+| `StockReservation` | (nueva) | `active` | `ReserveStock` (E3.07), invocada por el documento: línea de pedido (`customer_order_item`) o solicitud de guardado (`putaway_task`). Sobre una existencia concreta y en lote; exige ubicación `active` y disponible suficiente; suma `quantity_reserved` sin mover stock. Auditada como `stock_reservation.created` |
+| | `active` | `consumed` | Pick (reserva de almacenamiento) o despacho (reserva de PACKING); registra la cantidad consumida y la operación |
 | | `active` | `consumed` | Baja por daño en PACKING: la operación 551 consume la reserva de PACKING de la línea (DM-13) |
-| | `active` | `released` | Cancelación del pedido, faltante de picking o liberación manual con `POST /orders/{id}/release` (`orders.reserve`, DM-12) |
+| | `active` | `released` | Cancelación del pedido, faltante de picking o liberación manual con `POST /orders/{id}/release` (`orders.reserve`, DM-12). `ReleaseReservation` (E3.07) libera la reserva entera, también en una ubicación bloqueada, y resta `quantity_reserved`; para reservar menos se libera y se reserva el saldo. Auditada como `stock_reservation.released` |
 | `StockBlock` | `active` | `released` | `POST /inventory/blocks/{id}/release` con `inventory.block` |
 | `StockAdjustmentItem` | (nueva) | `posted` | `POST /inventory/adjustments` con `inventory.adjust`: la posición no tiene umbral o no lo supera (REG-024) y se contabiliza en la operación del documento |
 | | (nueva) | `pending` | `POST /inventory/adjustments`: la posición supera el umbral de su artículo; no mueve stock y guarda el umbral vigente |

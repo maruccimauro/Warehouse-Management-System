@@ -8,8 +8,9 @@ use LogicException;
 
 /**
  * Única puerta de escritura sobre el stock (ADR-002, E3.03): el modelo se
- * graba o se borra solo mientras StockLedger contabiliza una operación. Un
- * save() o delete() desde cualquier otro lugar lanza LogicException.
+ * graba o se borra solo mientras StockLedger contabiliza una operación o
+ * reserva y libera stock (E3.07). Un save() o delete() desde cualquier otro
+ * lugar lanza LogicException.
  *
  * Cubre los eventos del modelo; las escrituras que no los disparan
  * (DB::table, SQL directo, update o delete masivos del query builder,
@@ -24,7 +25,7 @@ trait WrittenOnlyByStockLedger
     {
         $guard = static function (Model $model): void {
             if (! StockLedger::isApplying()) {
-                throw new LogicException($model->getTable().' se escribe solo desde StockLedger::apply.');
+                throw new LogicException($model->getTable().' se escribe solo desde StockLedger.');
             }
         };
 

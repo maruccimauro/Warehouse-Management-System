@@ -6,14 +6,17 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Actions\AdjustStock;
 use App\Modules\Inventory\Actions\ApproveAdjustmentItems;
 use App\Modules\Inventory\Actions\RejectAdjustmentItems;
+use App\Modules\Inventory\Actions\ReserveStock;
 use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
+use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Data\TransferItem;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
+use App\Modules\Inventory\Enums\ReservationReference;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\StockLedger;
@@ -73,6 +76,10 @@ final class ConcurrencyScenarioCommand extends Command
             'withdraw' => fn (): ?int => $this->adjust($payload, MovementDirection::Out, AdjustmentReason::Loss),
             'enter' => fn (): ?int => $this->adjust($payload, MovementDirection::In, AdjustmentReason::Found),
             'decide-adjustment' => fn (): ?int => $this->decideAdjustment($payload),
+            'reserve' => fn (): ?int => $this->reserve($payload),
+            'reserve-or-withdraw' => fn (): ?int => self::int($payload, 'withdraw') === 1
+                ? $this->adjust($payload, MovementDirection::Out, AdjustmentReason::Loss)
+                : $this->reserve($payload),
             default => fn (): ?int => $ledger->apply($this->draft($scenario, $payload))->id,
         };
         $attempts = 0;
@@ -161,7 +168,8 @@ final class ConcurrencyScenarioCommand extends Command
     /**
      * Escenarios sobre StockLedger. A medida que existen las Actions de E3.06
      * a E3.09, los escenarios las invocan en lugar de armar el borrador (la
-     * transferencia usa TransferStock y los ajustes, AdjustStock).
+     * transferencia usa TransferStock, los ajustes AdjustStock y la reserva
+     * ReserveStock).
      *
      * @param  array<array-key, mixed>  $payload
      */
@@ -224,6 +232,27 @@ final class ConcurrencyScenarioCommand extends Command
         app(ApproveAdjustmentItems::class)($adjustment, $items, self::int($payload, 'user'));
 
         return $adjustment->items()->where('item_number', $items[0])->value('operation_id');
+    }
+
+    /**
+     * Reserva para una línea de pedido con la Action de E3.07. No genera
+     * operación: devuelve null.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function reserve(array $payload): ?int
+    {
+        $line = new ReservationLine(
+            self::int($payload, 'product'),
+            self::int($payload, 'location'),
+            self::int($payload, 'quantity'),
+            ReservationReference::CustomerOrderItem,
+            self::int($payload, 'reference'),
+        );
+
+        app(ReserveStock::class)(self::int($payload, 'warehouse'), [$line], self::int($payload, 'user'));
+
+        return null;
     }
 
     /**

@@ -2,7 +2,9 @@
 
 namespace App\Modules\Inventory\Models;
 
+use App\Modules\Inventory\Enums\ReservationReference;
 use App\Modules\Inventory\Enums\ReservationStatus;
+use App\Modules\Inventory\Models\Concerns\WrittenOnlyByStockLedger;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,11 +12,13 @@ use Illuminate\Support\Carbon;
 
 /**
  * Reserva de stock para una línea de pedido o una tarea de guardado. Mientras
- * está activa compromete quantity_reserved de la existencia (INV-005).
+ * está activa compromete quantity_reserved de la existencia (INV-005). La
+ * crean y la resuelven solo los métodos de StockLedger (E3.07), que mueven
+ * quantity_reserved en la misma escritura.
  *
  * @property int $id
  * @property int $stock_id
- * @property string $reference_type
+ * @property ReservationReference $reference_type
  * @property int $reference_id
  * @property int $quantity
  * @property int $quantity_consumed
@@ -28,6 +32,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['stock_id', 'reference_type', 'reference_id', 'quantity', 'quantity_consumed', 'status', 'consumed_by_operation_id', 'created_by', 'resolved_at'])]
 class StockReservation extends Model
 {
+    use WrittenOnlyByStockLedger;
+
     /**
      * Valores por defecto de la base, para que un registro recién creado los
      * tenga en memoria.
@@ -45,6 +51,7 @@ class StockReservation extends Model
     protected function casts(): array
     {
         return [
+            'reference_type' => ReservationReference::class,
             'quantity' => 'integer',
             'quantity_consumed' => 'integer',
             'status' => ReservationStatus::class,
