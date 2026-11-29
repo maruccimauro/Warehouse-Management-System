@@ -90,6 +90,7 @@ it('lists the stock of the visible warehouses with on hand, reserved, blocked an
             'location_id' => $this->a->id,
             'location_code' => 'A-01-01',
             'zone_id' => $this->a->zone_id,
+            'zone_code' => 'ALM',
             'quantity_on_hand' => 10,
             'quantity_reserved' => 2,
             'quantity_blocked' => 3,
@@ -106,6 +107,20 @@ it('includes every warehouse with warehouses.view_all and filters them as a mult
     expect(listedStocks('sort=warehouse_code'))->toBe(['TOR-M8@A-01-01', 'TOR-M8@B-01-01', 'TUE-M8@A-01-01', 'TOR-M8@N-01-01'])
         ->and(listedStocks("filter[warehouse_id][]={$this->north->id}"))->toBe(['TOR-M8@N-01-01'])
         ->and(listedStocks("filter[warehouse_id][]={$this->north->id}&filter[warehouse_id][]={$this->central->id}"))->toHaveCount(4);
+});
+
+it('filters warehouses and zones by code with selection criteria', function () {
+    $this->actingAs(userWithAccess(null)->givePermissionTo(Permission::WarehousesViewAll->value));
+    $north = http_build_query(['filter' => ['warehouse_code' => [['option' => 'CP', 'low' => 'NOR*']]]]);
+    $notCentral = http_build_query(['filter' => ['warehouse_code' => [['sign' => 'E', 'option' => 'EQ', 'low' => 'CENTRAL']]]]);
+    $storage = http_build_query(['filter' => ['zone_code' => [['option' => 'EQ', 'low' => 'ALM']]]]);
+
+    expect(listedStocks($north))->toBe(['TOR-M8@N-01-01'])
+        ->and(listedStocks($notCentral))->toBe(['TOR-M8@N-01-01'])
+        // La zona ALM de cada depósito.
+        ->and(listedStocks($storage.'&sort=warehouse_code'))->toBe(['TOR-M8@A-01-01', 'TUE-M8@A-01-01', 'TOR-M8@N-01-01'])
+        ->and(listedStocks('sort=zone_code&'.http_build_query(['filter' => ['warehouse_code' => [['option' => 'EQ', 'low' => 'CENTRAL']]]])))
+        ->toBe(['TOR-M8@A-01-01', 'TUE-M8@A-01-01', 'TOR-M8@B-01-01']);
 });
 
 it('returns nothing for a warehouse outside the query scope', function () {

@@ -6186,6 +6186,8 @@
                                 "-sku",
                                 "location_code",
                                 "-location_code",
+                                "zone_code",
+                                "-zone_code",
                                 "warehouse_code",
                                 "-warehouse_code",
                                 "quantity_on_hand",
@@ -6300,6 +6302,32 @@
                         "schema": {
                             "type": "object",
                             "properties": {
+                                "warehouse_code": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "$ref": "#/components/schemas/SelectionOption"
+                                            },
+                                            "low": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            },
+                                            "high": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
                                 "sku": {
                                     "type": "array",
                                     "items": {
@@ -6327,6 +6355,32 @@
                                     }
                                 },
                                 "location_code": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "$ref": "#/components/schemas/SelectionOption"
+                                            },
+                                            "low": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            },
+                                            "high": {
+                                                "type": "string",
+                                                "maxLength": 100
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
+                                "zone_code": {
                                     "type": "array",
                                     "items": {
                                         "type": "object",
@@ -13304,6 +13358,12 @@
                             "null"
                         ]
                     },
+                    "zone_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "quantity_on_hand": {
                         "type": "integer"
                     },
@@ -13334,6 +13394,7 @@
                     "location_id",
                     "location_code",
                     "zone_id",
+                    "zone_code",
                     "quantity_on_hand",
                     "quantity_reserved",
                     "quantity_blocked",

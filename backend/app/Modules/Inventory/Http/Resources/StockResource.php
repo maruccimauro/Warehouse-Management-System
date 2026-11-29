@@ -8,8 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Existencia de la lista de stock (E3.12): las cantidades física, reservada,
- * bloqueada y disponible, con los códigos de depósito, artículo, unidad base
- * y ubicación que la consulta trae unidos.
+ * bloqueada y disponible, con los códigos de depósito, artículo, unidad base,
+ * ubicación y zona que la consulta trae unidos.
  *
  * @property Stock $resource
  */
@@ -33,6 +33,7 @@ class StockResource extends JsonResource
             'location_id' => $stock->location_id,
             'location_code' => self::text($stock->getAttribute('location_code')),
             'zone_id' => is_numeric($zone = $stock->getAttribute('zone_id')) ? (int) $zone : null,
+            'zone_code' => self::text($stock->getAttribute('zone_code')),
             'quantity_on_hand' => $stock->quantity_on_hand,
             'quantity_reserved' => $stock->quantity_reserved,
             'quantity_blocked' => $stock->quantity_blocked,
