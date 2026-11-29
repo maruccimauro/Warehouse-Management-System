@@ -18,15 +18,27 @@ final class ReconciledInventory
         $reconciliation = app(InventoryReconciliation::class);
         $prefix = $context === '' ? '' : "{$context}: ";
 
-        Assert::assertSame([], array_map(
+        $stocks = array_map(
             fn (StockDiscrepancy $row): string => sprintf(
                 'existencia %d (%s, %s, %s): físico %d / %d, reservado %d / %d, bloqueado %d / %d',
                 $row->stockId, $row->warehouseCode, $row->locationCode, $row->sku,
                 $row->onHand, $row->ledgerOnHand, $row->reserved, $row->activeReserved, $row->blocked, $row->activeBlocked,
             ),
             $reconciliation->stockDiscrepancies(),
-        ), "{$prefix}existencias con diferencias (guardado / esperado).");
+        );
+        $operations = $reconciliation->unauditedOperations();
 
-        Assert::assertSame([], $reconciliation->unauditedOperations(), "{$prefix}operaciones sin registro de auditoría (INV-012).");
+        // El detalle va en el mensaje: quien envuelve la falla (la prueba de
+        // propiedades) solo conserva getMessage(), no la comparación.
+        if ($stocks !== []) {
+            Assert::fail("{$prefix}existencias con diferencias (guardado / esperado):\n".implode("\n", $stocks));
+        }
+
+        if ($operations !== []) {
+            Assert::fail("{$prefix}operaciones sin registro de auditoría (INV-012): ".implode(', ', $operations));
+        }
+
+        // Cuenta como aserción: una prueba que solo concilia no queda marcada como riesgosa.
+        Assert::assertTrue(true);
     }
 }
