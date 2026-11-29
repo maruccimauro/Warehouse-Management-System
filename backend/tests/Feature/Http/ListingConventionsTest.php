@@ -1,6 +1,7 @@
 <?php
 
 use App\Shared\Http\Listing\ListRequest;
+use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\Modules\Sample\SampleRecord;
 use Tests\Fixtures\Modules\Sample\SampleServiceProvider;
 
@@ -300,7 +301,7 @@ it('rejects a malformed date criterion or time zone with VALIDATION_FAILED', fun
  * Recorre el listado en modo cursor hacia adelante y devuelve los códigos de
  * cada página y la última respuesta.
  *
- * @return array{list<list<string>>, \Illuminate\Testing\TestResponse}
+ * @return array{list<list<string>>, TestResponse}
  */
 function cursorPages(string $query): array
 {
