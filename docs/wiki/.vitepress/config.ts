@@ -62,7 +62,10 @@ export default defineConfig({
       },
       {
         text: 'Operario',
-        items: [{ text: 'Lista de stock (MMBE)', link: '/operario/lista-de-stock' }],
+        items: [
+          { text: 'Lista de stock (MMBE)', link: '/operario/lista-de-stock' },
+          { text: 'Lista de movimientos (MB51)', link: '/operario/lista-de-movimientos' },
+        ],
       },
       {
         text: 'Supervisor',

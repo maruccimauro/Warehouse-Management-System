@@ -10,6 +10,7 @@
 //   estado       referencia/estados#objeto-estado   state.location.blocked
 //   mensaje      referencia/mensajes#code           message.WAREHOUSE_INACTIVE
 //   permiso      referencia/permisos#nombre         permission.locations.block
+//   movimiento   referencia/movimientos#mov-código  movement.931
 
 export const wikiBasePath = '/docs/';
 
@@ -24,6 +25,7 @@ const ls10Page = 'administracion/crear-multiples-ubicaciones';
 const lx03Page = 'administracion/lista-de-ubicaciones';
 const zw05Page = 'supervisor/bloqueo-de-ubicaciones';
 const mmbePage = 'operario/lista-de-stock';
+const mb51Page = 'operario/lista-de-movimientos';
 const zw04Page = 'supervisor/stock-minimo';
 const zw42Page = 'supervisor/modificar-stock-minimo';
 const zw43Page = 'supervisor/visualizar-stock-minimo';
@@ -151,6 +153,10 @@ const documentedMessageCodes = [
   'WAREHOUSE_NOT_ASSIGNED',
 ] as const;
 
+// Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
+// disponibles. La columna de código de MB51 enlaza a su explicación.
+const documentedMovementCodes = [931, 932, 551, 552, 711, 712, 561, 562] as const;
+
 const documentedStates = {
   warehouse: ['active', 'inactive'],
   location: ['active', 'blocked', 'counting', 'inactive'],
@@ -179,6 +185,7 @@ type DocumentedStateKey = {
   [Entity in keyof typeof documentedStates]: `state.${Entity}.${(typeof documentedStates)[Entity][number]}`;
 }[keyof typeof documentedStates];
 type DocumentedPermission = (typeof documentedPermissions)[number];
+type DocumentedMovementCode = (typeof documentedMovementCodes)[number];
 
 // Ancla en minúsculas con guiones: WAREHOUSE_INACTIVE -> warehouse-inactive,
 // warehouses.view_all -> warehouses-view-all.
@@ -205,6 +212,7 @@ const fixedLinks = {
   'transaction.LX03': lx03Page,
   'transaction.ZW05': zw05Page,
   'transaction.MMBE': mmbePage,
+  'transaction.MB51': mb51Page,
   'transaction.ZW04': zw04Page,
   'transaction.ZW42': zw42Page,
   'transaction.ZW43': zw43Page,
@@ -263,6 +271,7 @@ const fixedLinks = {
   ...fieldLinks('LX03', lx03Page, ['warehouse', 'code']),
   ...fieldLinks('ZW05', zw05Page, ['warehouse', 'code', 'reason']),
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
+  ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
   ...fieldLinks('ZW04', zw04Page, ['sku', ...minStockFields]),
   ...fieldLinks('ZW42', zw42Page, minStockFields),
   ...fieldLinks('ZW43', zw43Page, minStockFields),
@@ -306,7 +315,8 @@ export type HelpKey =
   | keyof typeof fixedLinks
   | `message.${DocumentedMessageCode}`
   | DocumentedStateKey
-  | `permission.${DocumentedPermission}`;
+  | `permission.${DocumentedPermission}`
+  | `movement.${DocumentedMovementCode}`;
 
 // Destino de cada clave, relativo a la base de la wiki: "página" o "página#ancla".
 export const helpLinks: Readonly<Record<HelpKey, string>> = {
@@ -322,6 +332,9 @@ export const helpLinks: Readonly<Record<HelpKey, string>> = {
   ...(Object.fromEntries(
     documentedPermissions.map((permission) => [`permission.${permission}`, `referencia/permisos#${anchor(permission)}`]),
   ) as Record<`permission.${DocumentedPermission}`, string>),
+  ...(Object.fromEntries(
+    documentedMovementCodes.map((code) => [`movement.${String(code)}`, `referencia/movimientos#mov-${String(code)}`]),
+  ) as Record<`movement.${DocumentedMovementCode}`, string>),
 };
 
 export function isHelpKey(value: string): value is HelpKey {

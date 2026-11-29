@@ -8,7 +8,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
-| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock) |
+| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos) |
 | [Controles de inventario](#controles-de-inventario) | [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
@@ -112,6 +112,12 @@ Cada existencia, la cantidad de un artículo en una ubicación, tiene cuatro can
 Lo reservado y lo bloqueado forman parte del físico: juntos nunca lo superan, así que el disponible tampoco es negativo.
 
 **Por qué:** si el sistema permitiera usar mercadería ya comprometida o en cuarentena, dos operaciones podrían contar con la misma unidad, o se despacharía mercadería que no se debe usar.
+
+### El libro de movimientos {#libro-de-movimientos}
+
+Todo cambio de stock queda registrado como una operación con sus [movimientos](/referencia/movimientos), y el físico de cada existencia es la suma de sus movimientos. Los movimientos no se modifican ni se borran: un error se corrige con una **reversión**, que es otra operación con movimientos de sentido contrario. La operación original no cambia; muestra cuánto se revirtió de cada movimiento y cuánto sigue vigente.
+
+**Por qué:** el libro es la historia del stock. Si un movimiento pudiera cambiarse o borrarse, el físico dejaría de poder explicarse y se perdería quién hizo qué y cuándo.
 
 **Dónde se ve:** en la [Lista de stock](/operario/lista-de-stock).
 

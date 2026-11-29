@@ -6,6 +6,7 @@ import esForm from './locales/es/form.json';
 import esGrid from './locales/es/grid.json';
 import esHome from './locales/es/home.json';
 import esInbox from './locales/es/inbox.json';
+import esLedger from './locales/es/ledger.json';
 import esLocations from './locales/es/locations.json';
 import esNotFound from './locales/es/notFound.json';
 import esProducts from './locales/es/products.json';
@@ -35,6 +36,7 @@ export const resources = {
     grid: esGrid,
     home: esHome,
     inbox: esInbox,
+    ledger: esLedger,
     locations: esLocations,
     notFound: esNotFound,
     products: esProducts,

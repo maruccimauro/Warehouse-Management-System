@@ -149,6 +149,13 @@ export const transactions: readonly TransactionDefinition[] = [
     helpKey: 'transaction.MMBE',
     component: lazy(() => import('@/features/inventory/StockListTransaction').then((module) => ({ default: module.StockListTransaction }))),
   },
+  {
+    code: 'MB51',
+    titleKey: 'titles.MB51',
+    permission: null,
+    helpKey: 'transaction.MB51',
+    component: lazy(() => import('@/features/inventory/MovementListTransaction').then((module) => ({ default: module.MovementListTransaction }))),
+  },
   // Datos del artículo en un depósito (DM-21), con responsables distintos: el stock mínimo,
   // el supervisor del depósito; los umbrales de ajuste, el control central (REG-024).
   {
@@ -433,6 +440,7 @@ export const menuTree: readonly MenuNode[] = [
         labelKey: 'folders.inventory',
         children: [
           { kind: 'transaction', code: 'MMBE' },
+          { kind: 'transaction', code: 'MB51' },
           { kind: 'transaction', code: 'ZW04' },
           { kind: 'transaction', code: 'ZW42' },
           { kind: 'transaction', code: 'ZW43' },

@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "warehouse": "Depósito",
+    "sku": "SKU",
+    "productName": "Nombre",
+    "location": "Ubicación",
+    "movementCode": "Código de movimiento",
+    "movementCodeShort": "Código",
+    "movementName": "Texto",
+    "user": "Usuario",
+    "date": "Fecha",
+    "createdAt": "Fecha y hora",
+    "operation": "Operación",
+    "item": "Posición",
+    "quantity": "Cantidad",
+    "baseUom": "Unidad base",
+    "balanceAfter": "Saldo"
+  },
+  "movements": {
+    "selection": "Lista de movimientos",
+    "hint": "Acote por depósito, SKU, ubicación, código de movimiento o usuario (un valor, un rango o un patrón con *) y por fecha, o ejecute con F8 sin criterios para ver los movimientos de todos los depósitos que consulta, del más reciente al más antiguo.",
+    "title": "Movimientos"
+  }
+}
