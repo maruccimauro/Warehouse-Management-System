@@ -2,6 +2,7 @@
 
 use App\Modules\Inventory\Http\Controllers\AdjustmentController;
 use App\Modules\Inventory\Http\Controllers\InitialLoadController;
+use App\Modules\Inventory\Http\Controllers\InventoryOperationController;
 use App\Modules\Inventory\Http\Controllers\OperationReversalController;
 use App\Modules\Inventory\Http\Controllers\StockBlockController;
 use App\Modules\Inventory\Http\Controllers\StockController;
@@ -16,6 +17,8 @@ $id = '[1-9][0-9]{0,17}';
 Route::middleware('auth:sanctum')->prefix('/inventory')->name('inventory.')->group(function () use ($id) {
     Route::get('/adjustments', [AdjustmentController::class, 'index'])->name('adjustments.index');
     Route::get('/adjustments/{adjustment}', [AdjustmentController::class, 'show'])->where('adjustment', $id)->name('adjustments.show');
+    Route::get('/operations', [InventoryOperationController::class, 'index'])->name('operations.index');
+    Route::get('/operations/{operation}', [InventoryOperationController::class, 'show'])->where('operation', $id)->name('operations.show');
     Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
 });
 

@@ -36,6 +36,15 @@ final class InventoryOperationPolicy
     }
 
     /**
+     * Detalle de una operación (E3.12): sin permiso propio, dentro del alcance
+     * de consulta (REG-005); fuera de él responde 404.
+     */
+    public function view(User $user, InventoryOperation $operation): Response
+    {
+        return $this->access->authorizeView($user, $operation->warehouse_id);
+    }
+
+    /**
      * Reversión desde el libro (E3.09): inventory.reverse y operar en el
      * depósito de la operación. Fuera del alcance de consulta responde 404;
      * visible sin operación o sin el permiso, 403.

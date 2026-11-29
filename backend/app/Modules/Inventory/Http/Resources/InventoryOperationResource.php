@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Http\Resources;
 
 use App\Modules\Inventory\Models\InventoryOperation;
+use App\Modules\Inventory\Models\StockMovement;
 use Closure;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -11,7 +12,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * Operación de inventario con sus líneas ordenadas por posición y dirección
  * (salida antes que entrada). La usan las operaciones manuales (E3.04 en
- * adelante) y la consulta de operaciones (E3.12).
+ * adelante) y la consulta de operaciones (E3.12): en la lista va sin líneas, y
+ * en el detalle (detailRelations) cada línea suma lo revertido y el neto, y la
+ * operación, el número del documento origen, el de la operación que revierte
+ * y sus reversiones.
  *
  * @property InventoryOperation $resource
  */
@@ -34,10 +38,38 @@ class InventoryOperationResource extends JsonResource
     }
 
     /**
+     * Relaciones del detalle (GET /inventory/operations/{id}): las líneas con
+     * lo revertido de cada una (la suma de los delta de sus reversiones, como
+     * ReverseOperation::remaining), el documento origen, la operación revertida
+     * y las reversiones en orden.
+     *
+     * @return array<int|string, string|(Closure(Relation<*, *, *>): mixed)>
+     */
+    public static function detailRelations(InventoryOperation $operation): array
+    {
+        $relations = [
+            ...self::relations(),
+            'movements' => fn (Relation $query) => $query->withSum('reversals', 'delta')->orderBy('item_number')->orderByDesc('direction')->orderBy('id'),
+            'reversedOperation:id,number',
+            'reversals' => fn (Relation $query) => $query->select(['id', 'number', 'reverses_operation_id', 'performed_by', 'performed_at'])->orderBy('id'),
+        ];
+
+        // Un tipo de documento de una etapa posterior todavía no tiene modelo
+        // en el morph map: se muestra solo su tipo e id.
+        if ($operation->reference_type !== null && Relation::getMorphedModel($operation->reference_type) !== null) {
+            $relations[] = 'reference';
+        }
+
+        return $relations;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $reference = $this->resource->relationLoaded('reference') ? $this->resource->reference : null;
+
         return [
             'id' => $this->resource->id,
             'number' => $this->resource->formattedNumber(),
@@ -46,11 +78,34 @@ class InventoryOperationResource extends JsonResource
             'reason_code' => $this->resource->reason_code?->value,
             'reference_type' => $this->resource->reference_type,
             'reference_id' => $this->resource->reference_id,
+            'reference_number' => $this->when(
+                $this->resource->relationLoaded('reference'),
+                fn (): ?string => $reference !== null && method_exists($reference, 'formattedNumber') ? (string) $reference->formattedNumber() : null,
+            ),
             'reverses_operation_id' => $this->resource->reverses_operation_id,
+            'reverses_operation_number' => $this->whenLoaded('reversedOperation', fn (): ?string => $this->resource->reversedOperation?->formattedNumber()),
             'notes' => $this->resource->notes,
             'performed_by' => $this->resource->performed_by,
             'performed_at' => $this->resource->performed_at->toJSON(),
+            'reversible_from_ledger' => $this->when($this->resource->relationLoaded('movements'), fn (): bool => $this->reversibleFromLedger()),
             'movements' => StockMovementResource::collection($this->whenLoaded('movements')),
+            'reversals' => $this->whenLoaded('reversals', fn (): array => $this->resource->reversals->map(fn (InventoryOperation $reversal): array => [
+                'id' => $reversal->id,
+                'number' => $reversal->formattedNumber(),
+                'performed_by' => $reversal->performed_by,
+                'performed_at' => $reversal->performed_at->toJSON(),
+            ])->all()),
         ];
+    }
+
+    /**
+     * Se revierte desde el libro: lo admite el tipo y ninguna línea consumió
+     * una reserva (las mismas condiciones que valida ReverseOperation). Que
+     * le quede saldo se ve en el neto de cada línea.
+     */
+    private function reversibleFromLedger(): bool
+    {
+        return $this->resource->type->reversibleFromLedger()
+            && $this->resource->movements->every(fn (StockMovement $movement): bool => $movement->reservation_id === null);
     }
 }
