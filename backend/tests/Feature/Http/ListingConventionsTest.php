@@ -247,3 +247,51 @@ it('rejects with VALIDATION_FAILED what the listing does not declare', function 
     'demasiados valores en la lista' => [implode('&', array_fill(0, ListRequest::MAX_FILTER_VALUES + 1, 'filter[status][]=a')), 'filter.status'],
     'valor de filtro demasiado largo' => ['filter[name]='.str_repeat('a', ListRequest::MAX_FILTER_LENGTH + 1), 'filter.name'],
 ]);
+
+it('filters a date and time by calendar day, with the whole day in EQ, LE and both ends of BT', function (string $option, string $low, ?string $high, array $expected) {
+    sampleRecords(
+        ['code' => 'D1', 'occurred_at' => '2026-11-09 23:59:59.999999+00'],
+        ['code' => 'D2', 'occurred_at' => '2026-11-10 00:00:00+00'],
+        ['code' => 'D3', 'occurred_at' => '2026-11-10 23:59:59.999999+00'],
+        ['code' => 'D4', 'occurred_at' => '2026-11-11 00:00:00+00'],
+        ['code' => 'D5', 'occurred_at' => '2026-11-12 12:00:00+00'],
+    );
+
+    $entry = ['option' => $option, 'low' => $low] + ($high === null ? [] : ['high' => $high]);
+
+    expect(listedCodes(selectionQuery('occurred_at', [$entry])))->toBe($expected);
+})->with([
+    'EQ' => ['EQ', '2026-11-10', null, ['D2', 'D3']],
+    'NE' => ['NE', '2026-11-10', null, ['D1', 'D4', 'D5']],
+    'GT' => ['GT', '2026-11-10', null, ['D4', 'D5']],
+    'GE' => ['GE', '2026-11-10', null, ['D2', 'D3', 'D4', 'D5']],
+    'LT' => ['LT', '2026-11-10', null, ['D1']],
+    'LE' => ['LE', '2026-11-10', null, ['D1', 'D2', 'D3']],
+    'BT' => ['BT', '2026-11-10', '2026-11-11', ['D2', 'D3', 'D4']],
+    'NB' => ['NB', '2026-11-10', '2026-11-11', ['D1', 'D5']],
+]);
+
+it('takes the day boundaries in the time zone of the request', function () {
+    // 02:30 UTC del 11 es todavía el 10 en Buenos Aires (UTC-3).
+    sampleRecords(
+        ['code' => 'Z1', 'occurred_at' => '2026-11-10 02:30:00+00'],
+        ['code' => 'Z2', 'occurred_at' => '2026-11-11 02:30:00+00'],
+    );
+
+    $day = selectionQuery('occurred_at', [['option' => 'EQ', 'low' => '2026-11-10']]);
+
+    expect(listedCodes($day))->toBe(['Z1'])
+        ->and(listedCodes($day.'&timezone=America/Argentina/Buenos_Aires'))->toBe(['Z2']);
+});
+
+it('rejects a malformed date criterion or time zone with VALIDATION_FAILED', function (string $query, string $field) {
+    $this->getJson('/api/v1/sample/records?'.$query)
+        ->assertStatus(422)
+        ->assertJsonPath('code', 'VALIDATION_FAILED')
+        ->assertJsonValidationErrors([$field], 'errors');
+})->with([
+    'fecha con hora' => [selectionQuery('occurred_at', [['option' => 'EQ', 'low' => '2026-11-10 10:00']]), 'filter.occurred_at.0.low'],
+    'fecha inexistente' => [selectionQuery('occurred_at', [['option' => 'EQ', 'low' => '2026-02-30']]), 'filter.occurred_at.0.low'],
+    'patrón sobre una fecha' => [selectionQuery('occurred_at', [['option' => 'CP', 'low' => '2026*']]), 'filter.occurred_at.0.option'],
+    'zona inexistente' => ['timezone=Marte/Olympus', 'timezone'],
+]);

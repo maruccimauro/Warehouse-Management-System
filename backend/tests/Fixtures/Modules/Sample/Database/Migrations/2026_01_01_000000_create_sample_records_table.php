@@ -16,6 +16,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->string('section', 20)->nullable();
             $table->integer('rank')->nullable();
+            $table->timestampTz('occurred_at')->nullable();
         });
     }
 

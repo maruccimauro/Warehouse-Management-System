@@ -16,6 +16,7 @@ class SampleRecordListRequest extends ListRequest
             'is_active' => FilterMode::Exact,
             'section' => FilterMode::Selection,
             'rank' => FilterMode::Selection,
+            'occurred_at' => FilterMode::Selection,
         ];
     }
 
@@ -32,5 +33,10 @@ class SampleRecordListRequest extends ListRequest
     protected function filterValueRules(): array
     {
         return ['is_active' => ['boolean'], 'rank' => ['integer']];
+    }
+
+    protected function dateFilters(): array
+    {
+        return ['occurred_at'];
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Shared\Http\Listing;
 
+use Carbon\CarbonImmutable;
+use DateTimeZone;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -69,6 +71,22 @@ abstract class ListRequest extends FormRequest
     }
 
     /**
+     * Campos de fecha y hora (TIMESTAMPTZ) que se filtran por día calendario,
+     * como la fecha de contabilización de una pantalla de selección: el valor
+     * es Y-m-d y cada día va de las 00:00 a las 00:00 del día siguiente en la
+     * zona del parámetro timezone (IANA), o en la de la aplicación sin él. EQ
+     * es el día entero, LE incluye el día y BT incluye los dos extremos. La
+     * condición compara la columna con los límites calculados, para que use
+     * su índice. Solo con FilterMode::Selection.
+     *
+     * @return list<string>
+     */
+    protected function dateFilters(): array
+    {
+        return [];
+    }
+
+    /**
      * Un listado dentro de un recurso con alcance (las ubicaciones de un
      * depósito, por ejemplo) redefine este método con la Policy del recurso:
      * Laravel autoriza antes de validar, y así un usuario sin alcance recibe
@@ -99,9 +117,20 @@ abstract class ListRequest extends FormRequest
         ];
 
         $valueRules = $this->filterValueRules();
+        $dateFilters = $this->dateFilters();
+
+        if ($dateFilters !== []) {
+            $rules['timezone'] = ['sometimes', 'string', 'timezone:all'];
+        }
 
         foreach ($this->filters() as $field => $mode) {
-            $value = $valueRules[$field] ?? ['string', 'max:'.self::MAX_FILTER_LENGTH];
+            $isDate = in_array($field, $dateFilters, true);
+
+            if ($isDate && $mode !== FilterMode::Selection) {
+                throw new LogicException(static::class." declara la fecha {$field} sin FilterMode::Selection.");
+            }
+
+            $value = $valueRules[$field] ?? ($isDate ? ['date_format:Y-m-d'] : ['string', 'max:'.self::MAX_FILTER_LENGTH]);
 
             if ($mode === FilterMode::In) {
                 $rules["filter.{$field}"] = ['sometimes', 'nullable', 'list', 'max:'.self::MAX_FILTER_VALUES];
@@ -114,8 +143,9 @@ abstract class ListRequest extends FormRequest
                 $rules[$entry] = ['required', 'array:sign,option,low,high'];
                 $rules["{$entry}.sign"] = ['sometimes', Rule::enum(SelectionSign::class)];
                 $options = Rule::enum(SelectionOption::class);
-                // Un patrón con * no tiene sentido sobre un número: el valor no lo admite.
-                $rules["{$entry}.option"] = ['required', in_array('integer', $value, true)
+                // Un patrón con * no tiene sentido sobre un número ni sobre una
+                // fecha: el valor no lo admite.
+                $rules["{$entry}.option"] = ['required', $isDate || in_array('integer', $value, true)
                     ? $options->except([SelectionOption::ContainsPattern, SelectionOption::NotContainsPattern])
                     : $options];
                 $rules["{$entry}.low"] = ['required', ...$value];
@@ -198,6 +228,7 @@ abstract class ListRequest extends FormRequest
     {
         $values = $this->validated('filter', []);
         $values = is_array($values) ? $values : [];
+        $dateFilters = $this->dateFilters();
 
         foreach ($this->filters() as $field => $mode) {
             $value = $values[$field] ?? null;
@@ -213,7 +244,7 @@ abstract class ListRequest extends FormRequest
                 FilterMode::Exact => $query->where($column, $value),
                 FilterMode::Partial => $query->whereLike($column, '%'.self::escapeLike(self::asString($value)).'%'),
                 FilterMode::In => $query->whereIn($column, (array) $value),
-                FilterMode::Selection => self::applySelection($query, $column, (array) $value),
+                FilterMode::Selection => self::applySelection($query, $column, (array) $value, in_array($field, $dateFilters, true) ? $this->dayZone() : null),
                 FilterMode::Custom => $this->applyCustomFilter($query, $field, $value),
             };
         }
@@ -228,8 +259,9 @@ abstract class ListRequest extends FormRequest
      *
      * @param  Builder<TModel>  $query
      * @param  array<mixed>  $entries  ya validadas por rules()
+     * @param  DateTimeZone|null  $dayZone  zona de los días en un campo de dateFilters()
      */
-    private static function applySelection(Builder $query, string $column, array $entries): void
+    private static function applySelection(Builder $query, string $column, array $entries, ?DateTimeZone $dayZone = null): void
     {
         $includes = [];
         $excludes = [];
@@ -249,18 +281,18 @@ abstract class ListRequest extends FormRequest
         }
 
         if ($includes !== []) {
-            $query->where(function (Builder $any) use ($column, $includes): void {
+            $query->where(function (Builder $any) use ($column, $includes, $dayZone): void {
                 foreach ($includes as $entry) {
-                    $any->orWhere(fn (Builder $one) => self::whereEntry($one, $column, $entry));
+                    $any->orWhere(fn (Builder $one) => self::whereEntry($one, $column, $entry, $dayZone));
                 }
             });
         }
 
         if ($excludes !== []) {
-            $query->where(function (Builder $kept) use ($column, $excludes): void {
-                $kept->whereNull($column)->orWhereNot(function (Builder $any) use ($column, $excludes): void {
+            $query->where(function (Builder $kept) use ($column, $excludes, $dayZone): void {
+                $kept->whereNull($column)->orWhereNot(function (Builder $any) use ($column, $excludes, $dayZone): void {
                     foreach ($excludes as $entry) {
-                        $any->orWhere(fn (Builder $one) => self::whereEntry($one, $column, $entry));
+                        $any->orWhere(fn (Builder $one) => self::whereEntry($one, $column, $entry, $dayZone));
                     }
                 });
             });
@@ -273,11 +305,17 @@ abstract class ListRequest extends FormRequest
      * @param  Builder<TModel>  $query
      * @param  array<mixed>  $entry
      */
-    private static function whereEntry(Builder $query, string $column, array $entry): void
+    private static function whereEntry(Builder $query, string $column, array $entry, ?DateTimeZone $dayZone = null): void
     {
         $option = SelectionOption::from(self::asString($entry['option'] ?? ''));
         $low = $entry['low'] ?? null;
         $high = $entry['high'] ?? null;
+
+        if ($dayZone !== null) {
+            self::whereDays($query, $column, $option, self::asString($low), self::asString($high ?? $low), $dayZone);
+
+            return;
+        }
 
         match ($option) {
             SelectionOption::Equal => $query->where($column, '=', $low),
@@ -291,6 +329,57 @@ abstract class ListRequest extends FormRequest
             SelectionOption::ContainsPattern => $query->whereLike($column, self::likePattern(self::asString($low))),
             SelectionOption::NotContainsPattern => $query->whereNotLike($column, self::likePattern(self::asString($low))),
         };
+    }
+
+    /**
+     * Entrada de selección sobre días calendario: cada día es el intervalo
+     * [inicio, inicio del día siguiente) en la zona indicada, y la condición
+     * compara la columna con esos límites en UTC.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private static function whereDays(Builder $query, string $column, SelectionOption $option, string $low, string $high, DateTimeZone $zone): void
+    {
+        $from = self::dayStart($low, $zone);
+        $until = self::dayStart($high, $zone)->addDay();
+
+        match ($option) {
+            SelectionOption::Equal, SelectionOption::Between => $query->where($column, '>=', self::utc($from))->where($column, '<', self::utc($until)),
+            SelectionOption::NotEqual, SelectionOption::NotBetween => $query->where(fn (Builder $outside) => $outside->where($column, '<', self::utc($from))->orWhere($column, '>=', self::utc($until))),
+            SelectionOption::GreaterThan => $query->where($column, '>=', self::utc($until)),
+            SelectionOption::GreaterOrEqual => $query->where($column, '>=', self::utc($from)),
+            SelectionOption::LessThan => $query->where($column, '<', self::utc($from)),
+            SelectionOption::LessOrEqual => $query->where($column, '<', self::utc($until)),
+            SelectionOption::ContainsPattern, SelectionOption::NotContainsPattern => throw new LogicException('Una fecha no admite patrón.'),
+        };
+    }
+
+    private static function dayStart(string $day, DateTimeZone $zone): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('!Y-m-d', $day, $zone)
+            ?: throw new LogicException("Fecha {$day} no validada.");
+    }
+
+    /**
+     * Límite en UTC con su desplazamiento: un DateTimeInterface como binding
+     * se formatea sin zona y PostgreSQL lo leería en la de la sesión.
+     */
+    private static function utc(CarbonImmutable $moment): string
+    {
+        return $moment->utc()->format('Y-m-d H:i:sP');
+    }
+
+    /**
+     * Zona de los días de los campos de dateFilters(): la del parámetro
+     * timezone, ya validado, o la de la aplicación.
+     */
+    private function dayZone(): DateTimeZone
+    {
+        $zone = $this->validated('timezone');
+
+        return new DateTimeZone(is_string($zone) ? $zone : (string) config('app.timezone'));
     }
 
     /**
