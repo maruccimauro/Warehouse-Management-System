@@ -49,7 +49,7 @@ Términos del dominio, su nombre en el código y su definición. El código usa 
 | Motivo | `reason_code` | Causa de un ajuste, de una lista cerrada: daño, pérdida, hallazgo, corrección |
 | Reserva | `StockReservation` | Compromiso de una cantidad de una fila de existencia para una línea de pedido. Estados: activa, consumida, liberada |
 | Bloqueo de stock | `StockBlock` | Inmovilización de una cantidad dentro de una ubicación, sin moverla. Distinto del bloqueo de ubicación |
-| Conciliación | `wms:reconcile` | Verificación de que cada existencia coincide con la suma de sus movimientos y que lo reservado coincide con las reservas activas |
+| Conciliación | `wms:reconcile` | Verificación de que cada existencia coincide con la suma de sus movimientos, que lo reservado y lo bloqueado coinciden con las reservas y los bloqueos activos, y que toda operación tiene su registro de auditoría |
 
 ## Abastecimiento y recepción
 

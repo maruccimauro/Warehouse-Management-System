@@ -2,6 +2,7 @@
 
 namespace App\Modules\Inventory;
 
+use App\Modules\Inventory\Console\ReconcileInventory;
 use App\Modules\Inventory\Exceptions\AdjustmentItemNotPending;
 use App\Modules\Inventory\Exceptions\ReversalExceedsRemaining;
 use App\Modules\Inventory\Models\InventoryOperation;
@@ -47,6 +48,10 @@ class InventoryServiceProvider extends ModuleServiceProvider
         Route::model('adjustment', StockAdjustment::class);
         Route::model('block', StockBlock::class);
         Route::model('operation', InventoryOperation::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ReconcileInventory::class]);
+        }
 
         // Alias estables para las columnas polimórficas (audit_logs.auditable_type).
         // Identity activa enforceMorphMap: un modelo sin alias no se puede auditar.
