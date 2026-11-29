@@ -71,7 +71,7 @@ services:
   web:
     image: nginx:1.30-alpine
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${FORWARD_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-8080}:80"
     volumes:
       - ./infrastructure/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./backend/public:/var/www/backend/public:ro
@@ -90,7 +90,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME:-wms}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-wms}
     ports:
-      - "${FORWARD_DB_PORT:-5432}:5432"
+      - "${FORWARD_BIND_ADDRESS:-127.0.0.1}:${FORWARD_DB_PORT:-5432}:5432"
     volumes:
       # Desde PostgreSQL 18 la imagen guarda los datos en /var/lib/postgresql/<versión>/docker:
       # se monta el directorio padre para que un cambio de versión mayor no pise datos.
