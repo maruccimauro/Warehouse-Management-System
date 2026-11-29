@@ -28,6 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // a /api usan sesión por cookie y verificación CSRF.
         $middleware->statefulApi();
 
+        // Proxies de confianza (E8 S-01): las direcciones salen de
+        // config/trustedproxy.php (TRUSTED_PROXIES), que TrustProxies lee en cada
+        // petición. Se aceptan solo las cabeceras que envía el proxy de borde;
+        // X-Forwarded-Prefix y las de AWS ELB quedan fuera.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO);
+
         // Identificador de petición (X-Request-Id) para correlacionar la auditoría
         // con los logs (ADR-008): primero, para que lo lleve toda respuesta.
         $middleware->prepend(AssignRequestId::class);
