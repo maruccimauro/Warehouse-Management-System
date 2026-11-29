@@ -4,8 +4,8 @@ namespace Tests\Support;
 
 use App\Modules\Audit\Contracts\AuditLogger;
 use App\Modules\Audit\Services\DatabaseAuditLogger;
+use App\Modules\Inventory\Services\InventoryReconciliation;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -16,6 +16,8 @@ use PHPUnit\Framework\Assert;
  * No aplica cuando la prueba reemplaza el contrato (RecordingAuditLogger) ni
  * cuando inserta operaciones con DB::table para probar el esquema; esas
  * pruebas lo declaran con skipAuditedOperationsCheck().
+ *
+ * La consulta es la misma que usa wms:reconcile sobre los datos reales.
  */
 final class AuditedOperations
 {
@@ -38,14 +40,7 @@ final class AuditedOperations
         }
 
         try {
-            $unaudited = DB::table('inventory_operations')
-                ->whereNotExists(fn ($query) => $query->from('audit_logs')
-                    ->where('audit_logs.action', 'inventory_operation.created')
-                    ->where('audit_logs.auditable_type', 'inventory_operation')
-                    ->whereColumn('audit_logs.auditable_id', 'inventory_operations.id')
-                    ->whereColumn('audit_logs.operation_id', 'inventory_operations.id'))
-                ->pluck('number')
-                ->all();
+            $unaudited = app(InventoryReconciliation::class)->unauditedOperations();
         } catch (QueryException $exception) {
             // La prueba dejó la transacción abortada a propósito (un error de la
             // base esperado): nada de ella puede confirmarse, así que no hay
