@@ -45,8 +45,7 @@ export function useGridData<TData>(source: GridSource<TData>, params: ListParams
               return { items: page.items, total: page.total, lastPage: page.lastPage, nextCursor: null, prevCursor: null };
             }
 
-            const { page: _counter, ...rest } = params;
-            const page = await remote.fetchPage({ ...rest, cursor }, signal);
+            const page = await remote.fetchPage({ perPage: params.perPage, sort: params.sort, filters: params.filters, cursor }, signal);
 
             return { items: page.items, total: undefined, lastPage: 1, nextCursor: page.nextCursor, prevCursor: page.prevCursor };
           },
