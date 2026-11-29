@@ -31,8 +31,8 @@ Las invariantes son condiciones que el sistema garantiza en todo momento, sin ex
 | - | - |
 | Enunciado | El stock físico de cada existencia es igual a la suma de los deltas de sus movimientos |
 | Garantía en aplicación | `StockLedger` es la única clase que escribe en `stocks` y `stock_movements`, en la misma transacción ([ADR-002](../03-architecture/adr/002-inventory-ledger.md)). Prueba de arquitectura que impide escrituras sobre `stocks` desde otras clases |
-| Verificación | Comando `wms:reconcile`, ejecutado en CI tras la suite de pruebas |
-| Pruebas | Secuencia aleatoria de 500 operaciones válidas e inválidas; la conciliación final no reporta diferencias |
+| Verificación | Comando `wms:reconcile`, ejecutado en CI tras la suite de pruebas y tras las pruebas de concurrencia; cada prueba de concurrencia termina además conciliando lo que confirmaron sus procesos |
+| Pruebas | Secuencia aleatoria de 500 operaciones válidas e inválidas con las Actions reales (`InventoryPropertyTest`): cada rechazo no deja cambios, el inventario concilia cada 50 pasos y `wms:reconcile` termina sin diferencias. La semilla sale en el mensaje de cualquier fallo y `WMS_PROPERTY_SEED` repite la secuencia |
 | Etapa | E3 |
 
 ### INV-003. Un movimiento confirmado no puede modificarse ni eliminarse
