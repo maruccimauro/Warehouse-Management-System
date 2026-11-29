@@ -305,7 +305,7 @@ La cantidad final de una línea es `recount_quantity` si existe y `counted_quant
 | Desde | Hacia | Disparador | Permiso | Condiciones y reglas |
 | - | - | - | - | - |
 | (nuevo) | activo | `POST /warehouses` | `warehouses.manage` | Crea sus zonas y ubicaciones de sistema en la misma transacción |
-| activo | inactivo | `PATCH /warehouses/{id}` con `is_active: false` | `warehouses.manage` | Sin stock ni documentos abiertos (409 `WAREHOUSE_NOT_EMPTY`, se valida desde E3 a medida que existen las tablas). Auditado (`warehouse.deactivated`) |
+| activo | inactivo | `PATCH /warehouses/{id}` con `is_active: false` | `warehouses.manage` | Sin stock ni documentos abiertos (409 `WAREHOUSE_NOT_EMPTY`). El stock físico se valida desde E3 con el contrato `StockPresence`, después de tomar el depósito; los documentos abiertos se suman en E4 a E6, a medida que existen sus tablas. Auditado (`warehouse.deactivated`) |
 | inactivo | activo | `PATCH /warehouses/{id}` con `is_active: true` | `warehouses.manage` | Sin condiciones. Auditado (`warehouse.activated`) |
 
 Un depósito inactivo no admite operaciones (REG-015, 422 `WAREHOUSE_INACTIVE`); se consulta y admite el mantenimiento de zonas y ubicaciones. Nunca se borra.

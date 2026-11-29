@@ -204,7 +204,7 @@ Reglas de negocio que no son invariantes del inventario pero se aplican con el m
 | `LOCATION_HAS_ACTIVE_RESERVATIONS` | 409 | REG-013 |
 | `SYSTEM_LOCATION_NOT_ALLOWED` | 422 | REG-014 |
 | `WAREHOUSE_INACTIVE` | 422 | REG-015 |
-| `WAREHOUSE_NOT_EMPTY` | 409 | REG-015 (desde E3) |
+| `WAREHOUSE_NOT_EMPTY` | 409 | REG-015 (stock físico desde E3; documentos abiertos desde E4 a E6) |
 | `CATEGORY_HIERARCHY_CYCLE` | 422 | REG-016 |
 | `CATEGORY_HIERARCHY_TOO_DEEP` | 422 | REG-016 |
 | `PRODUCT_NOT_OPERABLE` | 422 | REG-017 (desde E3) |

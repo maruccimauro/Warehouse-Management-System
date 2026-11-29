@@ -3,6 +3,8 @@
 namespace App\Modules\Warehouse\Actions;
 
 use App\Modules\Audit\Contracts\AuditLogger;
+use App\Modules\Warehouse\Contracts\StockPresence;
+use App\Modules\Warehouse\Exceptions\WarehouseNotEmpty;
 use App\Modules\Warehouse\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
 
@@ -15,18 +17,27 @@ use Illuminate\Support\Facades\DB;
  * claves foráneas: dar de alta zonas o ubicaciones no espera a esta
  * transacción.
  *
- * Desactivar exige que el depósito no tenga stock ni documentos abiertos; cada
- * etapa agrega acá su verificación cuando existe su tabla (E3 stock, E4
- * órdenes de compra y recepciones, E5 pedidos, E6 inventarios), con 409
- * WAREHOUSE_NOT_EMPTY. Reactivar no tiene condiciones. El cambio de estado se
- * audita (INV-012); nombre y dirección son datos maestros y no se auditan.
+ * Desactivar exige que el depósito no tenga stock ni documentos abiertos, con
+ * 409 WAREHOUSE_NOT_EMPTY; cada etapa agrega acá su verificación cuando existe
+ * su tabla. Desde E3 se verifica el stock físico con StockPresence, después
+ * del bloqueo: toda operación toma el depósito con FOR SHARE antes de tocar
+ * existencias, así que la consulta ve las que terminaron y las que llegan
+ * después encuentran el depósito inactivo (422 WAREHOUSE_INACTIVE). Faltan E4
+ * (órdenes de compra y recepciones), E5 (pedidos) y E6 (inventarios).
+ * Reactivar no tiene condiciones. El cambio de estado se audita (INV-012);
+ * nombre y dirección son datos maestros y no se auditan.
  */
 final class UpdateWarehouse
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly StockPresence $stock,
+    ) {}
 
     /**
      * @param  array{name?: string, address?: string|null}  $attributes
+     *
+     * @throws WarehouseNotEmpty
      */
     public function __invoke(Warehouse $warehouse, array $attributes, ?bool $isActive = null): Warehouse
     {
@@ -35,6 +46,10 @@ final class UpdateWarehouse
             $wasActive = $warehouse->is_active;
 
             $warehouse->fill($attributes);
+
+            if ($isActive === false && $wasActive && $this->stock->inWarehouse($warehouse->id)) {
+                throw new WarehouseNotEmpty($warehouse);
+            }
 
             if ($isActive !== null) {
                 $warehouse->is_active = $isActive;

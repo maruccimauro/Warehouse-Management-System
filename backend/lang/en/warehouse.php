@@ -7,4 +7,8 @@ return [
         'title' => 'The warehouse is inactive.',
         'detail' => 'Warehouse :code is inactive and does not accept operations.',
     ],
+    'warehouse_not_empty' => [
+        'title' => 'The warehouse has stock.',
+        'detail' => 'Warehouse :code has physical stock and cannot be deactivated.',
+    ],
 ];

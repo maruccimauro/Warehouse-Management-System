@@ -6,7 +6,7 @@ El estado de un objeto define qué operaciones admite. Esta página explica cada
 
 | Desde | Hacia | Quién lo hace |
 | - | - | - |
-| Activo | Inactivo | Quien tiene [`warehouses.manage`](./permisos#warehouses-manage) |
+| Activo | Inactivo | Quien tiene [`warehouses.manage`](./permisos#warehouses-manage), si el depósito no tiene stock físico |
 | Inactivo | Activo | Quien tiene [`warehouses.manage`](./permisos#warehouses-manage) |
 
 Un depósito no se borra: se desactiva. Los dos cambios quedan auditados.
@@ -17,7 +17,7 @@ Admite todas las operaciones. Un depósito nuevo nace activo, con sus ubicacione
 
 ### Inactivo {#warehouse-inactive}
 
-No admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](./mensajes#warehouse-inactive)). Se consulta con su historial y admite el mantenimiento de zonas y ubicaciones.
+No admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](./mensajes#warehouse-inactive)). Se consulta con su historial y admite el mantenimiento de zonas y ubicaciones. Un depósito con stock físico no se desactiva ([`WAREHOUSE_NOT_EMPTY`](./mensajes#warehouse-not-empty)).
 
 ## Ubicación {#location}
 

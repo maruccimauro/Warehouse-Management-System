@@ -24,7 +24,7 @@ Cada directorio se crea cuando el módulo lo necesita.
 app/Modules/{Nombre}/
 ├── {Nombre}ServiceProvider.php   extiende App\Shared\Providers\ModuleServiceProvider
 ├── Actions/                      casos de uso: una clase por operación de negocio
-├── Contracts/                    interfaces que otros módulos usan por inyección (AuditLogger)
+├── Contracts/                    interfaces que otros módulos usan por inyección (AuditLogger), o que el módulo necesita y otro implementa (StockPresence)
 ├── Data/                         objetos de valor que reciben las Actions (plantillas, criterios)
 ├── Database/Factories/           factories de los modelos del módulo
 ├── Database/Migrations/          migraciones del módulo, cargadas por el provider
@@ -125,6 +125,7 @@ Las operaciones críticas (INV-012) se auditan con el contrato `App\Modules\Audi
 ## Reglas
 
 - Solo `Inventory` escribe en `stocks` y `stock_movements`. Los demás módulos invocan sus Actions.
+- Un módulo base que necesita un dato de un módulo que depende de él define el contrato y el otro lo implementa: `Warehouse\Contracts\StockPresence` lo implementa `Inventory\Services\DatabaseStockPresence`, registrado en `InventoryServiceProvider`, para que desactivar un depósito con stock responda 409 `WAREHOUSE_NOT_EMPTY` sin que `Warehouse` dependa de `Inventory`.
 - Un módulo usa otro a través de sus Actions y modelos, nunca de sus controladores.
 - Lo transversal que no es de dominio (manejo de errores, controlador de health, provider base) va en `app/Shared`.
 - Un módulo nuevo se registra en `bootstrap/providers.php`. `tests/Feature/ModuleRegistrationTest.php` verifica que la lista coincida con ADR-001.

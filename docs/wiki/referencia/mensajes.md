@@ -86,6 +86,12 @@ El depósito está inactivo y no admite operaciones, como bloquear o desbloquear
 
 **Qué hacer:** opere sobre otro depósito o pida su reactivación a quien administra los depósitos.
 
+### `WAREHOUSE_NOT_EMPTY` {#warehouse-not-empty}
+
+El depósito no se desactivó porque alguna de sus ubicaciones todavía tiene stock físico. Un depósito inactivo no admite movimientos, así que ese stock no podría salir.
+
+**Qué hacer:** saque el stock de todas las ubicaciones del depósito y vuelva a desactivarlo. El nombre y la dirección se pueden modificar igual mientras el depósito tiene stock.
+
 ### `CATEGORY_HIERARCHY_CYCLE` {#category-hierarchy-cycle}
 
 La categoría padre elegida es la propia categoría o una de sus subcategorías: el cambio cerraría un ciclo en la jerarquía.

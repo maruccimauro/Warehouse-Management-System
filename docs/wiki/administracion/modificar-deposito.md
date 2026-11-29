@@ -17,7 +17,7 @@ Cambie el **Nombre** o la **Dirección** y grabe con <kbd>Ctrl</kbd>+<kbd>S</kbd
 **Desactivar** y **Activar** cambian el estado del depósito, después de confirmar.
 
 ::: warning
-Un depósito inactivo no admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive)). Sigue visible para consultas y admite el mantenimiento de sus zonas y ubicaciones. Ver [estados del depósito](/referencia/estados#warehouse).
+Un depósito inactivo no admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive)). Sigue visible para consultas y admite el mantenimiento de sus zonas y ubicaciones. Solo se desactiva cuando ninguna de sus ubicaciones tiene stock físico ([`WAREHOUSE_NOT_EMPTY`](/referencia/mensajes#warehouse-not-empty)). Ver [estados del depósito](/referencia/estados#warehouse).
 :::
 
 <!--@include: ./partes/deposito-campos.md-->

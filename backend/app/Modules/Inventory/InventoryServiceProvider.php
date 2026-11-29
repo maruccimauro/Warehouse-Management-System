@@ -15,6 +15,8 @@ use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Inventory\Policies\InventoryOperationPolicy;
 use App\Modules\Inventory\Policies\StockAdjustmentPolicy;
 use App\Modules\Inventory\Policies\StockBlockPolicy;
+use App\Modules\Inventory\Services\DatabaseStockPresence;
+use App\Modules\Warehouse\Contracts\StockPresence;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,16 @@ class InventoryServiceProvider extends ModuleServiceProvider
     protected array $triggerErrors = [
         'REVERSAL_EXCEEDS_REMAINING' => ReversalExceedsRemaining::class,
         'ADJUSTMENT_ITEM_NOT_PENDING' => AdjustmentItemNotPending::class,
+    ];
+
+    /**
+     * Inventory implementa la consulta de stock que Warehouse define para sus
+     * bajas lógicas (REG-015).
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $singletons = [
+        StockPresence::class => DatabaseStockPresence::class,
     ];
 
     protected array $policies = [

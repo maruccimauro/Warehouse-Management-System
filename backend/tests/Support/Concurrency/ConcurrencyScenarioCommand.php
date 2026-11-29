@@ -22,6 +22,8 @@ use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBlock;
+use App\Modules\Warehouse\Actions\UpdateWarehouse;
+use App\Modules\Warehouse\Models\Warehouse;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
 use App\Shared\Http\Idempotency\Idempotency;
 use Illuminate\Console\Command;
@@ -85,6 +87,9 @@ final class ConcurrencyScenarioCommand extends Command
             'block' => fn (): ?int => $this->block($payload),
             'release-block' => fn (): ?int => $this->releaseBlock($payload),
             'reverse' => fn (): ?int => $this->reverse($payload),
+            'enter-or-deactivate-warehouse' => fn (): ?int => self::int($payload, 'deactivate') === 1
+                ? $this->deactivateWarehouse($payload)
+                : $this->adjust($payload, MovementDirection::In, AdjustmentReason::Found),
             default => throw new InvalidArgumentException("Escenario desconocido: {$scenario}."),
         };
         $attempts = 0;
@@ -182,6 +187,19 @@ final class ConcurrencyScenarioCommand extends Command
         $operation = InventoryOperation::query()->findOrFail(self::int($payload, 'operation'));
 
         return app(ReverseOperation::class)($operation, [new ReversalItem(1, self::int($payload, 'quantity'))], 'Reversión concurrente', self::int($payload, 'user'))->id;
+    }
+
+    /**
+     * Desactivación del depósito con la Action de E2 y la verificación de
+     * stock de E3.21. No genera operación: devuelve null.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function deactivateWarehouse(array $payload): ?int
+    {
+        app(UpdateWarehouse::class)(Warehouse::query()->findOrFail(self::int($payload, 'warehouse')), [], false);
+
+        return null;
     }
 
     /**

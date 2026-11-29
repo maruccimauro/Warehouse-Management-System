@@ -28,7 +28,7 @@ En modo crear o modificar se graba con <kbd>Ctrl</kbd>+<kbd>S</kbd>; la ficha vu
 Un depósito nuevo nace activo y con sus zonas y ubicaciones de sistema de recepción, empaque y despacho ya creadas.
 
 ::: warning
-Un depósito inactivo no admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive)). Sigue visible para consultas y admite el mantenimiento de sus zonas y ubicaciones. Ver [estados del depósito](/referencia/estados#warehouse).
+Un depósito inactivo no admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive)). Sigue visible para consultas y admite el mantenimiento de sus zonas y ubicaciones. Solo se desactiva cuando ninguna de sus ubicaciones tiene stock físico ([`WAREHOUSE_NOT_EMPTY`](/referencia/mensajes#warehouse-not-empty)). Ver [estados del depósito](/referencia/estados#warehouse).
 :::
 
 <!--@include: ./partes/deposito-campos.md-->

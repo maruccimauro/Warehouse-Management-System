@@ -7,4 +7,8 @@ return [
         'title' => 'El depósito está inactivo.',
         'detail' => 'El depósito :code está inactivo y no admite operaciones.',
     ],
+    'warehouse_not_empty' => [
+        'title' => 'El depósito tiene stock.',
+        'detail' => 'El depósito :code tiene stock físico y no se puede desactivar.',
+    ],
 ];

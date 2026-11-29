@@ -25,11 +25,11 @@ Un usuario opera solo en los depósitos que tiene asignados en su ficha. Con el 
 
 ### Un depósito inactivo no admite operaciones {#deposito-inactivo}
 
-Un depósito [inactivo](./estados#warehouse-inactive) no admite operaciones, como bloquear o desbloquear ubicaciones. Se sigue consultando con su historial y admite el mantenimiento de sus zonas y ubicaciones. La reactivación no tiene condiciones.
+Un depósito [inactivo](./estados#warehouse-inactive) no admite operaciones, como bloquear o desbloquear ubicaciones. Se sigue consultando con su historial y admite el mantenimiento de sus zonas y ubicaciones. Solo se desactiva cuando ninguna de sus ubicaciones tiene stock físico; la reactivación no tiene condiciones.
 
-**Por qué:** desactivar un depósito lo saca de la operación sin perder su historia.
+**Por qué:** desactivar un depósito lo saca de la operación sin perder su historia. Si conservara stock, esa mercadería quedaría inmovilizada: un depósito inactivo no admite el movimiento que la sacaría.
 
-**Mensajes:** [`WAREHOUSE_INACTIVE`](./mensajes#warehouse-inactive).
+**Mensajes:** [`WAREHOUSE_INACTIVE`](./mensajes#warehouse-inactive), [`WAREHOUSE_NOT_EMPTY`](./mensajes#warehouse-not-empty).
 
 ## Datos maestros {#datos-maestros}
 
