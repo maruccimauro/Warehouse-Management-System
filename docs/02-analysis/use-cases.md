@@ -34,7 +34,7 @@ Todo caso de uso que modifica stock cumple estas reglas. No se repiten en cada c
 | - | - | - |
 | FC-1 | El usuario no tiene el permiso del paso | 403 |
 | FC-2 | El recurso no existe o pertenece a un depósito no asignado al usuario (REG-005) | 404 |
-| FC-3 | Falta la cabecera `Idempotency-Key` en un endpoint que la exige | 422 de validación |
+| FC-3 | Falta la cabecera `Idempotency-Key` en un endpoint que la exige, o llega vacía o con más de 100 caracteres | 428 `IDEMPOTENCY_KEY_REQUIRED` (ADR-007) |
 | FC-4 | Reintento con la misma clave y el mismo cuerpo | Se devuelve la respuesta almacenada; no se crea otra operación (ADR-007) |
 | FC-5 | Misma clave con otro cuerpo | 422 `IDEMPOTENCY_KEY_REUSED` |
 | FC-6 | Misma clave mientras la primera petición sigue en curso | 409 `IDEMPOTENCY_REQUEST_IN_PROGRESS` |
