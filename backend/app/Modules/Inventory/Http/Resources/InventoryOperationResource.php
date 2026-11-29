@@ -5,6 +5,7 @@ namespace App\Modules\Inventory\Http\Resources;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\StockMovement;
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -80,7 +81,7 @@ class InventoryOperationResource extends JsonResource
             'reference_id' => $this->resource->reference_id,
             'reference_number' => $this->when(
                 $this->resource->relationLoaded('reference'),
-                fn (): ?string => $reference !== null && method_exists($reference, 'formattedNumber') ? (string) $reference->formattedNumber() : null,
+                fn (): ?string => self::documentNumber($reference),
             ),
             'reverses_operation_id' => $this->resource->reverses_operation_id,
             'reverses_operation_number' => $this->whenLoaded('reversedOperation', fn (): ?string => $this->resource->reversedOperation?->formattedNumber()),
@@ -96,6 +97,16 @@ class InventoryOperationResource extends JsonResource
                 'performed_at' => $reversal->performed_at->toJSON(),
             ])->all()),
         ];
+    }
+
+    /**
+     * Número para mostrar del documento origen, si el documento lo tiene.
+     */
+    private static function documentNumber(?Model $reference): ?string
+    {
+        $number = $reference !== null && method_exists($reference, 'formattedNumber') ? $reference->formattedNumber() : null;
+
+        return is_string($number) ? $number : null;
     }
 
     /**

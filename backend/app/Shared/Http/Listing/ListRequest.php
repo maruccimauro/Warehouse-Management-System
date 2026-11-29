@@ -564,7 +564,7 @@ abstract class ListRequest extends FormRequest
     {
         $zone = $this->validated('timezone');
 
-        return new DateTimeZone(is_string($zone) ? $zone : (string) config('app.timezone'));
+        return new DateTimeZone(is_string($zone) ? $zone : config()->string('app.timezone'));
     }
 
     /**
