@@ -25,7 +25,7 @@ No admite operaciones, como bloquear o desbloquear ubicaciones ([`WAREHOUSE_INAC
 | - | - | - |
 | Activa | Bloqueada | Quien tiene [`locations.block`](./permisos#locations-block), con un motivo |
 | Bloqueada | Activa | Quien tiene [`locations.block`](./permisos#locations-block) |
-| Activa | Inactiva | Quien tiene [`locations.manage`](./permisos#locations-manage) |
+| Activa | Inactiva | Quien tiene [`locations.manage`](./permisos#locations-manage), si la ubicación no tiene stock físico |
 | Inactiva | Activa | Quien tiene [`locations.manage`](./permisos#locations-manage) |
 | Activa | En conteo | El sistema, al iniciar un inventario físico |
 | En conteo | Activa | El sistema, al aprobar o cancelar el inventario físico |
@@ -46,7 +46,7 @@ La ubicación está dentro de un inventario físico en curso y no admite movimie
 
 ### Inactiva {#location-inactive}
 
-La ubicación dejó de usarse. No admite movimientos y no se ofrece para operar. Una ubicación de sistema no se puede desactivar.
+La ubicación dejó de usarse. No admite movimientos y no se ofrece para operar. Una ubicación de sistema no se puede desactivar, y una con stock físico tampoco ([`LOCATION_NOT_EMPTY`](./mensajes#location-not-empty)).
 
 ## Artículo {#product}
 

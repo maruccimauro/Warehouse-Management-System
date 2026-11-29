@@ -9,6 +9,7 @@ use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Warehouse\Actions\CreateWarehouse;
+use App\Modules\Warehouse\Enums\LocationStatus;
 use App\Modules\Warehouse\Enums\ZoneType;
 use App\Modules\Warehouse\Models\Location;
 use App\Modules\Warehouse\Models\Warehouse;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 
 /*
 | Bajas lógicas de la estructura que esperaban la tabla stocks (E3.21): un
-| depósito con stock físico no se desactiva (REG-015, 409 WAREHOUSE_NOT_EMPTY).
+| depósito con stock físico no se desactiva (REG-015, 409 WAREHOUSE_NOT_EMPTY),
+| ni una ubicación con stock físico (REG-027, 409 LOCATION_NOT_EMPTY).
 | El stock se carga con las Actions reales de Inventory, con su auditoría.
 */
 
@@ -83,5 +85,47 @@ describe('warehouse (REG-015)', function () {
         $this->patchJson("/api/v1/warehouses/{$this->central->id}", ['is_active' => true, 'name' => 'Central renovado'])
             ->assertOk()
             ->assertJsonPath('data.name', 'Central renovado');
+    });
+});
+
+describe('location (REG-027)', function () {
+    it('rejects deactivating a location with physical stock and changes nothing (409)', function () {
+        emptyCheckLoad($this->a, 5);
+
+        $this->patchJson("/api/v1/locations/{$this->a->id}", ['status' => 'inactive', 'max_units' => 50])
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'LOCATION_NOT_EMPTY')
+            ->assertJsonPath('detail', 'La ubicación A-01-01 tiene stock físico y no se puede desactivar.')
+            ->assertJsonPath('context.location_id', $this->a->id);
+
+        $this->a->refresh();
+
+        expect($this->a->status)->toBe(LocationStatus::Active)
+            ->and($this->a->max_units)->toBeNull();
+    });
+
+    it('deactivates a location whose stock went back to zero', function () {
+        emptyCheckLoad($this->a, 5);
+        app(AdjustStock::class)($this->central->id, MovementDirection::Out, AdjustmentReason::Loss, [new AdjustmentItem($this->bolt->id, $this->a->id, 5)], $this->admin->id);
+
+        $this->patchJson("/api/v1/locations/{$this->a->id}", ['status' => 'inactive'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'inactive');
+    });
+
+    it('does not count the stock of another location of the warehouse', function () {
+        emptyCheckLoad(emptyCheckLocation($this->central, 'A-01-02'), 5);
+
+        $this->patchJson("/api/v1/locations/{$this->a->id}", ['status' => 'inactive'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'inactive');
+    });
+
+    it('still edits the coordinates and the capacity of a location with stock', function () {
+        emptyCheckLoad($this->a, 5);
+
+        $this->patchJson("/api/v1/locations/{$this->a->id}", ['status' => 'active', 'max_units' => 50])
+            ->assertOk()
+            ->assertJsonPath('data.max_units', 50);
     });
 });

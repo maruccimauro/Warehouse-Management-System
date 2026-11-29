@@ -2,7 +2,9 @@
 
 namespace App\Modules\Warehouse\Actions;
 
+use App\Modules\Warehouse\Contracts\StockPresence;
 use App\Modules\Warehouse\Enums\LocationStatus;
+use App\Modules\Warehouse\Exceptions\LocationNotEmpty;
 use App\Modules\Warehouse\Models\Location;
 use App\Modules\Warehouse\Models\Zone;
 use App\Shared\Exceptions\InvalidStateTransition;
@@ -20,10 +22,14 @@ use InvalidArgumentException;
  * - Una ubicación de sistema no se desactiva ni cambia de zona; la base lo
  *   respalda con locations_system_not_inactive_check.
  * - Una ubicación de usuario no pasa a una zona de sistema ni a otro depósito.
+ * - Desactivar exige no tener stock físico (REG-027): 409 LOCATION_NOT_EMPTY.
  *
- * La fila se bloquea con FOR UPDATE para que una desactivación y un bloqueo
- * simultáneos no partan del mismo estado. Desactivar exige además no tener
- * stock físico: se valida en E3, cuando exista la tabla stocks.
+ * La fila se bloquea con FOR UPDATE (nivel 3 de ADR-003) antes de leer
+ * stocks: una desactivación y un bloqueo simultáneos no parten del mismo
+ * estado, y todo movimiento toma la ubicación con FOR SHARE o FOR NO KEY
+ * UPDATE antes de tocar sus existencias. Un movimiento en curso termina antes
+ * de que se consulte el stock, y uno que llega después encuentra la ubicación
+ * inactiva (422 LOCATION_BLOCKED).
  */
 final class UpdateLocation
 {
@@ -31,8 +37,12 @@ final class UpdateLocation
 
     private const TOGGLEABLE = [LocationStatus::Active, LocationStatus::Inactive];
 
+    public function __construct(private readonly StockPresence $stock) {}
+
     /**
      * @param  array{aisle?: string|null, rack?: string|null, level?: string|null, position?: string|null, max_units?: int|null}  $attributes
+     *
+     * @throws LocationNotEmpty
      */
     public function __invoke(Location $location, array $attributes = [], ?Zone $zone = null, ?LocationStatus $status = null): Location
     {
@@ -74,6 +84,10 @@ final class UpdateLocation
 
         if (! in_array($location->status, self::TOGGLEABLE, true) || ! in_array($status, self::TOGGLEABLE, true)) {
             throw new InvalidStateTransition($location->status, $status);
+        }
+
+        if ($status === LocationStatus::Inactive && $this->stock->inLocation($location->id)) {
+            throw new LocationNotEmpty($location);
         }
     }
 }

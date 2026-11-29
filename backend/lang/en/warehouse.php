@@ -11,4 +11,8 @@ return [
         'title' => 'The warehouse has stock.',
         'detail' => 'Warehouse :code has physical stock and cannot be deactivated.',
     ],
+    'location_not_empty' => [
+        'title' => 'The location has stock.',
+        'detail' => 'Location :code has physical stock and cannot be deactivated.',
+    ],
 ];

@@ -22,7 +22,10 @@ use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBlock;
+use App\Modules\Warehouse\Actions\UpdateLocation;
 use App\Modules\Warehouse\Actions\UpdateWarehouse;
+use App\Modules\Warehouse\Enums\LocationStatus;
+use App\Modules\Warehouse\Models\Location;
 use App\Modules\Warehouse\Models\Warehouse;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
 use App\Shared\Http\Idempotency\Idempotency;
@@ -89,6 +92,9 @@ final class ConcurrencyScenarioCommand extends Command
             'reverse' => fn (): ?int => $this->reverse($payload),
             'enter-or-deactivate-warehouse' => fn (): ?int => self::int($payload, 'deactivate') === 1
                 ? $this->deactivateWarehouse($payload)
+                : $this->adjust($payload, MovementDirection::In, AdjustmentReason::Found),
+            'enter-or-deactivate-location' => fn (): ?int => self::int($payload, 'deactivate') === 1
+                ? $this->deactivateLocation($payload)
                 : $this->adjust($payload, MovementDirection::In, AdjustmentReason::Found),
             default => throw new InvalidArgumentException("Escenario desconocido: {$scenario}."),
         };
@@ -198,6 +204,19 @@ final class ConcurrencyScenarioCommand extends Command
     private function deactivateWarehouse(array $payload): ?int
     {
         app(UpdateWarehouse::class)(Warehouse::query()->findOrFail(self::int($payload, 'warehouse')), [], false);
+
+        return null;
+    }
+
+    /**
+     * Desactivación de la ubicación con la Action de E2 y la verificación de
+     * stock de E3.21. No genera operación: devuelve null.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function deactivateLocation(array $payload): ?int
+    {
+        app(UpdateLocation::class)(Location::query()->findOrFail(self::int($payload, 'location')), status: LocationStatus::Inactive);
 
         return null;
     }

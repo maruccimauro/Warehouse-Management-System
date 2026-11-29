@@ -11,9 +11,11 @@ namespace App\Modules\Warehouse\Contracts;
  *
  * Responde sin bloquear las existencias. Quien la llama ya tiene el bloqueo
  * que la excluye de los movimientos concurrentes (ADR-003): la fila del
- * depósito con FOR NO KEY UPDATE, que espera al FOR SHARE de toda operación.
- * En READ COMMITTED, la consulta posterior a ese bloqueo ve lo que esas
- * operaciones confirmaron.
+ * depósito con FOR NO KEY UPDATE, que espera al FOR SHARE de toda operación
+ * (nivel 0), o la de la ubicación con FOR UPDATE, que espera al FOR SHARE o
+ * FOR NO KEY UPDATE de todo movimiento sobre ella (nivel 3). En READ
+ * COMMITTED, la consulta posterior a ese bloqueo ve lo que esas operaciones
+ * confirmaron.
  */
 interface StockPresence
 {
@@ -21,4 +23,9 @@ interface StockPresence
      * Si alguna existencia del depósito tiene stock físico.
      */
     public function inWarehouse(int $warehouseId): bool;
+
+    /**
+     * Si alguna existencia de la ubicación tiene stock físico.
+     */
+    public function inLocation(int $locationId): bool;
 }

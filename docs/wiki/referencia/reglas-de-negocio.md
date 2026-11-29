@@ -5,7 +5,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | Tema | Reglas |
 | - | - |
 | [Acceso a los depósitos](#acceso) | [Consulta y operación por depósito](#alcance-por-deposito) |
-| [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo) |
+| [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
 | [Controles de inventario](#controles-de-inventario) | [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
@@ -30,6 +30,14 @@ Un depósito [inactivo](./estados#warehouse-inactive) no admite operaciones, com
 **Por qué:** desactivar un depósito lo saca de la operación sin perder su historia. Si conservara stock, esa mercadería quedaría inmovilizada: un depósito inactivo no admite el movimiento que la sacaría.
 
 **Mensajes:** [`WAREHOUSE_INACTIVE`](./mensajes#warehouse-inactive), [`WAREHOUSE_NOT_EMPTY`](./mensajes#warehouse-not-empty).
+
+### Una ubicación con stock no se desactiva {#ubicacion-con-stock}
+
+Una ubicación pasa a [inactiva](./estados#location-inactive) solo cuando no tiene stock físico de ningún artículo. Lo reservado y lo bloqueado forman parte del stock físico, así que también lo impiden. Una ubicación que tuvo stock y quedó en cero sí se desactiva.
+
+**Por qué:** una ubicación inactiva no admite movimientos. Si conservara stock, esa mercadería quedaría inmovilizada.
+
+**Mensajes:** [`LOCATION_NOT_EMPTY`](./mensajes#location-not-empty).
 
 ## Datos maestros {#datos-maestros}
 

@@ -20,7 +20,7 @@ Zona del depósito a la que pertenece la ubicación, con su [ayuda de búsqueda]
 
 ### Estado {#status}
 
-Estado de la ubicación (ver la [referencia de estados](/referencia/estados#location)). Al modificar, una ubicación activa se puede desactivar y una inactiva se puede activar. Una ubicación bloqueada o en conteo no cambia de estado desde esta pantalla: el bloqueo se maneja en [Bloquear o desbloquear ubicación](/supervisor/bloqueo-de-ubicaciones). Una ubicación de sistema no se desactiva.
+Estado de la ubicación (ver la [referencia de estados](/referencia/estados#location)). Al modificar, una ubicación activa se puede desactivar y una inactiva se puede activar. Una ubicación bloqueada o en conteo no cambia de estado desde esta pantalla: el bloqueo se maneja en [Bloquear o desbloquear ubicación](/supervisor/bloqueo-de-ubicaciones). Una ubicación de sistema no se desactiva, y una con stock físico tampoco ([`LOCATION_NOT_EMPTY`](/referencia/mensajes#location-not-empty)).
 
 Debajo de la ficha se ven el estado actual y, si está bloqueada, el motivo.
 

@@ -11,4 +11,8 @@ return [
         'title' => 'El depósito tiene stock.',
         'detail' => 'El depósito :code tiene stock físico y no se puede desactivar.',
     ],
+    'location_not_empty' => [
+        'title' => 'La ubicación tiene stock.',
+        'detail' => 'La ubicación :code tiene stock físico y no se puede desactivar.',
+    ],
 ];

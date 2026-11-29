@@ -318,7 +318,7 @@ Un depósito inactivo no admite operaciones (REG-015, 422 `WAREHOUSE_INACTIVE`);
 | `blocked` | `active` | `POST /locations/{id}/unblock` | `locations.block` | Auditado |
 | `active` | `counting` | Sistema: inicio de inventario físico | `stocktake.manage` | |
 | `counting` | `active` | Sistema: aprobación o cancelación del inventario físico | `stocktake.approve` o `stocktake.manage` | |
-| `active` | `inactive` | `PATCH /locations/{id}` | `locations.manage` | Sin stock físico (se valida desde E3, con la tabla `stocks`). No aplica a ubicaciones de sistema (422 de validación). Desde `blocked` o `counting`, 409 `INVALID_STATE_TRANSITION` |
+| `active` | `inactive` | `PATCH /locations/{id}` | `locations.manage` | Sin stock físico (REG-027, 409 `LOCATION_NOT_EMPTY`), consultado con el contrato `StockPresence` después de tomar la ubicación con `FOR UPDATE`. No aplica a ubicaciones de sistema (422 de validación). Desde `blocked` o `counting`, 409 `INVALID_STATE_TRANSITION` |
 | `inactive` | `active` | `PATCH /locations/{id}` | `locations.manage` | |
 
 Solo `active` admite movimientos (INV-009). `blocked` y `counting` no se encadenan: no se bloquea una ubicación en conteo ni se cuenta una bloqueada.

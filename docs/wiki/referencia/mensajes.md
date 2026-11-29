@@ -92,6 +92,12 @@ El depósito no se desactivó porque alguna de sus ubicaciones todavía tiene st
 
 **Qué hacer:** saque el stock de todas las ubicaciones del depósito y vuelva a desactivarlo. El nombre y la dirección se pueden modificar igual mientras el depósito tiene stock.
 
+### `LOCATION_NOT_EMPTY` {#location-not-empty}
+
+La ubicación no se desactivó porque todavía tiene stock físico de algún artículo. Una ubicación inactiva no admite movimientos, así que ese stock no podría salir.
+
+**Qué hacer:** saque el stock de la ubicación y vuelva a desactivarla. Las coordenadas, la zona y la capacidad se pueden modificar igual mientras la ubicación tiene stock.
+
 ### `CATEGORY_HIERARCHY_CYCLE` {#category-hierarchy-cycle}
 
 La categoría padre elegida es la propia categoría o una de sus subcategorías: el cambio cerraría un ciclo en la jerarquía.

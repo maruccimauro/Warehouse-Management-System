@@ -3,6 +3,7 @@
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Models\Stock;
+use App\Modules\Warehouse\Enums\LocationStatus;
 use App\Modules\Warehouse\Enums\ZoneType;
 use App\Modules\Warehouse\Models\Warehouse;
 use Tests\Support\Concurrency\ConcurrentRun;
@@ -61,5 +62,23 @@ it('never leaves stock in a warehouse deactivated while entries arrive (REG-015)
             ->and($entries)->toBe(['ok'])
             ->and($onHand)->toBe(9)
             ->and($this->warehouse->refresh()->is_active)->toBeTrue();
+    }
+});
+
+it('never leaves stock in a location deactivated while entries arrive (REG-027)', function () {
+    $payloads = [[...$this->base, 'deactivate' => 1], ...array_fill(0, 9, [...$this->base, 'deactivate' => 0])];
+
+    [$deactivation, $entries] = deactivationOutcomes(ConcurrentRun::scenario('enter-or-deactivate-location', $payloads));
+    $onHand = (int) Stock::query()->where('location_id', $this->a->id)->sum('quantity_on_hand');
+
+    if ($deactivation === 'ok') {
+        expect($entries)->toBe(['LOCATION_BLOCKED'])
+            ->and($onHand)->toBe(0)
+            ->and($this->a->refresh()->status)->toBe(LocationStatus::Inactive);
+    } else {
+        expect($deactivation)->toBe('LOCATION_NOT_EMPTY')
+            ->and($entries)->toBe(['ok'])
+            ->and($onHand)->toBe(9)
+            ->and($this->a->refresh()->status)->toBe(LocationStatus::Active);
     }
 });

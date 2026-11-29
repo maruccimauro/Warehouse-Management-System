@@ -161,6 +161,7 @@ it('documents the state machine conflicts thrown inside transactions', function 
     expect(documented_codes($spec, 'post', '/locations/{location}/block')['409'])->toBe(['INVALID_STATE_TRANSITION'])
         ->and(documented_codes($spec, 'post', '/locations/{location}/block')['422'])->toContain('WAREHOUSE_INACTIVE')
         ->and(documented_codes($spec, 'patch', '/warehouses/{warehouse}')['409'])->toBe(['WAREHOUSE_NOT_EMPTY'])
+        ->and(documented_codes($spec, 'patch', '/locations/{location}')['409'])->toContain('INVALID_STATE_TRANSITION', 'LOCATION_NOT_EMPTY')
         ->and(documented_codes($spec, 'patch', '/categories/{category}')['422'])->toContain('CATEGORY_HIERARCHY_CYCLE');
 });
 
