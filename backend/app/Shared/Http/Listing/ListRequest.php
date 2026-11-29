@@ -5,11 +5,14 @@ namespace App\Shared\Http\Listing;
 use Carbon\CarbonImmutable;
 use DateTimeZone;
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 /**
@@ -25,8 +28,9 @@ use LogicException;
  *
  * Parámetros: filter[campo]=valor, sort=campo o sort=-campo (descendente),
  * page y per_page. La respuesta usa el paginador de Laravel con total, porque
- * la grilla de datos maestros muestra el total y salta de página; el libro de
- * movimientos de E3 usará cursor.
+ * la grilla de datos maestros muestra el total y salta de página. Un listado
+ * que crece sin límite (el libro de movimientos) usa el modo cursor
+ * (usesCursor): cursor en lugar de page, sin total, con siguiente y anterior.
  */
 abstract class ListRequest extends FormRequest
 {
@@ -37,6 +41,11 @@ abstract class ListRequest extends FormRequest
     public const MAX_FILTER_LENGTH = 100;
 
     public const MAX_FILTER_VALUES = 50;
+
+    public const MAX_CURSOR_LENGTH = 1000;
+
+    /** Prefijo del alias con que el modo cursor selecciona las columnas ordenadas. */
+    private const CURSOR_ALIAS = 'cursor_';
 
     /**
      * Campos filtrables: nombre de la columna del modelo => modo.
@@ -68,6 +77,17 @@ abstract class ListRequest extends FormRequest
     protected function filterValueRules(): array
     {
         return [];
+    }
+
+    /**
+     * Paginación por cursor en lugar de por página: para un listado que crece
+     * sin límite, donde contar las filas y saltar a la página N recorre la
+     * tabla entera. La petición lleva cursor (el next_cursor o prev_cursor de
+     * la respuesta anterior) en lugar de page, y la respuesta no tiene total.
+     */
+    protected function usesCursor(): bool
+    {
+        return false;
     }
 
     /**
@@ -112,7 +132,9 @@ abstract class ListRequest extends FormRequest
         $rules = [
             'filter' => $filterRule,
             'sort' => ['sometimes', 'string', Rule::in($this->sortValues())],
-            'page' => ['sometimes', 'integer', 'min:1'],
+            ...($this->usesCursor()
+                ? ['cursor' => ['sometimes', 'string', 'max:'.self::MAX_CURSOR_LENGTH]]
+                : ['page' => ['sometimes', 'integer', 'min:1']]),
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ];
 
@@ -172,8 +194,7 @@ abstract class ListRequest extends FormRequest
     {
         $this->applyFilters($query);
 
-        $sort = $this->validated('sort', $this->defaultSort());
-        $sort = is_string($sort) ? $sort : $this->defaultSort();
+        $sort = $this->sort();
         $column = ltrim($sort, '-');
 
         $query->orderBy($query->qualifyColumn($column), str_starts_with($sort, '-') ? 'desc' : 'asc');
@@ -197,11 +218,152 @@ abstract class ListRequest extends FormRequest
      */
     public function paginate(Builder $query): LengthAwarePaginator
     {
-        $perPage = $this->validated('per_page', self::DEFAULT_PER_PAGE);
+        if ($this->usesCursor()) {
+            throw new LogicException(static::class.' pagina por cursor: usar cursorPaginate().');
+        }
 
         return $this->apply($query)
-            ->paginate(is_numeric($perPage) ? (int) $perPage : self::DEFAULT_PER_PAGE)
+            ->paginate($this->perPage())
             ->withQueryString();
+    }
+
+    /**
+     * Filtra, ordena y pagina por cursor (usesCursor). El orden lleva la clave
+     * primaria como desempate en la misma dirección, para que el par (columna,
+     * clave) sea único y la condición del cursor use el índice. Cada columna
+     * ordenada que no es la clave se selecciona además con un alias: el cursor
+     * guarda el valor tal como lo devuelve la base, porque el de un atributo
+     * de fecha del modelo pierde los microsegundos y dos líneas del mismo
+     * segundo se repetirían o se saltearían entre páginas. La condición del
+     * cursor se aplica sobre la columna original.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return CursorPaginator<int, TModel>
+     */
+    public function cursorPaginate(Builder $query): CursorPaginator
+    {
+        if (! $this->usesCursor()) {
+            throw new LogicException(static::class.' pagina por página: usar paginate().');
+        }
+
+        $this->applyFilters($query);
+
+        $direction = str_starts_with($this->sort(), '-') ? 'desc' : 'asc';
+        $columns = $this->cursorColumns($query->getModel());
+        $cursor = $this->validatedCursor($query->getModel(), $columns);
+
+        if ($query->getQuery()->columns === null) {
+            $query->select($query->qualifyColumn('*'));
+        }
+
+        foreach ($columns as $column => $parameter) {
+            if (str_starts_with($parameter, self::CURSOR_ALIAS)) {
+                $query->addSelect($query->qualifyColumn($column).' as '.$parameter)->orderBy($parameter, $direction);
+            } else {
+                $query->orderBy($parameter, $direction);
+            }
+        }
+
+        return $query->cursorPaginate($this->perPage(), cursor: $cursor)->withQueryString();
+    }
+
+    private function sort(): string
+    {
+        $sort = $this->validated('sort', $this->defaultSort());
+
+        return is_string($sort) ? $sort : $this->defaultSort();
+    }
+
+    private function perPage(): int
+    {
+        $perPage = $this->validated('per_page', self::DEFAULT_PER_PAGE);
+
+        return is_numeric($perPage) ? (int) $perPage : self::DEFAULT_PER_PAGE;
+    }
+
+    /**
+     * Columnas del orden en modo cursor, con el nombre que llevan en el
+     * cursor: la ordenada con alias, si no es la clave, y la clave calificada.
+     *
+     * @return array<string, string>
+     */
+    private function cursorColumns(Model $model): array
+    {
+        $column = ltrim($this->sort(), '-');
+        $key = $model->getKeyName();
+
+        return $column === $key
+            ? [$key => $model->qualifyColumn($key)]
+            : [$column => self::CURSOR_ALIAS.$column, $key => $model->qualifyColumn($key)];
+    }
+
+    /**
+     * El cursor llega del cliente: tiene que decodificarse y traer
+     * exactamente las columnas del orden pedido, con la clave entera y las
+     * fechas en el formato de la base, para que un cursor alterado sea 422 y
+     * no un error de la base. Los valores viajan como parámetros de la
+     * consulta.
+     *
+     * @param  array<string, string>  $columns
+     *
+     * @throws ValidationException
+     */
+    private function validatedCursor(Model $model, array $columns): ?string
+    {
+        $encoded = $this->validated('cursor');
+
+        if (! is_string($encoded)) {
+            return null;
+        }
+
+        $parameters = Cursor::fromEncoded($encoded)?->toArray();
+
+        if (is_array($parameters)) {
+            unset($parameters['_pointsToNextItems']);
+            $expected = array_values($columns);
+            $given = array_keys($parameters);
+            sort($expected);
+            sort($given);
+
+            if ($expected === $given) {
+                $valid = true;
+
+                foreach ($columns as $column => $parameter) {
+                    $valid = $valid && self::validCursorValue($parameters[$parameter], $column === $model->getKeyName(), in_array($column, $this->dateFilters(), true));
+                }
+
+                if ($valid) {
+                    return $encoded;
+                }
+            }
+        }
+
+        throw ValidationException::withMessages(['cursor' => __('validation.invalid_cursor')]);
+    }
+
+    private static function validCursorValue(mixed $value, bool $isKey, bool $isDate): bool
+    {
+        if ($isKey) {
+            return (is_int($value) && $value > 0) || (is_string($value) && preg_match('/^[1-9][0-9]{0,17}$/', $value) === 1);
+        }
+
+        if (! is_scalar($value) || strlen((string) $value) > self::MAX_FILTER_LENGTH) {
+            return false;
+        }
+
+        if (! $isDate) {
+            return true;
+        }
+
+        // Formato de salida de TIMESTAMPTZ de PostgreSQL, con fecha válida.
+        $value = (string) $value;
+        $parsed = date_parse($value);
+
+        return preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,6})?[+-]\d{2}(:\d{2})?$/', $value) === 1
+            && $parsed['error_count'] === 0
+            && $parsed['warning_count'] === 0;
     }
 
     /**

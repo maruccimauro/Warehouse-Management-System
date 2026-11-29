@@ -16,12 +16,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\Fixtures\Modules\Sample\SampleConflict;
 use Tests\Fixtures\Modules\Sample\SampleRecord;
+use Tests\Fixtures\Modules\Sample\SampleRecordCursorListRequest;
 use Tests\Fixtures\Modules\Sample\SampleRecordListRequest;
 use Tests\Fixtures\Modules\Sample\SampleRecordResource;
 use Tests\Fixtures\Modules\Sample\SampleRequest;
 use Tests\Fixtures\Modules\Sample\SampleRuleViolated;
 
 Route::get('/sample/records', fn (SampleRecordListRequest $request) => SampleRecordResource::collection($request->paginate(SampleRecord::query())));
+Route::get('/sample/records/cursor', fn (SampleRecordCursorListRequest $request) => SampleRecordResource::collection($request->cursorPaginate(SampleRecord::query())));
 
 Route::get('/sample/ping', fn () => response()->json(['pong' => true]))->name('sample.ping');
 

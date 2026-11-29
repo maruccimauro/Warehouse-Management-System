@@ -3,6 +3,8 @@
 // Los mensajes en inglés vienen del framework; este archivo solo agrega los
 // nombres de los campos, que Laravel combina con los del framework.
 return [
+    'invalid_cursor' => 'The cursor is not valid: go back to the first page.',
+
     'attributes' => [
         'barcode' => 'barcode',
         'code' => 'code',

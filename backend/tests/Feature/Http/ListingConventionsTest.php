@@ -295,3 +295,87 @@ it('rejects a malformed date criterion or time zone with VALIDATION_FAILED', fun
     'patrón sobre una fecha' => [selectionQuery('occurred_at', [['option' => 'CP', 'low' => '2026*']]), 'filter.occurred_at.0.option'],
     'zona inexistente' => ['timezone=Marte/Olympus', 'timezone'],
 ]);
+
+/**
+ * Recorre el listado en modo cursor hacia adelante y devuelve los códigos de
+ * cada página y la última respuesta.
+ *
+ * @return array{list<list<string>>, \Illuminate\Testing\TestResponse}
+ */
+function cursorPages(string $query): array
+{
+    $pages = [];
+    $url = '/api/v1/sample/records/cursor?'.$query;
+
+    do {
+        $response = test()->getJson($url)->assertOk();
+        $pages[] = array_column($response->json('data'), 'code');
+        $next = $response->json('links.next');
+        $url = is_string($next) ? $next : null;
+    } while ($url !== null);
+
+    return [$pages, $response];
+}
+
+it('paginates by cursor without total, with the primary key as tiebreaker in the same direction', function () {
+    // Tres filas en el mismo instante y una en el mismo segundo, separada por
+    // microsegundos: el cursor no puede perder la fracción.
+    sampleRecords(
+        ['code' => 'K1', 'occurred_at' => '2026-11-10 10:00:00.000001+00'],
+        ['code' => 'K2', 'occurred_at' => '2026-11-10 10:00:00.000002+00'],
+        ['code' => 'K3', 'occurred_at' => '2026-11-10 10:00:00.000002+00'],
+        ['code' => 'K4', 'occurred_at' => '2026-11-10 10:00:00.000002+00'],
+        ['code' => 'K5', 'occurred_at' => '2026-11-10 10:00:00.5+00'],
+    );
+
+    [$pages, $last] = cursorPages('per_page=2');
+
+    expect($pages)->toBe([['K5', 'K4'], ['K3', 'K2'], ['K1']]);
+    $last->assertJsonMissingPath('meta.total')
+        ->assertJsonPath('meta.per_page', 2)
+        ->assertJsonPath('meta.next_cursor', null)
+        ->assertJsonStructure(['meta' => ['prev_cursor', 'next_cursor', 'path'], 'links' => ['prev', 'next']]);
+
+    [$ascending] = cursorPages('per_page=2&sort=occurred_at');
+    expect($ascending)->toBe([['K1', 'K2'], ['K3', 'K4'], ['K5']]);
+});
+
+it('goes back with the previous cursor and keeps the filters in the links', function () {
+    sampleRecords(
+        ['code' => 'P1', 'status' => 'active', 'occurred_at' => '2026-11-10 10:00:01+00'],
+        ['code' => 'P2', 'status' => 'blocked', 'occurred_at' => '2026-11-10 10:00:02+00'],
+        ['code' => 'P3', 'status' => 'active', 'occurred_at' => '2026-11-10 10:00:03+00'],
+        ['code' => 'P4', 'status' => 'active', 'occurred_at' => '2026-11-10 10:00:04+00'],
+    );
+
+    $first = $this->getJson('/api/v1/sample/records/cursor?filter[status][]=active&per_page=2')->assertOk();
+    expect(array_column($first->json('data'), 'code'))->toBe(['P4', 'P3']);
+
+    $second = $this->getJson((string) $first->json('links.next'))->assertOk();
+    expect(array_column($second->json('data'), 'code'))->toBe(['P1'])
+        ->and(urldecode((string) $first->json('links.next')))->toContain('filter[status][0]=active');
+
+    $back = $this->getJson((string) $second->json('links.prev'))->assertOk();
+    expect(array_column($back->json('data'), 'code'))->toBe(['P4', 'P3']);
+});
+
+it('rejects an altered cursor with VALIDATION_FAILED', function (array $parameters) {
+    $cursor = rtrim(strtr(base64_encode((string) json_encode($parameters)), '+/', '-_'), '=');
+
+    $this->getJson('/api/v1/sample/records/cursor?cursor='.$cursor)
+        ->assertStatus(422)
+        ->assertJsonPath('code', 'VALIDATION_FAILED')
+        ->assertJsonValidationErrors(['cursor'], 'errors');
+})->with([
+    'sin la clave' => [['cursor_occurred_at' => '2026-11-10 10:00:00+00', '_pointsToNextItems' => true]],
+    'columna ajena' => [['cursor_occurred_at' => '2026-11-10 10:00:00+00', 'sample_records.id' => 1, 'code' => 'A', '_pointsToNextItems' => true]],
+    'clave no entera' => [['cursor_occurred_at' => '2026-11-10 10:00:00+00', 'sample_records.id' => '1 OR 1=1', '_pointsToNextItems' => true]],
+    'fecha inválida' => [['cursor_occurred_at' => '2026-02-30 10:00:00+00', 'sample_records.id' => 1, '_pointsToNextItems' => true]],
+    'fecha relativa' => [['cursor_occurred_at' => 'tomorrow', 'sample_records.id' => 1, '_pointsToNextItems' => true]],
+]);
+
+it('rejects a cursor that does not decode', function () {
+    $this->getJson('/api/v1/sample/records/cursor?cursor=no-es-un-cursor')
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['cursor'], 'errors');
+});

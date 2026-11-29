@@ -161,6 +161,9 @@ return [
     'url' => 'El campo :attribute debe ser una URL válida.',
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
 
+    // Cursor de un listado paginado por cursor que no salió de la respuesta anterior.
+    'invalid_cursor' => 'El cursor no es válido: volvé a la primera página.',
+
     // Nombres de los campos en los mensajes: «El campo correo electrónico es obligatorio.»
     'attributes' => [
         'barcode' => 'código de barras',
