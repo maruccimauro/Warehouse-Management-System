@@ -8,6 +8,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
+| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock) |
 | [Controles de inventario](#controles-de-inventario) | [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
@@ -96,6 +97,23 @@ Los roles **Administrador**, **Gerente de operaciones** y **Jefe de operaciones*
 **Por qué:** un rol crítico da mucho acceso de una vez; la frase evita asignarlo por error y el aviso permite que los demás administradores controlen la asignación.
 
 **Mensajes:** [`CRITICAL_ROLE_CONFIRMATION_REQUIRED`](./mensajes#critical-role-confirmation-required).
+
+## Stock {#stock}
+
+### Cantidades del stock {#cantidades-del-stock}
+
+Cada existencia, la cantidad de un artículo en una ubicación, tiene cuatro cantidades en la unidad base del artículo:
+
+- **Físico**: lo que está en la ubicación. Nunca es negativo.
+- **Reservado**: la parte del físico comprometida para un pedido.
+- **Bloqueado**: la parte del físico en cuarentena.
+- **Disponible**: físico menos reservado menos bloqueado. Es lo único que se puede retirar, reservar o bloquear.
+
+Lo reservado y lo bloqueado forman parte del físico: juntos nunca lo superan, así que el disponible tampoco es negativo.
+
+**Por qué:** si el sistema permitiera usar mercadería ya comprometida o en cuarentena, dos operaciones podrían contar con la misma unidad, o se despacharía mercadería que no se debe usar.
+
+**Dónde se ve:** en la [Lista de stock](/operario/lista-de-stock).
 
 ## Controles de inventario {#controles-de-inventario}
 

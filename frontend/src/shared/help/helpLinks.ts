@@ -23,6 +23,7 @@ const ls03nPage = 'administracion/visualizar-ubicacion';
 const ls10Page = 'administracion/crear-multiples-ubicaciones';
 const lx03Page = 'administracion/lista-de-ubicaciones';
 const zw05Page = 'supervisor/bloqueo-de-ubicaciones';
+const mmbePage = 'operario/lista-de-stock';
 const zw04Page = 'supervisor/stock-minimo';
 const zw42Page = 'supervisor/modificar-stock-minimo';
 const zw43Page = 'supervisor/visualizar-stock-minimo';
@@ -203,6 +204,7 @@ const fixedLinks = {
   'transaction.LS10': ls10Page,
   'transaction.LX03': lx03Page,
   'transaction.ZW05': zw05Page,
+  'transaction.MMBE': mmbePage,
   'transaction.ZW04': zw04Page,
   'transaction.ZW42': zw42Page,
   'transaction.ZW43': zw43Page,
@@ -260,6 +262,7 @@ const fixedLinks = {
   ]),
   ...fieldLinks('LX03', lx03Page, ['warehouse', 'code']),
   ...fieldLinks('ZW05', zw05Page, ['warehouse', 'code', 'reason']),
+  ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
   ...fieldLinks('ZW04', zw04Page, ['sku', ...minStockFields]),
   ...fieldLinks('ZW42', zw42Page, minStockFields),
   ...fieldLinks('ZW43', zw43Page, minStockFields),

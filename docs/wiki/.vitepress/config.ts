@@ -40,6 +40,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Primeros pasos', link: '/primeros-pasos/ingreso' },
+      { text: 'Operario', link: '/operario/lista-de-stock' },
       { text: 'Supervisor', link: '/supervisor/bloqueo-de-ubicaciones' },
       { text: 'Compras', link: '/compras/crear-proveedor' },
       { text: 'Administración', link: '/administracion/depositos' },
@@ -58,6 +59,10 @@ export default defineConfig({
           { text: 'Gestionar parámetros de usuario (SU3)', link: '/primeros-pasos/parametros-de-usuario' },
           { text: 'Bandeja de entrada (SBWP)', link: '/primeros-pasos/bandeja-de-entrada' },
         ],
+      },
+      {
+        text: 'Operario',
+        items: [{ text: 'Lista de stock (MMBE)', link: '/operario/lista-de-stock' }],
       },
       {
         text: 'Supervisor',
