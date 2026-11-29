@@ -76,6 +76,14 @@ describe('lógica de la pantalla de selección', () => {
     expect(
       checkSelection(fields, { ...base, rank: [{ sign: 'I', option: 'EQ', low: 'dos' }] }, new Set()),
     ).toMatchObject({ error: { target: 'low', code: 'integer' } });
+    const day: SelectOptionsField = { kind: 'selectOptions', id: 'day', label: 'Fecha', type: 'date' };
+
+    expect(
+      checkSelection([day], { day: [{ sign: 'I', option: 'BT', low: '2026-11-20', high: '2026-11-09' }] }, new Set()),
+    ).toMatchObject({ error: { fieldId: 'day', target: 'high', code: 'lowGreater' } });
+    expect(
+      checkSelection([day], { day: [{ sign: 'I', option: 'BT', low: '2026-11-09', high: '2026-11-20' }] }, new Set()),
+    ).toMatchObject({ ok: true });
     // Un error en una entrada que no muestra la pantalla lleva al botón de selección múltiple.
     expect(
       checkSelection(

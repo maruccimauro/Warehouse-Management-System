@@ -1,4 +1,5 @@
 import type { GridMessage } from '../grid/gridTypes';
+import { DateInput } from './DateInput';
 import type { SelectionField } from './selectionTypes';
 
 interface SelectionInputComponentProps {
@@ -30,6 +31,22 @@ export function SelectionInput({
   'aria-describedby': describedBy,
 }: SelectionInputComponentProps) {
   const As = field.as;
+
+  if (field.type === 'date') {
+    return (
+      <DateInput
+        id={id}
+        value={value}
+        required={required}
+        disabled={disabled}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        onChange={(next) => {
+          onChange(next, true);
+        }}
+      />
+    );
+  }
 
   if (As !== undefined) {
     return (

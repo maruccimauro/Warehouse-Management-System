@@ -166,7 +166,7 @@ Un rango tiene el valor **hasta** pero no el **desde**.
 
 ### `RANGE_INVERTED` {#range-inverted}
 
-En un rango numérico, el desde es mayor que el hasta.
+En un rango numérico o de fechas, el desde es mayor que el hasta.
 
 **Qué hacer:** intercambie los límites.
 

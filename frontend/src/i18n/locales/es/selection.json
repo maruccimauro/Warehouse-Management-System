@@ -42,5 +42,6 @@
     "deleteAll": "Borrar todo",
     "accept": "Aplicar",
     "cancel": "Cancelar"
-  }
+  },
+  "calendar": "Calendario (F4)"
 }

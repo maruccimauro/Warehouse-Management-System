@@ -91,8 +91,9 @@ function normalizeText(field: SelectionField, text: string): string {
   return field.normalize === undefined ? text.trim() : field.normalize(text);
 }
 
-// Error de una entrada con sus límites ya normalizados. Solo los enteros comparan límites: el
-// orden del texto depende de la intercalación de la base, que el navegador no conoce.
+// Error de una entrada con sus límites ya normalizados. Solo los enteros y las fechas comparan
+// límites: el orden del texto depende de la intercalación de la base, que el navegador no
+// conoce, y una fecha AAAA-MM-DD se ordena igual como texto que como fecha.
 export function entryError(
   field: SelectionField,
   entry: Pick<SelectOption, 'option' | 'low' | 'high'>,
@@ -119,6 +120,10 @@ export function entryError(
     if (high !== '' && Number(entry.low) > Number(high)) {
       return { part: 'high', code: 'lowGreater' };
     }
+  }
+
+  if (field.type === 'date' && high !== '' && entry.low > high) {
+    return { part: 'high', code: 'lowGreater' };
   }
 
   return undefined;

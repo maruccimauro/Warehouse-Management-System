@@ -22,6 +22,12 @@ En un criterio de texto, un valor con `*` es un **patrón**: el `*` reemplaza cu
 
 El `*` solo se admite en valores individuales, en el campo **desde** o en la pestaña **Valores individuales** de la selección múltiple. En un rango se rechaza con [`PATTERN_IN_RANGE`](/referencia/mensajes#pattern-in-range).
 
+## Fechas {#fechas}
+
+Un criterio de fecha se escribe en el formato de fecha del navegador (por ejemplo, `29/11/2026`) o se elige en el calendario, que se abre con <kbd>F4</kbd> o con el botón del calendario al lado del campo. Cada fecha abarca el día completo, de las 00:00 a las 24:00 en la zona horaria del navegador: un rango del `10/11/2026` al `12/11/2026` incluye los tres días.
+
+Las fechas no admiten patrones con `*`.
+
 ## Ayuda de búsqueda en los criterios {#ayuda-en-criterios}
 
 Los límites ofrecen la [ayuda de búsqueda](./ayuda-de-busqueda) con <kbd>F4</kbd>, pero no exigen que el valor exista: un rango de A a M no necesita un código A. En cambio, el valor de un parámetro sí se verifica.
@@ -52,7 +58,7 @@ Las pestañas **Excluir valores individuales** y **Excluir rangos** todavía no 
 | El valor de un parámetro no existe | [`VALUE_NOT_FOUND`](/referencia/mensajes#value-not-found) |
 | Un número no es entero | [`INTEGER_EXPECTED`](/referencia/mensajes#integer-expected) |
 | Un rango tiene hasta sin desde | [`RANGE_LOW_MISSING`](/referencia/mensajes#range-low-missing) |
-| Un rango numérico tiene el desde mayor que el hasta | [`RANGE_INVERTED`](/referencia/mensajes#range-inverted) |
+| Un rango numérico o de fechas tiene el desde mayor que el hasta | [`RANGE_INVERTED`](/referencia/mensajes#range-inverted) |
 | Un rango tiene el comodín `*` | [`PATTERN_IN_RANGE`](/referencia/mensajes#pattern-in-range) |
 
 <kbd>Enter</kbd> confirma el campo y no ejecuta.

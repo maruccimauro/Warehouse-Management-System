@@ -5,8 +5,9 @@ import type { GridMessage } from '../grid/gridTypes';
 // Tipos de la pantalla de selección (E2.18, ADR-016): el equivalente de PARAMETERS y
 // SELECT-OPTIONS de un programa de SAP. La pantalla declara sus campos con estos tipos.
 
-// Tipo del valor: decide el teclado en pantalla y la validación. Las fechas llegan con E3.
-export type SelectionValueType = 'text' | 'integer';
+// Tipo del valor: decide el control, el teclado en pantalla y la validación. Una fecha es
+// AAAA-MM-DD, el valor del control nativo, y se elige con F4 en el calendario (D6 de E3).
+export type SelectionValueType = 'text' | 'integer' | 'date';
 
 // Props de un campo con ayuda de búsqueda que la pantalla puede usar como entrada (`as`):
 // SearchHelpField y los campos que lo envuelven, como WarehouseField. check en false apaga la

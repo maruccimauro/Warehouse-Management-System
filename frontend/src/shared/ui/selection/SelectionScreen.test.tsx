@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMemo } from 'react';
 import type { GridMessage } from '../grid/gridTypes';
@@ -56,6 +56,7 @@ function Harness({ onExecute, onMessage }: HarnessProps) {
         normalize: (text) => text.trim().toUpperCase(),
       },
       { kind: 'selectOptions', id: 'rank', label: 'Nivel', type: 'integer' },
+      { kind: 'selectOptions', id: 'day', label: 'Fecha', type: 'date' },
     ],
     [],
   );
@@ -97,6 +98,16 @@ function renderScreen() {
 
 async function execute() {
   await userEvent.click(screen.getByRole('button', { name: 'Ejecutar' }));
+}
+
+function firstOfAll(elements: HTMLElement[]): HTMLElement {
+  const [first] = elements;
+
+  if (first === undefined) {
+    throw new Error('No se encontró ningún elemento.');
+  }
+
+  return first;
 }
 
 function dialog(label: string) {
@@ -144,6 +155,7 @@ describe('SelectionScreen (pantalla de selección)', () => {
       source: [{ sign: 'I', option: 'BT', low: 'AAA', high: 'NOR' }],
       code: [{ sign: 'I', option: 'EQ', low: 'B01' }],
       rank: [],
+      day: [],
     });
   });
 
@@ -177,6 +189,46 @@ describe('SelectionScreen (pantalla de selección)', () => {
       id: 'RANGE_INVERTED',
     });
     expect(screen.getByRole('textbox', { name: 'Nivel hasta' })).toHaveFocus();
+  });
+
+  it('fechas: control nativo con F4 y botón de calendario, rango en AAAA-MM-DD y límites invertidos rechazados', async () => {
+    const { onExecute, onMessage } = renderScreen();
+    const showPicker = vi.fn();
+    // jsdom no implementa el selector nativo.
+    HTMLInputElement.prototype.showPicker = showPicker;
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Depósito' }), 'CEN');
+    const from = screen.getByLabelText('Fecha', { selector: 'input:not([aria-labelledby])' });
+    const to = screen.getByLabelText('Fecha hasta');
+
+    expect(from).toHaveAttribute('type', 'date');
+
+    from.focus();
+    await userEvent.keyboard('{F4}');
+    expect(showPicker).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(firstOfAll(screen.getAllByRole('button', { name: 'Calendario (F4)' })));
+    expect(showPicker).toHaveBeenCalledTimes(2);
+    expect(firstOfAll(screen.getAllByRole('button', { name: 'Calendario (F4)' }))).toHaveAttribute('tabindex', '-1');
+
+    fireEvent.change(from, { target: { value: '2026-11-20' } });
+    fireEvent.change(to, { target: { value: '2026-11-10' } });
+    await execute();
+
+    expect(onExecute).not.toHaveBeenCalled();
+    expect(onMessage).toHaveBeenLastCalledWith({
+      type: 'E',
+      text: 'Fecha: el límite inferior es mayor que el superior.',
+      id: 'RANGE_INVERTED',
+    });
+    expect(to).toHaveFocus();
+
+    fireEvent.change(to, { target: { value: '2026-11-29' } });
+    await execute();
+
+    expect(onExecute).toHaveBeenCalledWith(
+      expect.objectContaining({ day: [{ sign: 'I', option: 'BT', low: '2026-11-20', high: '2026-11-29' }] }),
+    );
   });
 
   it('selección múltiple: valores y rangos en pestañas, exclusiones deshabilitadas, F8 copia', async () => {
