@@ -43,18 +43,25 @@ final class InventoryReconciliation
              ORDER BY s.id
             SQL);
 
-        return array_map(fn (object $row): StockDiscrepancy => new StockDiscrepancy(
-            stockId: (int) $row->id,
-            warehouseCode: (string) $row->warehouse_code,
-            locationCode: (string) $row->location_code,
-            sku: (string) $row->sku,
-            onHand: (int) $row->quantity_on_hand,
-            ledgerOnHand: (int) $row->ledger_on_hand,
-            reserved: (int) $row->quantity_reserved,
-            activeReserved: (int) $row->active_reserved,
-            blocked: (int) $row->quantity_blocked,
-            activeBlocked: (int) $row->active_blocked,
-        ), $rows);
+        $discrepancies = [];
+
+        foreach ($rows as $row) {
+            /** @var object{id: int|string, warehouse_code: string, location_code: string, sku: string, quantity_on_hand: int|string, ledger_on_hand: int|string, quantity_reserved: int|string, active_reserved: int|string, quantity_blocked: int|string, active_blocked: int|string} $row */
+            $discrepancies[] = new StockDiscrepancy(
+                stockId: (int) $row->id,
+                warehouseCode: $row->warehouse_code,
+                locationCode: $row->location_code,
+                sku: $row->sku,
+                onHand: (int) $row->quantity_on_hand,
+                ledgerOnHand: (int) $row->ledger_on_hand,
+                reserved: (int) $row->quantity_reserved,
+                activeReserved: (int) $row->active_reserved,
+                blocked: (int) $row->quantity_blocked,
+                activeBlocked: (int) $row->active_blocked,
+            );
+        }
+
+        return $discrepancies;
     }
 
     /**
@@ -65,7 +72,7 @@ final class InventoryReconciliation
      */
     public function unauditedOperations(): array
     {
-        return DB::table('inventory_operations')
+        $numbers = DB::table('inventory_operations')
             ->whereNotExists(fn (Builder $query) => $query->from('audit_logs')
                 ->where('audit_logs.action', 'inventory_operation.created')
                 ->where('audit_logs.auditable_type', 'inventory_operation')
@@ -73,7 +80,9 @@ final class InventoryReconciliation
                 ->whereColumn('audit_logs.operation_id', 'inventory_operations.id'))
             ->orderBy('number')
             ->pluck('number')
-            ->map(fn (mixed $number): int => (int) $number)
             ->all();
+
+        // number es BIGINT NOT NULL: siempre numérico.
+        return array_values(array_map(fn (mixed $number): int => is_numeric($number) ? (int) $number : 0, $numbers));
     }
 }
