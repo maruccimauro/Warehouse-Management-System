@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ListPage, ListParams } from '@/shared/api/listing';
+import type { CursorListParams, CursorPage, ListPage, ListParams } from '@/shared/api/listing';
 import { DataGrid, type DataGridProps } from './DataGrid';
 import type { GridColumn } from './gridTypes';
 
@@ -502,5 +502,133 @@ describe('DataGrid en modo servidor', () => {
     await user.click(within(grid).getByRole('button', { name: 'Reintentar' }));
 
     expect(await within(grid).findByRole('gridcell', { name: 'SKU-1' })).toBeInTheDocument();
+  });
+});
+
+// Libro simulado de total filas: el cursor es la posición de la primera fila de la página,
+// como texto opaco. prev es null en la primera página y next en la última.
+function cursorSource(total: number) {
+  const calls: CursorListParams[] = [];
+  const source = {
+    kind: 'cursor' as const,
+    queryKey: ['ledger'],
+    fetchPage: (params: CursorListParams): Promise<CursorPage<Product>> => {
+      calls.push(params);
+
+      const start = params.cursor === undefined ? 0 : Number(params.cursor.slice(1));
+      const items = Array.from({ length: Math.max(0, Math.min(params.perPage, total - start)) }, (_, index) => ({
+        id: start + index + 1,
+        sku: `SKU-${start + index + 1}`,
+        name: `Artículo ${start + index + 1}`,
+        category: 'General',
+        stock: 1,
+        status: 'active' as const,
+      }));
+      const next = start + params.perPage;
+
+      return Promise.resolve({
+        items,
+        perPage: params.perPage,
+        nextCursor: next < total ? `c${String(next)}` : null,
+        prevCursor: start > 0 ? `c${String(Math.max(0, start - params.perPage))}` : null,
+      });
+    },
+  };
+
+  return { source, calls };
+}
+
+describe('DataGrid en modo cursor', () => {
+  it('muestra el rango sin total, avanza y retrocede con los cursores y vuelve a la primera sin cursor', async () => {
+    const user = userEvent.setup();
+    const { source, calls } = cursorSource(120);
+    const { grid } = renderGrid({ source, columns: serverColumns });
+
+    expect(await within(grid).findByRole('gridcell', { name: 'SKU-1' })).toBeInTheDocument();
+    expect(calls[0]).toEqual({ perPage: 50, sort: undefined, filters: {}, cursor: undefined });
+    expect(screen.getByText('1–50')).toBeInTheDocument();
+    expect(screen.getByText('Página 1')).toBeInTheDocument();
+    expect(grid).toHaveAttribute('aria-rowcount', '-1');
+    expect(screen.queryByRole('button', { name: 'Última página' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página anterior' })).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(await within(grid).findByRole('gridcell', { name: 'SKU-51' })).toBeInTheDocument();
+    expect(calls.at(-1)).toMatchObject({ cursor: 'c50' });
+
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(await screen.findByText('101–120')).toBeInTheDocument();
+    expect(screen.getByText('Página 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página siguiente' })).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Página anterior' }));
+    expect(await screen.findByText('51–100')).toBeInTheDocument();
+    expect(calls.at(-1)).toMatchObject({ cursor: 'c50' });
+
+    await user.click(screen.getByRole('button', { name: 'Página anterior' }));
+    expect(await screen.findByText('1–50')).toBeInTheDocument();
+  });
+
+  it('vuelve a la primera página al cambiar el orden', async () => {
+    const user = userEvent.setup();
+    const { source, calls } = cursorSource(120);
+    const { grid } = renderGrid({ source, columns: serverColumns });
+
+    await within(grid).findByRole('gridcell', { name: 'SKU-1' });
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    await within(grid).findByRole('gridcell', { name: 'SKU-51' });
+
+    await user.click(within(grid).getByRole('button', { name: 'SKU' }));
+    await waitFor(() => {
+      expect(calls.at(-1)).toEqual({ perPage: 50, sort: { field: 'sku', desc: false }, filters: {}, cursor: undefined });
+    });
+    expect(await screen.findByText('Página 1')).toBeInTheDocument();
+  });
+
+  it('no muestra la paginación cuando todo entra en una página', async () => {
+    const { source } = cursorSource(3);
+    const { grid } = renderGrid({ source, columns: serverColumns });
+
+    await within(grid).findByRole('gridcell', { name: 'SKU-1' });
+
+    expect(screen.getByText('1–3')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Páginas' })).not.toBeInTheDocument();
+  });
+
+  it('exporta siguiendo el cursor hasta el tope y avisa con W sin total', async () => {
+    const user = userEvent.setup();
+    const blobs = captureDownloads();
+    const { source, calls } = cursorSource(6000);
+    const { grid, onMessage } = renderGrid({ source, columns: serverColumns });
+
+    await within(grid).findByRole('gridcell', { name: 'SKU-1' });
+    await user.click(screen.getByRole('button', { name: 'Exportar a hoja de cálculo' }));
+
+    await waitFor(() => {
+      expect(onMessage).toHaveBeenCalledWith({
+        type: 'W',
+        text: 'Se exportaron las primeras 5000 filas; quedaron filas sin exportar. Restrinja la selección para exportar el resto.',
+        id: 'GRID_EXPORT_TRUNCATED',
+      });
+    });
+
+    const lines = (await blobs[0]?.text())?.split('\r\n') ?? [];
+
+    expect(calls.filter((params) => params.perPage === 200)).toHaveLength(25);
+    expect(lines).toHaveLength(5002);
+  });
+
+  it('exporta todo sin aviso cuando el libro entra en el tope', async () => {
+    const user = userEvent.setup();
+    captureDownloads();
+    const { source } = cursorSource(450);
+    const { grid, onMessage } = renderGrid({ source, columns: serverColumns });
+
+    await within(grid).findByRole('gridcell', { name: 'SKU-1' });
+    await user.click(screen.getByRole('button', { name: 'Exportar a hoja de cálculo' }));
+
+    await waitFor(() => {
+      expect(onMessage).toHaveBeenCalledWith({ type: 'S', text: 'Se exportaron 450 filas.' });
+    });
   });
 });

@@ -62,7 +62,9 @@
     "count_other": "{{count}} filas",
     "filteredCount": "{{count}} de {{total}} filas",
     "range": "{{from}}–{{to}} de {{total}}",
+    "rangeOpen": "{{from}}–{{to}}",
     "page": "Página {{page}} de {{pages}}",
+    "pageOpen": "Página {{page}}",
     "pagination": "Páginas",
     "first": "Primera página",
     "previous": "Página anterior",
@@ -78,6 +80,7 @@
     "exported_one": "Se exportó {{count}} fila.",
     "exported_other": "Se exportaron {{count}} filas.",
     "exportTruncated": "Se exportaron las primeras {{count}} filas de {{total}}. Restrinja la selección para exportar el resto.",
+    "exportTruncatedOpen": "Se exportaron las primeras {{count}} filas; quedaron filas sin exportar. Restrinja la selección para exportar el resto.",
     "exportFailed": "No se pudo exportar la lista.",
     "loadFailed": "No se pudieron cargar los datos de la lista."
   }

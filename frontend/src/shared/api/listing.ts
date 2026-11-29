@@ -49,9 +49,21 @@ export interface ListPage<T> {
   total: number;
 }
 
-export function listSearchParams(params: ListParams): URLSearchParams {
-  const search = new URLSearchParams();
+// Listado por cursor (usesCursor del backend): para lo que crece sin límite, como el libro de
+// movimientos. En lugar de page lleva el cursor de la respuesta anterior; sin él es la primera
+// página. La respuesta no tiene total ni última página: solo siguiente y anterior.
+export interface CursorListParams extends Omit<ListParams, 'page'> {
+  cursor?: string | undefined;
+}
 
+export interface CursorPage<T> {
+  items: T[];
+  perPage: number;
+  nextCursor: string | null;
+  prevCursor: string | null;
+}
+
+function appendFiltersAndSort(search: URLSearchParams, params: Pick<ListParams, 'filters' | 'sort'>): void {
   for (const [field, value] of Object.entries(params.filters)) {
     if (typeof value === 'string') {
       search.append(`filter[${field}]`, value);
@@ -79,7 +91,12 @@ export function listSearchParams(params: ListParams): URLSearchParams {
   if (params.sort !== undefined) {
     search.set('sort', `${params.sort.desc ? '-' : ''}${params.sort.field}`);
   }
+}
 
+export function listSearchParams(params: ListParams): URLSearchParams {
+  const search = new URLSearchParams();
+
+  appendFiltersAndSort(search, params);
   search.set('page', String(params.page));
   search.set('per_page', String(params.perPage));
 
@@ -88,6 +105,24 @@ export function listSearchParams(params: ListParams): URLSearchParams {
 
 export function listPath(path: string, params: ListParams): string {
   return `${path}?${listSearchParams(params).toString()}`;
+}
+
+export function cursorSearchParams(params: CursorListParams): URLSearchParams {
+  const search = new URLSearchParams();
+
+  appendFiltersAndSort(search, params);
+
+  if (params.cursor !== undefined) {
+    search.set('cursor', params.cursor);
+  }
+
+  search.set('per_page', String(params.perPage));
+
+  return search;
+}
+
+export function cursorListPath(path: string, params: CursorListParams): string {
+  return `${path}?${cursorSearchParams(params).toString()}`;
 }
 
 // Respuesta paginada de Laravel (paginate() con un API Resource): data, links y meta.
@@ -110,6 +145,28 @@ export function listPageSchema<S extends z.ZodType>(item: S) {
         lastPage: response.meta.last_page,
         perPage: response.meta.per_page,
         total: response.meta.total,
+      }),
+    );
+}
+
+// Respuesta de cursorPaginate() de Laravel con un API Resource: data, links y meta con
+// next_cursor y prev_cursor, sin total.
+export function cursorPageSchema<S extends z.ZodType>(item: S) {
+  return z
+    .object({
+      data: z.array(item),
+      meta: z.object({
+        per_page: z.number().int().min(0),
+        next_cursor: z.string().nullable(),
+        prev_cursor: z.string().nullable(),
+      }),
+    })
+    .transform(
+      (response): CursorPage<z.infer<S>> => ({
+        items: response.data,
+        perPage: response.meta.per_page,
+        nextCursor: response.meta.next_cursor,
+        prevCursor: response.meta.prev_cursor,
       }),
     );
 }

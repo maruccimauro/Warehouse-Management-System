@@ -34,7 +34,7 @@ import type {
   GridValue,
 } from './gridTypes';
 import { buildDisplayRows, compareGridValues, formatGridValue, matchesFilter, type GridDisplayRow } from './gridValues';
-import { fetchAllPages, maxExportRows, useGridData } from './useGridData';
+import { fetchAllCursorPages, fetchAllPages, maxExportRows, useGridData, type ExportResult } from './useGridData';
 import { cellAttribute, useGridNavigation } from './useGridNavigation';
 
 // Grilla tipo ALV (E2.00, ADR-016) sobre TanStack Table 9.
@@ -140,7 +140,9 @@ export function DataGrid<TData extends RowData>({
 }: DataGridProps<TData>) {
   const { t } = useTranslation('grid');
   const { t: tCommon } = useTranslation('common');
-  const server = source.kind === 'server';
+  // server: la consulta la resuelve el backend, por página o por cursor.
+  const server = source.kind !== 'local';
+  const cursorMode = source.kind === 'cursor';
   const containerRef = useRef<HTMLDivElement>(null);
   const menu = useContextMenu<string>();
 
@@ -150,15 +152,19 @@ export function DataGrid<TData extends RowData>({
   const [totaled, setTotaled] = useState<readonly string[]>([]);
   const [subtotal, setSubtotal] = useState<string>();
   const [page, setPage] = useState(1);
+  // Modo cursor: el de la página visible (undefined es la primera). page sigue como contador
+  // para el rango del pie y la posición de las filas.
+  const [cursor, setCursor] = useState<string>();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   // Otra consulta (las restricciones de un F4, la zona elegida en un árbol) vuelve a la primera
   // página: la página 3 del resultado anterior puede no existir en el nuevo.
-  const sourceKey = server ? JSON.stringify(source.queryKey) : '';
+  const sourceKey = source.kind === 'local' ? '' : JSON.stringify(source.queryKey);
   const [pagedKey, setPagedKey] = useState(sourceKey);
 
   if (pagedKey !== sourceKey) {
     setPagedKey(sourceKey);
     setPage(1);
+    setCursor(undefined);
     setSelected(new Set());
   }
   const [filterTarget, setFilterTarget] = useState<GridFilterTarget<TData> | null>(null);
@@ -216,7 +222,7 @@ export function DataGrid<TData extends RowData>({
     };
   }, [filters, sort, page, pageSize, byId]);
 
-  const data = useGridData(source, params);
+  const data = useGridData(source, params, cursor);
 
   const latestMessage = useRef(onMessage);
   useEffect(() => {
@@ -310,8 +316,9 @@ export function DataGrid<TData extends RowData>({
     latestSelection.current?.(visibleSelected.map((id) => rowsById.get(id)).filter((row) => row !== undefined));
   }, [visibleSelected, rowsById]);
 
-  const goToPage = (next: number) => {
+  const goToPage = (next: number, nextCursor?: string) => {
     setPage(next);
+    setCursor(nextCursor);
     setSelected(new Set());
   };
 
@@ -384,28 +391,28 @@ export function DataGrid<TData extends RowData>({
     setExporting(true);
 
     try {
-      let rows: TData[];
-      let total: number;
+      const query = { sort: params.sort, filters: params.filters };
+      let result: ExportResult<TData>;
 
       if (source.kind === 'server') {
-        const result = await fetchAllPages(
-          source.fetchPage,
-          { sort: params.sort, filters: params.filters },
-          controller.signal,
-        );
-
-        rows = result.rows;
-        total = result.total;
+        result = await fetchAllPages(source.fetchPage, query, controller.signal);
+      } else if (source.kind === 'cursor') {
+        result = await fetchAllCursorPages(source.fetchPage, query, controller.signal);
       } else {
-        rows = tableRows.map((row) => row.original);
-        total = rows.length;
+        const rows = tableRows.map((row) => row.original);
+
+        result = { rows, truncated: false, total: rows.length };
       }
+
+      const { rows, truncated, total } = result;
 
       downloadCsv(csvFileName(exportName), toCsv(visible, rows));
       onMessage(
-        rows.length < total
-          ? { type: 'W', text: t('messages.exportTruncated', { count: maxExportRows, total }), id: 'GRID_EXPORT_TRUNCATED' }
-          : { type: 'S', text: t('messages.exported', { count: rows.length }) },
+        !truncated
+          ? { type: 'S', text: t('messages.exported', { count: rows.length }) }
+          : total === undefined
+            ? { type: 'W', text: t('messages.exportTruncatedOpen', { count: maxExportRows }), id: 'GRID_EXPORT_TRUNCATED' }
+            : { type: 'W', text: t('messages.exportTruncated', { count: maxExportRows, total }), id: 'GRID_EXPORT_TRUNCATED' },
       );
     } catch (error) {
       if (controller.signal.aborted) {
@@ -519,7 +526,7 @@ export function DataGrid<TData extends RowData>({
         id: 'export',
         icon: 'export',
         label: t('toolbar.export'),
-        disabled: exporting || data.total === 0,
+        disabled: exporting || (data.total ?? data.rows.length) === 0,
         onClick: () => {
           void exportRows();
         },
@@ -725,8 +732,11 @@ export function DataGrid<TData extends RowData>({
     </tr>
   );
 
-  const from = data.total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(page * pageSize, data.total);
+  const total = data.total ?? 0;
+  const from = cursorMode ? (data.rows.length === 0 ? 0 : (page - 1) * pageSize + 1) : total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = cursorMode ? (page - 1) * pageSize + data.rows.length : Math.min(page * pageSize, total);
+  // Sin total, el modo cursor declara aria-rowcount -1: la cantidad de filas no se conoce.
+  const ariaRowCount = cursorMode ? -1 : server ? total + 1 : rowCount;
 
   return (
     <div className="flex min-h-0 flex-col gap-1">
@@ -770,7 +780,7 @@ export function DataGrid<TData extends RowData>({
         <table
           role="grid"
           aria-label={label}
-          aria-rowcount={server ? data.total + 1 : rowCount}
+          aria-rowcount={ariaRowCount}
           aria-colcount={colCount}
           aria-multiselectable={multiple ? true : undefined}
           aria-busy={data.isFetching || exporting}
@@ -910,13 +920,39 @@ export function DataGrid<TData extends RowData>({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-ink-muted">
         <span>
-          {server
-            ? t('footer.range', { from: formatNumber(from), to: formatNumber(to), total: formatNumber(data.total) })
-            : tableRows.length === data.total
-              ? t('footer.count', { count: data.total })
-              : t('footer.filteredCount', { count: tableRows.length, total: data.total })}
+          {cursorMode
+            ? t('footer.rangeOpen', { from: formatNumber(from), to: formatNumber(to) })
+            : server
+              ? t('footer.range', { from: formatNumber(from), to: formatNumber(to), total: formatNumber(total) })
+              : tableRows.length === total
+                ? t('footer.count', { count: total })
+                : t('footer.filteredCount', { count: tableRows.length, total })}
         </span>
-        {server && data.lastPage > 1 && (
+        {cursorMode && (data.prevCursor !== null || data.nextCursor !== null) && (
+          <nav aria-label={t('footer.pagination')} className="flex items-center gap-0.5">
+            <PageButton icon="first" label={t('footer.first')} disabled={page <= 1} onClick={() => { goToPage(1); }} />
+            <PageButton
+              icon="previous"
+              label={t('footer.previous')}
+              disabled={data.prevCursor === null || page <= 1}
+              onClick={() => {
+                // La página 2 vuelve a la primera sin cursor: así la primera es siempre la misma
+                // consulta y queda en caché.
+                goToPage(page - 1, page - 1 === 1 ? undefined : (data.prevCursor ?? undefined));
+              }}
+            />
+            <span className="px-2">{t('footer.pageOpen', { page: formatNumber(page) })}</span>
+            <PageButton
+              icon="chevron"
+              label={t('footer.next')}
+              disabled={data.nextCursor === null}
+              onClick={() => {
+                goToPage(page + 1, data.nextCursor ?? undefined);
+              }}
+            />
+          </nav>
+        )}
+        {source.kind === 'server' && data.lastPage > 1 && (
           <nav aria-label={t('footer.pagination')} className="flex items-center gap-0.5">
             <PageButton icon="first" label={t('footer.first')} disabled={page <= 1} onClick={() => { goToPage(1); }} />
             <PageButton icon="previous" label={t('footer.previous')} disabled={page <= 1} onClick={() => { goToPage(page - 1); }} />

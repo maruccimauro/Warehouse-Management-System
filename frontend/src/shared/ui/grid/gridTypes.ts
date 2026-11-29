@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ListPage, ListParams } from '@/shared/api/listing';
+import type { CursorListParams, CursorPage, ListPage, ListParams } from '@/shared/api/listing';
 
 // Tipos de la grilla ALV (E2.00, ADR-016). Una pantalla declara sus columnas con estos tipos y
 // no con los de TanStack Table, que quedan como detalle interno del componente.
@@ -58,6 +58,14 @@ export type GridSource<TData> =
       // de él (ADR-016); la grilla agrega página, orden y filtros.
       queryKey: readonly unknown[];
       fetchPage: (params: ListParams, signal: AbortSignal) => Promise<ListPage<TData>>;
+    }
+  // Modo cursor (D5 de E3): un listado que crece sin límite, sin total ni salto de página; la
+  // grilla avanza y retrocede con los cursores de la respuesta. Ordena y filtra como el modo
+  // servidor, solo por lo que el listado declara.
+  | {
+      kind: 'cursor';
+      queryKey: readonly unknown[];
+      fetchPage: (params: CursorListParams, signal: AbortSignal) => Promise<CursorPage<TData>>;
     };
 
 export interface GridMessage {
