@@ -115,6 +115,23 @@ describe('MMBE: lista de stock', () => {
     expect(first?.query.getAll('filter[category_id][]')).toEqual(['2']);
   });
 
+  it('doble clic en una existencia abre sus movimientos en MB51 con depósito, SKU y ubicación', async () => {
+    stubApi({
+      ...routes(),
+      'GET /api/v1/inventory/movements': () => jsonResponse(200, { data: [], meta: { path: '', per_page: 50, next_cursor: null, prev_cursor: null } }),
+    });
+
+    renderRoute('/t/MMBE');
+    await screen.findByRole('textbox', { name: 'SKU' });
+    await userEvent.keyboard('{F8}');
+    await userEvent.dblClick(await screen.findByRole('gridcell', { name: 'TOR-M8' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Ubicación' })).toHaveValue('A-01-01');
+    expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue('TOR-M8');
+    expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
+    expect(screen.getByRole('textbox', { name: 'Código de movimiento' })).toHaveValue('');
+  });
+
   it('F3 vuelve a la selección con los criterios cargados', async () => {
     stubApi(routes());
 

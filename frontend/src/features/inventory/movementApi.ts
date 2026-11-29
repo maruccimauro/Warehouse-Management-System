@@ -152,9 +152,18 @@ export function normalizeOperationNumber(text: string): string {
   return /^\d+$/.test(digits) ? digits.replace(/^0+(?=\d)/, '') : digits;
 }
 
-// Enlace a una operación: MB51 abre MB03 en la operación de una línea.
-export const ledgerLinkParams = { operation: 'operation' } as const;
+// Enlaces entre transacciones del libro: MB51 abre MB03 en la operación de una línea, y MMBE
+// abre MB51 en el artículo y la ubicación de una existencia.
+export const ledgerLinkParams = { operation: 'operation', warehouse: 'warehouse', sku: 'sku', location: 'location' } as const;
 
 export function operationLink(number: string): string {
   return `/t/MB03?${new URLSearchParams({ [ledgerLinkParams.operation]: number }).toString()}`;
+}
+
+export function movementsLink(criteria: { warehouse: string; sku: string; location: string }): string {
+  return `/t/MB51?${new URLSearchParams({
+    [ledgerLinkParams.warehouse]: criteria.warehouse,
+    [ledgerLinkParams.sku]: criteria.sku,
+    [ledgerLinkParams.location]: criteria.location,
+  }).toString()}`;
 }

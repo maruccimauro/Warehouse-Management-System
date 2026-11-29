@@ -60,4 +60,5 @@ Las cantidades siguen la [regla de cantidades del stock](/referencia/reglas-de-n
 
 - Se ordena por depósito, SKU, ubicación, zona, físico o último movimiento. Sin otro orden, por SKU.
 - La lista es paginada: no ofrece totales, porque sumarían solo la página visible ([totales](/primeros-pasos/listas#totales)).
+- Doble clic o <kbd>Enter</kbd> en una fila abre la [lista de movimientos](./lista-de-movimientos) de esa existencia, con el depósito, el SKU y la ubicación ya cargados como criterios.
 - <kbd>F3</kbd> vuelve a la selección con los criterios cargados.

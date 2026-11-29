@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
@@ -17,6 +18,7 @@ import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue, selectionFilters } from '@/shared/ui/selection/selection';
 import type { SelectionField, SelectionInputProps, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
+import { movementsLink } from './movementApi';
 import { fetchStocks, stocksQueryKey, type Stock } from './stockApi';
 
 const bySku: GridSort = { columnId: 'sku', desc: false };
@@ -25,7 +27,8 @@ const bySku: GridSort = { columnId: 'sku', desc: false };
 // criterios (valores, rangos, patrón con * y exclusiones), código de barras exacto y categoría;
 // el depósito parte del parámetro LGN. Con F8, la grilla en modo servidor con físico,
 // reservado, bloqueado y disponible por artículo y ubicación, dentro del alcance de consulta
-// (REG-005). Solo lista existencias con físico: una fila que quedó en cero no es stock.
+// (REG-005). Solo lista existencias con físico: una fila que quedó en cero no es stock. Doble
+// clic o Enter en una existencia abre sus movimientos en MB51 (E3.16).
 export function StockListTransaction() {
   const { t } = useTranslation('stock');
   const { show } = useStatusBar();
@@ -109,6 +112,7 @@ function quantityColumn(id: string, header: string, value: (row: Stock) => numbe
 function StockResult({ filters, onBack }: { filters: Record<string, ListFilterValue>; onBack: () => void }) {
   const { t } = useTranslation('stock');
   const { show } = useStatusBar();
+  const navigate = useNavigate();
 
   useTransactionActions({ back: onBack });
 
@@ -157,6 +161,9 @@ function StockResult({ filters, onBack }: { filters: Record<string, ListFilterVa
       exportName={exportName}
       onMessage={show}
       initialSort={bySku}
+      onRowActivate={(row) => {
+        void navigate(movementsLink({ warehouse: row.warehouse_code ?? '', sku: row.sku ?? '', location: row.location_code ?? '' }));
+      }}
     />
   );
 }

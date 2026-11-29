@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
@@ -18,7 +18,7 @@ import { selectionFilters } from '@/shared/ui/selection/selection';
 import type { SelectionField, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
 import { MovementCode } from './MovementCode';
-import { fetchMovements, ledgerQueryKey, operationLink, type Movement } from './movementApi';
+import { fetchMovements, ledgerLinkParams, ledgerQueryKey, operationLink, type Movement } from './movementApi';
 
 const newestFirst: GridSort = { columnId: 'created_at', desc: true };
 
@@ -30,11 +30,12 @@ function single(value: string | null): SelectOption[] {
 // código de movimiento, usuario y fecha (rango con calendario, D6); el depósito parte del
 // parámetro LGN. Con F8, la grilla en modo cursor sobre el libro (D5): del más reciente al más
 // antiguo, sin total, dentro del alcance de consulta (REG-005). Doble clic o Enter en una línea
-// abre su operación en MB03.
+// abre su operación en MB03. MMBE la abre con depósito, SKU y ubicación de una existencia.
 export function MovementListTransaction() {
   const { t } = useTranslation('ledger');
   const { show } = useStatusBar();
   const defaultWarehouse = useDefaultWarehouse();
+  const [searchParams] = useSearchParams();
   const [values, setValues] = useState<SelectionValues>();
   useScreenContext(values === undefined ? 'selection' : 'list');
 
@@ -50,7 +51,18 @@ export function MovementListTransaction() {
     [t],
   );
 
-  const selection = useSelectionScreen(fields, { warehouse: single(defaultWarehouse ?? null) });
+  // Abierta desde una existencia (MMBE): los criterios llegan en la URL y reemplazan al LGN.
+  const linked = searchParams.has(ledgerLinkParams.sku);
+  const selection = useSelectionScreen(
+    fields,
+    linked
+      ? {
+          warehouse: single(searchParams.get(ledgerLinkParams.warehouse)),
+          sku: single(searchParams.get(ledgerLinkParams.sku)),
+          location: single(searchParams.get(ledgerLinkParams.location)),
+        }
+      : { warehouse: single(defaultWarehouse ?? null) },
+  );
 
   const execute = () => {
     const validated = selection.validate(show);
