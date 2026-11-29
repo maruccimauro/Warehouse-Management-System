@@ -6,6 +6,7 @@ use App\Modules\Warehouse\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concurrency\ConcurrencyTestCase;
 use Tests\Support\AuditedOperations;
+use Tests\Support\ReconciledInventory;
 use Tests\TestCase;
 
 /*
@@ -21,7 +22,12 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)->in('Feature');
 
 // Concurrencia real (E3.14): procesos hijos y truncado en lugar de transacción.
-pest()->extend(ConcurrencyTestCase::class)->group('concurrency')->in('Concurrency');
+// Cada prueba termina con la conciliación de wms:reconcile sobre lo que los
+// procesos confirmaron (E3.13).
+pest()->extend(ConcurrencyTestCase::class)
+    ->group('concurrency')
+    ->afterEach(fn () => ReconciledInventory::assertReconciled())
+    ->in('Concurrency');
 
 // Toda operación de inventario confirmada tiene su auditoría (INV-012): se
 // verifica al final de cada prueba, antes de revertir su transacción.

@@ -96,3 +96,10 @@ jobs:
             composer test:concurrency
             echo "::endgroup::"
           done
+
+      # Cada prueba ya concilia al terminar (tests/Pest.php); esto verifica con
+      # el comando lo que quedó confirmado por la última (E3.13).
+      - name: Conciliación del inventario (wms:reconcile)
+        env:
+          DB_DATABASE: wms_testing
+        run: php artisan wms:reconcile
