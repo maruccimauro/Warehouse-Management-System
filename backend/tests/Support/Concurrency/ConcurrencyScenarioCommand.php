@@ -8,22 +8,20 @@ use App\Modules\Inventory\Actions\ApproveAdjustmentItems;
 use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\RejectAdjustmentItems;
 use App\Modules\Inventory\Actions\ReserveStock;
+use App\Modules\Inventory\Actions\ReverseOperation;
 use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
-use App\Modules\Inventory\Data\MovementLine;
-use App\Modules\Inventory\Data\OperationDraft;
 use App\Modules\Inventory\Data\ReservationLine;
+use App\Modules\Inventory\Data\ReversalItem;
 use App\Modules\Inventory\Data\TransferItem;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
-use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\ReservationReference;
 use App\Modules\Inventory\Enums\StockBlockReason;
+use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockBlock;
-use App\Modules\Inventory\Models\StockMovement;
-use App\Modules\Inventory\Services\StockLedger;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
 use App\Shared\Http\Idempotency\Idempotency;
 use Illuminate\Console\Command;
@@ -60,7 +58,7 @@ final class ConcurrencyScenarioCommand extends Command
 
     protected $description = 'Corre un escenario de las pruebas de concurrencia (solo en testing).';
 
-    public function handle(StockLedger $ledger, ProblemDetailsRenderer $problems): int
+    public function handle(ProblemDetailsRenderer $problems): int
     {
         $payload = json_decode((string) $this->argument('payload'), true, flags: JSON_THROW_ON_ERROR);
 
@@ -86,7 +84,8 @@ final class ConcurrencyScenarioCommand extends Command
                 : $this->reserve($payload),
             'block' => fn (): ?int => $this->block($payload),
             'release-block' => fn (): ?int => $this->releaseBlock($payload),
-            default => fn (): ?int => $ledger->apply($this->draft($scenario, $payload))->id,
+            'reverse' => fn (): ?int => $this->reverse($payload),
+            default => throw new InvalidArgumentException("Escenario desconocido: {$scenario}."),
         };
         $attempts = 0;
 
@@ -172,35 +171,17 @@ final class ConcurrencyScenarioCommand extends Command
     }
 
     /**
-     * Escenarios sobre StockLedger. A medida que existen las Actions de E3.06
-     * a E3.09, los escenarios las invocan en lugar de armar el borrador (la
-     * transferencia usa TransferStock, los ajustes AdjustStock y la reserva
-     * ReserveStock).
+     * Reversión parcial de la posición 1 con la Action de E3.09. Todos los
+     * procesos leen el mismo saldo antes de bloquear: el que se pasa lo frena
+     * el trigger, que bloquea la línea original (ADR-013).
      *
      * @param  array<array-key, mixed>  $payload
      */
-    private function draft(string $scenario, array $payload): OperationDraft
+    private function reverse(array $payload): int
     {
-        $int = static fn (string $key): int => self::int($payload, $key);
+        $operation = InventoryOperation::query()->findOrFail(self::int($payload, 'operation'));
 
-        $warehouse = $int('warehouse');
-        $user = $int('user');
-
-        return match ($scenario) {
-            'reverse' => new OperationDraft(OperationType::Reversal, $warehouse, $user, StockMovement::query()
-                ->where('operation_id', $int('operation'))
-                ->orderBy('id')
-                ->get()
-                ->map(fn (StockMovement $line): MovementLine => new MovementLine(
-                    $line->product_id,
-                    $line->location_id,
-                    (int) $line->movementType()?->reversal_code,
-                    $line->delta > 0 ? -$int('quantity') : $int('quantity'),
-                    reversesMovementId: $line->id,
-                ))
-                ->all(), reversesOperationId: $int('operation'), notes: 'Reversión concurrente'),
-            default => throw new InvalidArgumentException("Escenario desconocido: {$scenario}."),
-        };
+        return app(ReverseOperation::class)($operation, [new ReversalItem(1, self::int($payload, 'quantity'))], 'Reversión concurrente', self::int($payload, 'user'))->id;
     }
 
     /**

@@ -3253,6 +3253,192 @@
                 ]
             }
         },
+        "/inventory/operations/{operation}/reverse": {
+            "post": {
+                "operationId": "inventory.operations.reverse",
+                "tags": [
+                    "OperationReversal"
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "Clave que el cliente genera al iniciar el intento de operaci\u00f3n y repite en sus reintentos. Sin la cabecera, vac\u00eda o de m\u00e1s de 100 caracteres: 428 IDEMPOTENCY_KEY_REQUIRED. Misma clave y mismo cuerpo: se devuelve la respuesta almacenada, con la cabecera Idempotent-Replayed; misma clave con otro cuerpo: 422 IDEMPOTENCY_KEY_REUSED; misma clave con una petici\u00f3n en curso que no termina a tiempo: 409 IDEMPOTENCY_REQUEST_IN_PROGRESS.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "operation",
+                        "in": "path",
+                        "required": true,
+                        "description": "The operation ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReverseOperationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`InventoryOperationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/InventoryOperationResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "movements"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`WAREHOUSE_INACTIVE`: El dep\u00f3sito est\u00e1 inactivo.\n\n`PRODUCT_NOT_OPERABLE`: El estado del art\u00edculo no admite la operaci\u00f3n.\n\n`LOCATION_BLOCKED`: La ubicaci\u00f3n no admite movimientos.\n\n`LOCATION_CAPACITY_EXCEEDED`: La operaci\u00f3n supera la capacidad de la ubicaci\u00f3n.\n\n`REVERSAL_EXCEEDS_REMAINING`: La reversi\u00f3n supera lo que queda por revertir.\n\n`INSUFFICIENT_STOCK`: No hay stock suficiente.\n\n`RESERVED_STOCK_NOT_AVAILABLE`: El stock est\u00e1 reservado.\n\n`IDEMPOTENCY_KEY_REUSED`: La clave de idempotencia ya se us\u00f3 con otro contenido.\n\n`VALIDATION_FAILED`: Los datos enviados no son v\u00e1lidos.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsWarehouseInactive"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsProductNotOperable"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsLocationBlocked"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsLocationCapacityExceeded"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsReversalExceedsRemaining"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsInsufficientStock"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsReservedStockNotAvailable"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsIdempotencyKeyReused"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsValidationFailed"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "`OPERATION_NOT_REVERSIBLE`: La operaci\u00f3n no se revierte desde el libro.\n\n`IDEMPOTENCY_REQUEST_IN_PROGRESS`: Otra solicitud con la misma clave de idempotencia sigue en curso.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsOperationNotReversible"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsIdempotencyRequestInProgress"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "`CSRF_TOKEN_MISMATCH`: Page Expired",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetailsCsrfTokenMismatch"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "`PASSWORD_CHANGE_REQUIRED`: Debe cambiar la contrase\u00f1a antes de continuar.\n\n`FORBIDDEN`: Forbidden",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsPasswordChangeRequired"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsForbidden"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "428": {
+                        "description": "`IDEMPOTENCY_KEY_REQUIRED`: La operaci\u00f3n requiere una clave de idempotencia v\u00e1lida.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetailsIdempotencyKeyRequired"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "`NOT_FOUND`: Not Found",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetailsNotFound"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "`UNAUTHENTICATED`: Unauthorized",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetailsUnauthenticated"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sessionCookie": [],
+                        "xsrfToken": []
+                    }
+                ]
+            }
+        },
         "/me": {
             "patch": {
                 "operationId": "me.update",
@@ -10093,6 +10279,40 @@
                 ],
                 "title": "ProblemDetailsNotFound"
             },
+            "ProblemDetailsOperationNotReversible": {
+                "description": "La operaci\u00f3n no se revierte desde el libro.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "urn:wms:problem:operation-not-reversible"
+                            },
+                            "status": {
+                                "type": "integer",
+                                "const": 409
+                            },
+                            "code": {
+                                "type": "string",
+                                "const": "OPERATION_NOT_REVERSIBLE"
+                            },
+                            "context": {
+                                "type": "object",
+                                "description": "Datos de la ocurrencia que el cliente puede usar; su contenido depende del c\u00f3digo."
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "context"
+                        ]
+                    }
+                ],
+                "title": "ProblemDetailsOperationNotReversible"
+            },
             "ProblemDetailsPasswordChangeRequired": {
                 "description": "Debe cambiar la contrase\u00f1a antes de continuar.",
                 "allOf": [
@@ -10194,6 +10414,40 @@
                     }
                 ],
                 "title": "ProblemDetailsReservedStockNotAvailable"
+            },
+            "ProblemDetailsReversalExceedsRemaining": {
+                "description": "La reversi\u00f3n supera lo que queda por revertir.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "urn:wms:problem:reversal-exceeds-remaining"
+                            },
+                            "status": {
+                                "type": "integer",
+                                "const": 422
+                            },
+                            "code": {
+                                "type": "string",
+                                "const": "REVERSAL_EXCEEDS_REMAINING"
+                            },
+                            "context": {
+                                "type": "object",
+                                "description": "Datos de la ocurrencia que el cliente puede usar; su contenido depende del c\u00f3digo."
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "context"
+                        ]
+                    }
+                ],
+                "title": "ProblemDetailsReversalExceedsRemaining"
             },
             "ProblemDetailsSameSourceAndDestination": {
                 "description": "El origen y el destino son la misma ubicaci\u00f3n.",
@@ -10920,6 +11174,43 @@
                     }
                 },
                 "title": "ReleaseStockBlockRequest"
+            },
+            "ReverseOperationRequest": {
+                "type": "object",
+                "description": "POST /inventory/operations/{operation}/reverse (E3.09): el motivo es\nobligatorio; las posiciones son opcionales (sin ellas se revierte el saldo\nde todas) y cada una lleva su cantidad o ninguna (su saldo). Que la posici\u00f3n\nexista en la operaci\u00f3n y no se repita se valida ac\u00e1; el saldo, en\nReverseOperation y en el trigger.",
+                "properties": {
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 500
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "item_number": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 32767
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1
+                                }
+                            },
+                            "required": [
+                                "item_number"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "notes"
+                ],
+                "title": "ReverseOperationRequest"
             },
             "Role": {
                 "type": "string",

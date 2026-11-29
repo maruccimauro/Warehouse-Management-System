@@ -20,6 +20,10 @@ En un depósito los errores suelen ser de cantidad, no de documento completo: se
 
 El detalle por documento está en [domain-model.md](../domain-model.md#reversiones) (DM-04, DM-15 a DM-17).
 
+## Implementación
+
+- 29/11/2026, E3.09: `ReverseOperation` revierte desde el libro transferencias, ajustes y cargas iniciales por posición (`item_number`) y cantidad, o el saldo de todas las posiciones sin indicarlas. Calcula el saldo de cada posición con lo ya revertido de sus líneas y lo valida antes de contabilizar, para responder con la posición y su saldo; la garantía ante reversiones simultáneas sigue siendo el trigger. La reversión conserva la posición de cada línea original. Una operación de documento, una reversión o un ajuste que consumió una reserva responden 409 `OPERATION_NOT_REVERSIBLE`.
+
 ## Alternativas consideradas
 
 | Alternativa | Motivo de descarte |

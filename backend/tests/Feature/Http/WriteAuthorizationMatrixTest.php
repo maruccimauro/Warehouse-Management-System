@@ -86,6 +86,7 @@ function writeEndpointPermissions(): array
         'POST api/v1/inventory/blocks' => Permission::InventoryBlock,
         'POST api/v1/inventory/blocks/{block}/release' => Permission::InventoryBlock,
         'POST api/v1/inventory/initial-loads' => Permission::InventoryInitialLoad,
+        'POST api/v1/inventory/operations/{operation}/reverse' => Permission::InventoryReverse,
         'POST api/v1/inventory/transfers' => Permission::InventoryTransfer,
     ];
 }
@@ -127,7 +128,7 @@ beforeEach(function () {
 
     // Stock con un bloqueo activo: la liberación autorizada llega a la Action.
     $operator = userWithAccess(Role::Operator, [$this->central]);
-    app(LoadInitialStock::class)($this->central->id, [new AdjustmentItem($product->id, $location->id, 10)], $operator->id);
+    $loaded = app(LoadInitialStock::class)($this->central->id, [new AdjustmentItem($product->id, $location->id, 10)], $operator->id);
     $block = app(BlockStock::class)($this->central->id, $product->id, $location->id, 2, StockBlockReason::Quarantine, null, $operator->id);
 
     $this->routeParameters = [
@@ -141,6 +142,7 @@ beforeEach(function () {
         '{user}' => userWithAccess(Role::Operator)->id,
         '{adjustment}' => $adjustment->id,
         '{block}' => $block->id,
+        '{operation}' => $loaded->id,
     ];
 });
 

@@ -8,18 +8,25 @@ use Throwable;
 
 /**
  * La reversión de una línea supera lo que queda sin revertir (REG-012,
- * ADR-013). La garantiza el trigger stock_movements_validate_reversal, que
- * bloquea la línea original: dos reversiones concurrentes se serializan y la
- * segunda ve lo que revirtió la primera. DatabaseErrorTranslator la traduce
- * por el mensaje del trigger.
+ * ADR-013). ReverseOperation la valida por posición antes de contabilizar e
+ * informa la posición y su saldo; el trigger stock_movements_validate_reversal
+ * es la garantía, porque bloquea la línea original: dos reversiones
+ * concurrentes se serializan y la segunda ve lo que revirtió la primera.
+ * DatabaseErrorTranslator la traduce por el mensaje del trigger, sin posición.
  */
 final class ReversalExceedsRemaining extends DomainException
 {
     use TranslatesText;
 
-    public function __construct(?Throwable $previous = null)
+    public function __construct(?Throwable $previous = null, ?int $item = null, ?int $remaining = null, ?int $requested = null)
     {
-        parent::__construct(detail: self::text('inventory.reversal_exceeds_remaining.detail'), previous: $previous);
+        parent::__construct(
+            detail: $item === null
+                ? self::text('inventory.reversal_exceeds_remaining.detail')
+                : self::text('inventory.reversal_exceeds_remaining.item_detail', ['item' => $item, 'remaining' => (int) $remaining, 'requested' => (int) $requested]),
+            context: $item === null ? [] : ['item' => $item, 'quantity_remaining' => $remaining, 'requested' => $requested],
+            previous: $previous,
+        );
     }
 
     public function errorCode(): string

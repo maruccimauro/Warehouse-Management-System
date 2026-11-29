@@ -46,6 +46,7 @@ class InventoryServiceProvider extends ModuleServiceProvider
 
         Route::model('adjustment', StockAdjustment::class);
         Route::model('block', StockBlock::class);
+        Route::model('operation', InventoryOperation::class);
 
         // Alias estables para las columnas polimórficas (audit_logs.auditable_type).
         // Identity activa enforceMorphMap: un modelo sin alias no se puede auditar.

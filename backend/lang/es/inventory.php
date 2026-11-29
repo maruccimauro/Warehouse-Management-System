@@ -24,6 +24,7 @@ return [
     'reversal_exceeds_remaining' => [
         'title' => 'La reversión supera lo que queda por revertir.',
         'detail' => 'La cantidad a revertir de una línea supera su saldo sin revertir.',
+        'item_detail' => 'La posición :item tiene :remaining unidades sin revertir y la reversión pide :requested.',
     ],
     'duplicate_stock_in_items' => 'La posición :item mueve el mismo artículo en la misma ubicación que la posición :other: cada existencia se mueve en una sola posición.',
     'same_source_and_destination' => [
@@ -47,4 +48,10 @@ return [
         'detail' => 'El bloqueo :block tiene :remaining unidades sin liberar y la liberación pide :requested.',
     ],
     'stock_block_notes_required' => 'Con el motivo Otro, las notas explican el bloqueo.',
+    'operation_not_reversible' => [
+        'title' => 'La operación no se revierte desde el libro.',
+        'detail' => 'La operación :number es de un documento o es una reversión: se revierte desde su documento, o no se revierte.',
+    ],
+    'reversal_item_not_in_operation' => 'La operación no tiene la posición :item.',
+    'reversal_item_repeated' => 'La posición :item se indica más de una vez.',
 ];

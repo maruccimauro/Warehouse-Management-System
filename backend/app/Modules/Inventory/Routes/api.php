@@ -2,6 +2,7 @@
 
 use App\Modules\Inventory\Http\Controllers\AdjustmentController;
 use App\Modules\Inventory\Http\Controllers\InitialLoadController;
+use App\Modules\Inventory\Http\Controllers\OperationReversalController;
 use App\Modules\Inventory\Http\Controllers\StockBlockController;
 use App\Modules\Inventory\Http\Controllers\TransferController;
 use App\Shared\Http\Idempotency\Idempotency;
@@ -25,5 +26,6 @@ Route::middleware(['auth:sanctum', Idempotency::MIDDLEWARE])->prefix('/inventory
     Route::post('/blocks', [StockBlockController::class, 'store'])->name('blocks.store');
     Route::post('/blocks/{block}/release', [StockBlockController::class, 'release'])->where('block', $id)->name('blocks.release');
     Route::post('/initial-loads', [InitialLoadController::class, 'store'])->name('initial-loads.store');
+    Route::post('/operations/{operation}/reverse', [OperationReversalController::class, 'store'])->where('operation', $id)->name('operations.reverse');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
 });

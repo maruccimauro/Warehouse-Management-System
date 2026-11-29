@@ -5,6 +5,7 @@ namespace App\Modules\Inventory\Policies;
 use App\Modules\Identity\Authorization\Permission;
 use App\Modules\Identity\Authorization\WarehouseAccess;
 use App\Modules\Identity\Models\User;
+use App\Modules\Inventory\Models\InventoryOperation;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -32,6 +33,16 @@ final class InventoryOperationPolicy
     public function initialLoad(User $user, ?int $warehouseId): Response
     {
         return $this->operate($user, $warehouseId, Permission::InventoryInitialLoad);
+    }
+
+    /**
+     * Reversión desde el libro (E3.09): inventory.reverse y operar en el
+     * depósito de la operación. Fuera del alcance de consulta responde 404;
+     * visible sin operación o sin el permiso, 403.
+     */
+    public function reverse(User $user, InventoryOperation $operation): Response
+    {
+        return $this->access->authorizeOperation($user, $operation->warehouse_id, Permission::InventoryReverse);
     }
 
     private function operate(User $user, ?int $warehouseId, Permission $permission): Response

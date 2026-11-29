@@ -24,6 +24,7 @@ return [
     'reversal_exceeds_remaining' => [
         'title' => 'The reversal exceeds what remains to be reversed.',
         'detail' => 'The quantity to reverse on a line exceeds its unreversed balance.',
+        'item_detail' => 'Item :item has :remaining units not yet reversed and the reversal requires :requested.',
     ],
     'duplicate_stock_in_items' => 'Item :item moves the same article in the same location as item :other: each stock row moves in a single item.',
     'same_source_and_destination' => [
@@ -47,4 +48,10 @@ return [
         'detail' => 'Block :block has :remaining units not yet released and the release requires :requested.',
     ],
     'stock_block_notes_required' => 'With the reason Other, the notes explain the block.',
+    'operation_not_reversible' => [
+        'title' => 'The operation is not reversed from the ledger.',
+        'detail' => 'Operation :number belongs to a document or is a reversal: it is reversed from its document, or not at all.',
+    ],
+    'reversal_item_not_in_operation' => 'The operation has no item :item.',
+    'reversal_item_repeated' => 'Item :item is given more than once.',
 ];

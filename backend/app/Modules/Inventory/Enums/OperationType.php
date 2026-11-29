@@ -63,6 +63,17 @@ enum OperationType: string
     }
 
     /**
+     * Se revierte desde el libro (REG-012, E3.09): las transferencias y los
+     * ajustes, cargas iniciales incluidas. Las operaciones de un documento se
+     * revierten desde el documento, que corrige sus cantidades, y una
+     * reversión no se revierte.
+     */
+    public function reversibleFromLedger(): bool
+    {
+        return in_array($this, [self::Transfer, self::AdjustmentIn, self::AdjustmentOut], true);
+    }
+
+    /**
      * La reversión no valida la capacidad de la ubicación (REG-010): corrige
      * una contabilización, y la mercadería nunca salió de donde vuelve
      * (decisión del usuario del 25/11/2026, D1 de E3.03).
