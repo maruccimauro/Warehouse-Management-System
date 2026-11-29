@@ -4,6 +4,7 @@ use App\Modules\Inventory\Http\Controllers\AdjustmentController;
 use App\Modules\Inventory\Http\Controllers\InitialLoadController;
 use App\Modules\Inventory\Http\Controllers\OperationReversalController;
 use App\Modules\Inventory\Http\Controllers\StockBlockController;
+use App\Modules\Inventory\Http\Controllers\StockController;
 use App\Modules\Inventory\Http\Controllers\TransferController;
 use App\Shared\Http\Idempotency\Idempotency;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,7 @@ $id = '[1-9][0-9]{0,17}';
 Route::middleware('auth:sanctum')->prefix('/inventory')->name('inventory.')->group(function () use ($id) {
     Route::get('/adjustments', [AdjustmentController::class, 'index'])->name('adjustments.index');
     Route::get('/adjustments/{adjustment}', [AdjustmentController::class, 'show'])->where('adjustment', $id)->name('adjustments.show');
+    Route::get('/stocks', [StockController::class, 'index'])->name('stocks.index');
 });
 
 // Las operaciones que modifican stock o deciden sobre él son idempotentes

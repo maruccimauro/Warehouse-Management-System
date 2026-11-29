@@ -80,6 +80,19 @@ abstract class ListRequest extends FormRequest
     }
 
     /**
+     * Columna de un campo que no es del modelo del listado: nombre del campo
+     * => columna calificada de una tabla unida en la consulta, como
+     * 'sku' => 'products.sku' en la lista de stock. Vale para filtrar y para
+     * ordenar; un campo que no figura es una columna del modelo.
+     *
+     * @return array<string, string>
+     */
+    protected function columns(): array
+    {
+        return [];
+    }
+
+    /**
      * Paginación por cursor en lugar de por página: para un listado que crece
      * sin límite, donde contar las filas y saltar a la página N recorre la
      * tabla entera. La petición lleva cursor (el next_cursor o prev_cursor de
@@ -197,7 +210,7 @@ abstract class ListRequest extends FormRequest
         $sort = $this->sort();
         $column = ltrim($sort, '-');
 
-        $query->orderBy($query->qualifyColumn($column), str_starts_with($sort, '-') ? 'desc' : 'asc');
+        $query->orderBy($this->columnOf($query, $column), str_starts_with($sort, '-') ? 'desc' : 'asc');
 
         $key = $query->getModel()->getKeyName();
         if ($column !== $key) {
@@ -260,13 +273,23 @@ abstract class ListRequest extends FormRequest
 
         foreach ($columns as $column => $parameter) {
             if (str_starts_with($parameter, self::CURSOR_ALIAS)) {
-                $query->addSelect($query->qualifyColumn($column).' as '.$parameter)->orderBy($parameter, $direction);
+                $query->addSelect($this->columnOf($query, $column).' as '.$parameter)->orderBy($parameter, $direction);
             } else {
                 $query->orderBy($parameter, $direction);
             }
         }
 
         return $query->cursorPaginate($this->perPage(), cursor: $cursor)->withQueryString();
+    }
+
+    /**
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     */
+    private function columnOf(Builder $query, string $field): string
+    {
+        return $this->columns()[$field] ?? $query->qualifyColumn($field);
     }
 
     private function sort(): string
@@ -400,7 +423,7 @@ abstract class ListRequest extends FormRequest
                 continue;
             }
 
-            $column = $query->qualifyColumn($field);
+            $column = $this->columnOf($query, $field);
 
             match ($mode) {
                 FilterMode::Exact => $query->where($column, $value),
