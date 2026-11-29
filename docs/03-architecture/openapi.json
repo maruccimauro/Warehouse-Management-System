@@ -3396,11 +3396,18 @@
                         }
                     },
                     "409": {
-                        "description": "`INVALID_STATE_TRANSITION`: El cambio de estado no est\u00e1 permitido.",
+                        "description": "`INVALID_STATE_TRANSITION`: El cambio de estado no est\u00e1 permitido.\n\n`LOCATION_NOT_EMPTY`: La ubicaci\u00f3n tiene stock.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetailsInvalidStateTransition"
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsInvalidStateTransition"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsLocationNotEmpty"
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -9819,6 +9826,16 @@
                             }
                         }
                     },
+                    "409": {
+                        "description": "`WAREHOUSE_NOT_EMPTY`: El dep\u00f3sito tiene stock.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProblemDetailsWarehouseNotEmpty"
+                                }
+                            }
+                        }
+                    },
                     "419": {
                         "description": "`CSRF_TOKEN_MISMATCH`: Page Expired",
                         "content": {
@@ -11756,6 +11773,40 @@
                 ],
                 "title": "ProblemDetailsLocationCapacityExceeded"
             },
+            "ProblemDetailsLocationNotEmpty": {
+                "description": "La ubicaci\u00f3n tiene stock.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "urn:wms:problem:location-not-empty"
+                            },
+                            "status": {
+                                "type": "integer",
+                                "const": 409
+                            },
+                            "code": {
+                                "type": "string",
+                                "const": "LOCATION_NOT_EMPTY"
+                            },
+                            "context": {
+                                "type": "object",
+                                "description": "Datos de la ocurrencia que el cliente puede usar; su contenido depende del c\u00f3digo."
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "context"
+                        ]
+                    }
+                ],
+                "title": "ProblemDetailsLocationNotEmpty"
+            },
             "ProblemDetailsNotFound": {
                 "description": "Not Found",
                 "allOf": [
@@ -12392,6 +12443,40 @@
                     }
                 ],
                 "title": "ProblemDetailsWarehouseInactive"
+            },
+            "ProblemDetailsWarehouseNotEmpty": {
+                "description": "El dep\u00f3sito tiene stock.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProblemDetails"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "const": "urn:wms:problem:warehouse-not-empty"
+                            },
+                            "status": {
+                                "type": "integer",
+                                "const": 409
+                            },
+                            "code": {
+                                "type": "string",
+                                "const": "WAREHOUSE_NOT_EMPTY"
+                            },
+                            "context": {
+                                "type": "object",
+                                "description": "Datos de la ocurrencia que el cliente puede usar; su contenido depende del c\u00f3digo."
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "context"
+                        ]
+                    }
+                ],
+                "title": "ProblemDetailsWarehouseNotEmpty"
             },
             "ProductResource": {
                 "type": "object",
