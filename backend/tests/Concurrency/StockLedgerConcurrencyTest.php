@@ -4,6 +4,7 @@ use App\Modules\Catalog\Actions\SetProductAdjustmentThresholds;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Actions\AdjustStock;
+use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
@@ -11,9 +12,12 @@ use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\StockAdjustmentItemStatus;
+use App\Modules\Inventory\Enums\StockBlockReason;
+use App\Modules\Inventory\Enums\StockBlockStatus;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\Stock;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Inventory\Models\StockBlock;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Inventory\Services\StockLedger;
@@ -143,6 +147,31 @@ it('lets reservations and free withdrawals of the same stock take no more than i
         ->and($stock->quantity_available)->toBe(0)
         ->and($stock->quantity_reserved)->toBe((int) StockReservation::query()->where('stock_id', $stock->id)->sum('quantity'))
         ->and(concurrentLedgerBalances())->toBeTrue();
+});
+
+it('never blocks more than the available stock for simultaneous blocks (INV-001, REG-026)', function () {
+    concurrentLoad($this->user->id, $this->product, $this->a, 10);
+
+    $results = ConcurrentRun::scenario('block', array_fill(0, 10, [...$this->base, 'location' => $this->a->id, 'quantity' => 3]));
+    $stock = Stock::query()->where('location_id', $this->a->id)->sole();
+
+    expect(concurrentOutcomes($results))->toBe(['INSUFFICIENT_STOCK' => 7, 'ok' => 3])
+        ->and($stock->quantity_blocked)->toBe(9)
+        ->and((int) StockBlock::query()->where('stock_id', $stock->id)->sum('quantity'))->toBe(9);
+});
+
+it('lets simultaneous partial releases of one block add up to its quantity at most (REG-026)', function () {
+    concurrentLoad($this->user->id, $this->product, $this->a, 10);
+    $block = DB::transaction(fn (): StockBlock => app(BlockStock::class)(
+        $this->warehouse->id, $this->product->id, $this->a->id, 6, StockBlockReason::Quarantine, null, $this->user->id,
+    ));
+
+    $results = ConcurrentRun::scenario('release-block', array_fill(0, 5, ['user' => $this->user->id, 'block' => $block->id, 'quantity' => 2]));
+
+    expect(concurrentOutcomes($results))->toBe(['STOCK_BLOCK_NOT_ACTIVE' => 2, 'ok' => 3])
+        ->and($block->refresh()->status)->toBe(StockBlockStatus::Released)
+        ->and($block->quantity_released)->toBe(6)
+        ->and(Stock::query()->where('location_id', $this->a->id)->sole()->quantity_blocked)->toBe(0);
 });
 
 it('runs crossed transfers without unresolved deadlocks and keeps the totals (INV-004)', function () {

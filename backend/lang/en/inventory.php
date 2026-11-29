@@ -3,11 +3,11 @@
 return [
     'insufficient_stock' => [
         'title' => 'There is not enough stock.',
-        'detail' => 'Item :sku has :available units available in location :location and the operation removes :requested.',
+        'detail' => 'Item :sku has :available units available in location :location and the operation requires :requested.',
     ],
     'reserved_stock_not_available' => [
         'title' => 'The stock is reserved.',
-        'detail' => 'Item :sku has :reserved units reserved in location :location: :available remain available and the operation removes :requested.',
+        'detail' => 'Item :sku has :reserved units reserved in location :location: :available remain available and the operation requires :requested.',
     ],
     'location_blocked' => [
         'title' => 'The location does not accept movements.',
@@ -38,4 +38,13 @@ return [
         'title' => 'The adjustment item is no longer pending.',
         'detail' => 'Item :item is no longer pending approval: it was posted when the adjustment was created, or another user already approved or rejected it.',
     ],
+    'stock_block_not_active' => [
+        'title' => 'The stock block is already released.',
+        'detail' => 'Block :block is already fully released: it has no blocked quantity left.',
+    ],
+    'stock_block_release_exceeds_remaining' => [
+        'title' => 'The release exceeds what remains blocked.',
+        'detail' => 'Block :block has :remaining units not yet released and the release requires :requested.',
+    ],
+    'stock_block_notes_required' => 'With the reason Other, the notes explain the block.',
 ];

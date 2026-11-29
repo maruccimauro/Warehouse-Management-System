@@ -13,6 +13,7 @@ use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Inventory\Policies\InventoryOperationPolicy;
 use App\Modules\Inventory\Policies\StockAdjustmentPolicy;
+use App\Modules\Inventory\Policies\StockBlockPolicy;
 use App\Shared\Providers\ModuleServiceProvider;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,7 @@ class InventoryServiceProvider extends ModuleServiceProvider
     protected array $policies = [
         InventoryOperation::class => InventoryOperationPolicy::class,
         StockAdjustment::class => StockAdjustmentPolicy::class,
+        StockBlock::class => StockBlockPolicy::class,
     ];
 
     public function boot(): void
@@ -43,6 +45,7 @@ class InventoryServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Route::model('adjustment', StockAdjustment::class);
+        Route::model('block', StockBlock::class);
 
         // Alias estables para las columnas polimórficas (audit_logs.auditable_type).
         // Identity activa enforceMorphMap: un modelo sin alias no se puede auditar.

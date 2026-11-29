@@ -3,11 +3,11 @@
 return [
     'insufficient_stock' => [
         'title' => 'No hay stock suficiente.',
-        'detail' => 'El artículo :sku tiene :available unidades disponibles en la ubicación :location y la operación retira :requested.',
+        'detail' => 'El artículo :sku tiene :available unidades disponibles en la ubicación :location y la operación pide :requested.',
     ],
     'reserved_stock_not_available' => [
         'title' => 'El stock está reservado.',
-        'detail' => 'El artículo :sku tiene :reserved unidades reservadas en la ubicación :location: quedan :available disponibles y la operación retira :requested.',
+        'detail' => 'El artículo :sku tiene :reserved unidades reservadas en la ubicación :location: quedan :available disponibles y la operación pide :requested.',
     ],
     'location_blocked' => [
         'title' => 'La ubicación no admite movimientos.',
@@ -38,4 +38,13 @@ return [
         'title' => 'La posición de ajuste ya no está pendiente.',
         'detail' => 'La posición :item ya no está pendiente de aprobación: se contabilizó al crear el ajuste o ya la aprobó o rechazó otro usuario.',
     ],
+    'stock_block_not_active' => [
+        'title' => 'El bloqueo de stock ya está liberado.',
+        'detail' => 'El bloqueo :block ya se liberó por completo: no le queda cantidad bloqueada.',
+    ],
+    'stock_block_release_exceeds_remaining' => [
+        'title' => 'La liberación supera lo que queda bloqueado.',
+        'detail' => 'El bloqueo :block tiene :remaining unidades sin liberar y la liberación pide :requested.',
+    ],
+    'stock_block_notes_required' => 'Con el motivo Otro, las notas explican el bloqueo.',
 ];

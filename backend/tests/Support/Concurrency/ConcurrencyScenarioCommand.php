@@ -5,9 +5,11 @@ namespace Tests\Support\Concurrency;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Actions\AdjustStock;
 use App\Modules\Inventory\Actions\ApproveAdjustmentItems;
+use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\RejectAdjustmentItems;
 use App\Modules\Inventory\Actions\ReserveStock;
 use App\Modules\Inventory\Actions\TransferStock;
+use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
@@ -17,7 +19,9 @@ use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\ReservationReference;
+use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Inventory\Models\StockBlock;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
@@ -80,6 +84,8 @@ final class ConcurrencyScenarioCommand extends Command
             'reserve-or-withdraw' => fn (): ?int => self::int($payload, 'withdraw') === 1
                 ? $this->adjust($payload, MovementDirection::Out, AdjustmentReason::Loss)
                 : $this->reserve($payload),
+            'block' => fn (): ?int => $this->block($payload),
+            'release-block' => fn (): ?int => $this->releaseBlock($payload),
             default => fn (): ?int => $ledger->apply($this->draft($scenario, $payload))->id,
         };
         $attempts = 0;
@@ -251,6 +257,39 @@ final class ConcurrencyScenarioCommand extends Command
         );
 
         app(ReserveStock::class)(self::int($payload, 'warehouse'), [$line], self::int($payload, 'user'));
+
+        return null;
+    }
+
+    /**
+     * Bloqueo de stock con la Action de E3.08. No genera operación: devuelve
+     * null.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function block(array $payload): ?int
+    {
+        app(BlockStock::class)(
+            self::int($payload, 'warehouse'),
+            self::int($payload, 'product'),
+            self::int($payload, 'location'),
+            self::int($payload, 'quantity'),
+            StockBlockReason::Quarantine,
+            null,
+            self::int($payload, 'user'),
+        );
+
+        return null;
+    }
+
+    /**
+     * Liberación parcial de un bloqueo con la Action de E3.08.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function releaseBlock(array $payload): ?int
+    {
+        app(UnblockStock::class)(StockBlock::query()->findOrFail(self::int($payload, 'block')), self::int($payload, 'quantity'), self::int($payload, 'user'));
 
         return null;
     }

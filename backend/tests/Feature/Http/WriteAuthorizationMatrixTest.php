@@ -10,9 +10,12 @@ use App\Modules\Identity\Actions\SyncRolesAndPermissions;
 use App\Modules\Identity\Authorization\Permission;
 use App\Modules\Identity\Authorization\Role;
 use App\Modules\Inventory\Actions\AdjustStock;
+use App\Modules\Inventory\Actions\BlockStock;
+use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
+use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Warehouse\Actions\CreateWarehouse;
 use App\Modules\Warehouse\Enums\ZoneType;
 use App\Shared\Http\Idempotency\Idempotency;
@@ -80,6 +83,8 @@ function writeEndpointPermissions(): array
         'POST api/v1/inventory/adjustments' => Permission::InventoryAdjust,
         'POST api/v1/inventory/adjustments/{adjustment}/approve' => Permission::InventoryAdjustApprove,
         'POST api/v1/inventory/adjustments/{adjustment}/reject' => Permission::InventoryAdjustApprove,
+        'POST api/v1/inventory/blocks' => Permission::InventoryBlock,
+        'POST api/v1/inventory/blocks/{block}/release' => Permission::InventoryBlock,
         'POST api/v1/inventory/initial-loads' => Permission::InventoryInitialLoad,
         'POST api/v1/inventory/transfers' => Permission::InventoryTransfer,
     ];
@@ -120,6 +125,11 @@ beforeEach(function () {
     app(SetProductAdjustmentThresholds::class)($product, $this->central, 1, null);
     $adjustment = app(AdjustStock::class)($this->central->id, MovementDirection::In, AdjustmentReason::Found, [new AdjustmentItem($product->id, $location->id, 5)], userWithAccess(Role::Operator, [$this->central])->id);
 
+    // Stock con un bloqueo activo: la liberación autorizada llega a la Action.
+    $operator = userWithAccess(Role::Operator, [$this->central]);
+    app(LoadInitialStock::class)($this->central->id, [new AdjustmentItem($product->id, $location->id, 10)], $operator->id);
+    $block = app(BlockStock::class)($this->central->id, $product->id, $location->id, 2, StockBlockReason::Quarantine, null, $operator->id);
+
     $this->routeParameters = [
         '{warehouse}' => $this->central->id,
         '{zone}' => $zone->id,
@@ -130,6 +140,7 @@ beforeEach(function () {
         '{supplier}' => $supplier->id,
         '{user}' => userWithAccess(Role::Operator)->id,
         '{adjustment}' => $adjustment->id,
+        '{block}' => $block->id,
     ];
 });
 

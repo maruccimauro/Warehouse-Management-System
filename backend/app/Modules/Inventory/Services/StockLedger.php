@@ -11,14 +11,19 @@ use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\ReservationStatus;
+use App\Modules\Inventory\Enums\StockBlockReason;
+use App\Modules\Inventory\Enums\StockBlockStatus;
 use App\Modules\Inventory\Exceptions\InsufficientStock;
 use App\Modules\Inventory\Exceptions\LocationBlocked;
 use App\Modules\Inventory\Exceptions\LocationCapacityExceeded;
 use App\Modules\Inventory\Exceptions\ProductNotOperable;
 use App\Modules\Inventory\Exceptions\ReservedStockNotAvailable;
+use App\Modules\Inventory\Exceptions\StockBlockNotActive;
+use App\Modules\Inventory\Exceptions\StockBlockReleaseExceedsRemaining;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\MovementType;
 use App\Modules\Inventory\Models\Stock;
+use App\Modules\Inventory\Models\StockBlock;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\StockReservation;
 use App\Modules\Warehouse\Actions\LockActiveWarehouse;
@@ -33,9 +38,9 @@ use LogicException;
 
 /**
  * Motor del libro de inventario (ADR-002): la única clase que escribe en
- * stocks, stock_movements y stock_reservations. Las Actions de negocio arman
- * un OperationDraft y lo contabilizan con apply, dentro de su propia
- * transacción (DB::transaction(..., attempts: 3), ADR-004).
+ * stocks, stock_movements, stock_reservations y stock_blocks. Las Actions de
+ * negocio arman un OperationDraft y lo contabilizan con apply, dentro de su
+ * propia transacción (DB::transaction(..., attempts: 3), ADR-004).
  *
  * Bloquea en el orden global de ADR-003: depósito (nivel 0), artículos con
  * FOR SHARE (REG-017, fuera de los niveles), ubicaciones por id (nivel 3),
@@ -50,14 +55,16 @@ use LogicException;
  * Las reservas (E3.07) siguen el mismo orden sin mover stock: reserve crea
  * reservas y suma quantity_reserved; release las libera y lo resta. Las dos
  * trabajan en lote, para que un documento con varias líneas bloquee todas sus
- * existencias por id en una sola consulta y no en el orden de sus líneas.
+ * existencias por id en una sola consulta y no en el orden de sus líneas. Los
+ * bloqueos de stock (E3.08) también: block suma quantity_blocked y unblock lo
+ * resta, en una o varias liberaciones.
  */
 final class StockLedger
 {
     /** Mayor posición que admite stock_movements.item_number (SMALLINT). */
     public const MAX_ITEM_NUMBER = 32767;
 
-    /** Profundidad de escritura del motor: habilita Stock, StockMovement y StockReservation. */
+    /** Profundidad de escritura del motor: habilita Stock, StockMovement, StockReservation y StockBlock. */
     private static int $applying = 0;
 
     public function __construct(
@@ -272,6 +279,131 @@ final class StockLedger
         }
 
         return $reservations;
+    }
+
+    /**
+     * Bloquea una cantidad de una existencia (E3.08, REG-026): la pone en
+     * cuarentena sin moverla. Bloquea el depósito (nivel 0) y la existencia
+     * con FOR UPDATE (nivel 4), y toma solo del disponible: lo reservado y lo
+     * ya bloqueado no se vuelven a bloquear. Si no alcanza, el error es el de
+     * un retiro (RESERVED_STOCK_NOT_AVAILABLE o INSUFFICIENT_STOCK).
+     *
+     * No valida el estado de la ubicación ni el del artículo: bloquear no
+     * mueve stock y protege mercadería que puede estar justamente en una
+     * ubicación bloqueada o ser de un artículo bloqueado.
+     *
+     * @throws ReservedStockNotAvailable
+     * @throws InsufficientStock
+     */
+    public function block(int $warehouseId, int $productId, int $locationId, int $quantity, StockBlockReason $reason, ?string $notes, int $createdBy): StockBlock
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('StockLedger::block se invoca dentro de la transacción de la Action.');
+        }
+
+        if ($quantity <= 0) {
+            throw new LogicException('Un bloqueo inmoviliza una cantidad mayor que cero.');
+        }
+
+        ($this->lockActiveWarehouse)($warehouseId);
+        $location = self::locationsOf($warehouseId, [$locationId])->firstOrFail();
+        $stock = self::lockExistingStocks($warehouseId, [[$productId, $locationId]])->first();
+
+        if ($stock === null || $quantity > $stock->quantity_available) {
+            $stock ??= new Stock(['warehouse_id' => $warehouseId, 'product_id' => $productId, 'location_id' => $locationId]);
+            $product = Product::query()->findOrFail($productId);
+
+            throw $quantity <= $stock->quantity_on_hand - $stock->quantity_blocked
+                ? new ReservedStockNotAvailable($stock, $product, $location, $quantity)
+                : new InsufficientStock($stock, $product, $location, $quantity);
+        }
+
+        $block = self::writing(function () use ($stock, $quantity, $reason, $notes, $createdBy): StockBlock {
+            $stock->quantity_blocked += $quantity;
+            $stock->save();
+
+            return StockBlock::query()->create([
+                'stock_id' => $stock->id,
+                'quantity' => $quantity,
+                'reason_code' => $reason,
+                'notes' => $notes,
+                'created_by' => $createdBy,
+            ]);
+        });
+
+        $this->audit->record('stock_block.created', $block, $warehouseId, null, [
+            'stock_id' => $block->stock_id,
+            'quantity' => $block->quantity,
+            'reason_code' => $block->reason_code->value,
+            'notes' => $block->notes,
+        ]);
+
+        return $block;
+    }
+
+    /**
+     * Libera una cantidad de un bloqueo, o lo que le queda si no se indica
+     * (E3.08, REG-026): vuelve al disponible de la existencia. Se puede liberar
+     * en varias veces hasta agotarlo; el bloqueo pasa a released cuando no le
+     * queda nada. Bloquea el depósito, la existencia y después el bloqueo,
+     * ambos con FOR UPDATE, y recién entonces valida el saldo: dos
+     * liberaciones simultáneas no suman más que el bloqueo.
+     *
+     * Liberar siempre se admite, también en una ubicación bloqueada.
+     *
+     * @throws StockBlockNotActive
+     * @throws StockBlockReleaseExceedsRemaining
+     */
+    public function unblock(int $blockId, ?int $quantity, int $releasedBy): StockBlock
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new LogicException('StockLedger::unblock se invoca dentro de la transacción de la Action.');
+        }
+
+        if ($quantity !== null && $quantity <= 0) {
+            throw new LogicException('Una liberación devuelve una cantidad mayor que cero.');
+        }
+
+        $preview = StockBlock::query()->with('stock')->findOrFail($blockId);
+        $warehouseId = (int) $preview->stock?->warehouse_id;
+
+        ($this->lockActiveWarehouse)($warehouseId);
+        $stock = Stock::query()->whereKey($preview->stock_id)->lockForUpdate()->firstOrFail();
+        $block = StockBlock::query()->whereKey($blockId)->lockForUpdate()->firstOrFail();
+
+        if ($block->status !== StockBlockStatus::Active) {
+            throw new StockBlockNotActive($block);
+        }
+
+        $released = $quantity ?? $block->quantity_remaining;
+
+        if ($released > $block->quantity_remaining) {
+            throw new StockBlockReleaseExceedsRemaining($block, $released);
+        }
+
+        $before = ['quantity_released' => $block->quantity_released, 'status' => $block->status->value];
+
+        self::writing(function () use ($stock, $block, $released, $releasedBy): void {
+            $stock->quantity_blocked -= $released;
+            $stock->save();
+
+            $block->quantity_released += $released;
+
+            if ($block->quantity_remaining === 0) {
+                $now = Carbon::now();
+                $block->forceFill(['status' => StockBlockStatus::Released, 'released_by' => $releasedBy, 'released_at' => $now]);
+            }
+
+            $block->save();
+        });
+
+        $this->audit->record('stock_block.released', $block, $warehouseId, $before, [
+            'quantity' => $released,
+            'quantity_released' => $block->quantity_released,
+            'status' => $block->status->value,
+        ]);
+
+        return $block;
     }
 
     /**

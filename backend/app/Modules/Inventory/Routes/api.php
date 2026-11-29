@@ -2,6 +2,7 @@
 
 use App\Modules\Inventory\Http\Controllers\AdjustmentController;
 use App\Modules\Inventory\Http\Controllers\InitialLoadController;
+use App\Modules\Inventory\Http\Controllers\StockBlockController;
 use App\Modules\Inventory\Http\Controllers\TransferController;
 use App\Shared\Http\Idempotency\Idempotency;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,8 @@ Route::middleware(['auth:sanctum', Idempotency::MIDDLEWARE])->prefix('/inventory
     Route::post('/adjustments', [AdjustmentController::class, 'store'])->name('adjustments.store');
     Route::post('/adjustments/{adjustment}/approve', [AdjustmentController::class, 'approve'])->where('adjustment', $id)->name('adjustments.approve');
     Route::post('/adjustments/{adjustment}/reject', [AdjustmentController::class, 'reject'])->where('adjustment', $id)->name('adjustments.reject');
+    Route::post('/blocks', [StockBlockController::class, 'store'])->name('blocks.store');
+    Route::post('/blocks/{block}/release', [StockBlockController::class, 'release'])->where('block', $id)->name('blocks.release');
     Route::post('/initial-loads', [InitialLoadController::class, 'store'])->name('initial-loads.store');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');
 });
