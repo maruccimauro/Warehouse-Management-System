@@ -1,7 +1,7 @@
 import { useForm, useSelector, type StandardSchemaV1 } from '@tanstack/react-form';
 import type { z } from 'zod';
 import type { Namespace } from 'i18next';
-import { useId, useLayoutEffect, useMemo, useRef, type ComponentType, type ReactNode, type SubmitEvent } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/ApiError';
 import { FieldErrorIndicator } from '@/shared/ui/form/FieldErrorIndicator';
@@ -176,7 +176,11 @@ export function useTransactionForm<TSchema extends FormSchema>(
 
   // Adentro el formulario trabaja con un registro de valores; el tipo estricto (nombres del
   // esquema) se aplica en la API que devuelve el hook.
-  const defaultValues: FormValues = options.defaultValues;
+  // Lo grabado pasa a ser el valor por defecto (reset con los valores). TanStack Form vuelve a
+  // imponer en el render siguiente los defaultValues que recibe si difieren de los suyos, así
+  // que se le pasan los grabados mientras la pantalla no entregue otros (un registro releído).
+  const [saved, setSaved] = useState<{ base: FormValues; values: FormValues }>();
+  const defaultValues: FormValues = saved !== undefined && saved.base === options.defaultValues ? saved.values : options.defaultValues;
   const validator: StandardSchemaV1<FormValues, unknown> = schema;
   const form = useForm({
     defaultValues,
@@ -194,7 +198,10 @@ export function useTransactionForm<TSchema extends FormSchema>(
         const saved = await onSave(parsed.data);
         // Lo grabado pasa a ser el valor por defecto: sin cambios pendientes.
         const after = latest.current.valuesAfterSave;
-        formApi.reset(after === undefined ? value : after(value as z.input<TSchema>));
+        const next: FormValues = after === undefined ? value : after(value as z.input<TSchema>);
+
+        setSaved({ base: latest.current.defaultValues, values: next });
+        formApi.reset(next);
         show(savedStatus(saved, savedMessage));
       } catch (error) {
         if (error instanceof SaveCancelled) {

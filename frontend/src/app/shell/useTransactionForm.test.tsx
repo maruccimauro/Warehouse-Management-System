@@ -208,6 +208,8 @@ describe('useTransactionForm (bloques de formulario)', () => {
     });
     expect(onSave).toHaveBeenCalledWith({ sku: 'AB-1', name: '', warehouse: '' });
     expect(setDirty).toHaveBeenLastCalledWith(false);
+    // Lo grabado queda en la ficha: los defaultValues de la pantalla no lo pisan después.
+    expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue(' ab-1 ');
   });
 
   it('un valor inexistente del control especial bloquea la grabación', async () => {
