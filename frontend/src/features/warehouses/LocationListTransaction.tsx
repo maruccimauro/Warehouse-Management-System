@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
@@ -6,27 +6,41 @@ import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
 import type { WarehouseSummary } from '@/features/auth/authApi';
 import type { ListFilterValue } from '@/shared/api/listing';
+import { selectionField, sortableBy, useFieldColumns, useFieldsTranslation, type FieldColumnSpec } from '@/shared/fields/fieldDefinition';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
-import type { GridColumn, GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import type { GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue, selectionFilters } from '@/shared/ui/selection/selection';
 import type { SelectionField, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
 import { locationLink } from './locationLinks';
-import { useZones } from './warehouseQueries';
 import { useDefaultWarehouse } from './useDefaultWarehouse';
-import { VisibleWarehouseField } from './WarehouseField';
+import {
+  aisleField,
+  isSystemField,
+  levelField,
+  locationField,
+  locationStatusField,
+  maxUnitsField,
+  positionField,
+  rackField,
+  statusReasonField,
+  warehouseField,
+  zoneField,
+} from './warehouseFieldDefinitions';
 import { useVisibleWarehouses } from './warehouseQueries';
-import { fetchLocations, locationsQueryKey, locationStatuses, normalizeCode, type Location, type Zone } from './warehousesApi';
-import { InfoNotice } from '@/shared/ui/InfoNotice';
+import { locationSearchQueryKey, locationStatuses, searchLocations, type LocationSearchRow } from './warehousesApi';
 
-const byCode: GridSort = { columnId: 'code', desc: false };
+const byLocation: GridSort = { columnId: 'location', desc: false };
 
-// LX03: lista de ubicaciones (E2.12). Pantalla de selección (depósito y ubicación con rango,
-// valores, patrón con * y exclusiones) y, con F8, el árbol de zonas del depósito al lado de la
-// grilla en modo servidor (D4). Elegir una zona filtra la grilla; doble clic abre la ubicación.
+// LX03: lista de ubicaciones (E2.12). Pantalla de selección con el depósito (obligatorio), la
+// zona y la ubicación (rango, valores, patrón con * y exclusiones) y, con F8, la grilla en modo
+// servidor sobre la búsqueda de ubicaciones. La zona es un campo con su F4, filtrado por el
+// depósito de la pantalla, como cualquier dato del diccionario (regla de diseño de pantallas,
+// punto 2): no hay un panel aparte para elegirla. Doble clic abre la ubicación.
 export function LocationListTransaction() {
-  const { t } = useTranslation('locations');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const visible = useVisibleWarehouses();
   const defaultWarehouse = useDefaultWarehouse();
@@ -35,10 +49,11 @@ export function LocationListTransaction() {
 
   const fields = useMemo(
     (): SelectionField[] => [
-      { kind: 'parameter', id: 'warehouse', label: t('fields.warehouse'), as: VisibleWarehouseField, required: true },
-      { kind: 'selectOptions', id: 'code', label: t('fields.code'), normalize: normalizeCode },
+      selectionField(warehouseField, tFields, { kind: 'parameter', required: true }),
+      selectionField(zoneField, tFields, { kind: 'selectOptions', filter: 'zone_code' }),
+      selectionField(locationField, tFields, { kind: 'selectOptions', filter: 'code' }),
     ],
-    [t],
+    [tFields],
   );
   const selection = useSelectionScreen(fields, { warehouse: defaultWarehouse ?? '' });
 
@@ -59,7 +74,7 @@ export function LocationListTransaction() {
   return (
     <LocationResult
       warehouse={result.warehouse}
-      filters={selectionFilters(fields, result.values)}
+      filters={{ ...selectionFilters(fields, result.values), warehouse_code: [{ sign: 'I', option: 'EQ', low: result.warehouse.code }] }}
       onBack={() => {
         setResult(undefined);
       }}
@@ -89,143 +104,77 @@ interface LocationResultProps {
 
 function LocationResult({ warehouse, filters, onBack }: LocationResultProps) {
   const { t } = useTranslation('locations');
-  const { t: tZones } = useTranslation('zones');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const navigate = useNavigate();
-  const zones = useZones(warehouse.id);
-  const [zoneId, setZoneId] = useState<number>();
 
   useTransactionActions({ back: onBack });
 
-  const zoneCodes = useMemo(() => new Map((zones.data ?? []).map((zone) => [zone.id, zone.code])), [zones.data]);
-
-  const columns = useMemo(
-    (): GridColumn<Location>[] => [
-      // El código se restringe en la pantalla de selección, que admite rangos y patrones.
-      { id: 'code', header: t('fields.code'), value: (row) => row.code, sortable: true, filter: false },
-      { id: 'zone', header: t('fields.zone'), value: (row) => zoneCodes.get(row.zone_id) ?? '' },
-      { id: 'aisle', header: t('fields.aisle'), value: (row) => row.aisle, sortable: true },
-      { id: 'rack', header: t('fields.rack'), value: (row) => row.rack, sortable: true },
-      { id: 'level', header: t('fields.level'), value: (row) => row.level, sortable: true },
-      { id: 'position', header: t('fields.position'), value: (row) => row.position },
-      {
-        id: 'status',
-        header: t('fields.status'),
-        value: (row) => row.status,
-        format: (value) => t(`statuses.${String(value) as Location['status']}`),
-        sortable: true,
-        filter: 'in',
-        options: locationStatuses.map((status) => ({ value: status, label: t(`statuses.${status}`) })),
-      },
-      { id: 'status_reason', header: t('fields.statusReason'), value: (row) => row.status_reason },
-      { id: 'max_units', header: t('fields.maxUnits'), value: (row) => row.max_units, type: 'number' },
-      {
-        id: 'is_system',
-        header: t('fields.isSystem'),
-        value: (row) => (row.is_system ? '1' : '0'),
-        format: (value) => tZones(value === '1' ? 'yes' : 'no'),
-        filter: 'equals',
-        options: [
-          { value: '1', label: tZones('yes') },
-          { value: '0', label: tZones('no') },
-        ],
-      },
-    ],
-    [t, tZones, zoneCodes],
-  );
-
-  const queryFilters = useMemo(
-    (): Record<string, ListFilterValue> => (zoneId === undefined ? filters : { ...filters, zone_id: [String(zoneId)] }),
-    [filters, zoneId],
+  // Zona y ubicación se acotan en la pantalla de selección, que admite rangos y patrones; la
+  // grilla filtra además por estado y por si la ubicación es de sistema.
+  const columns = useFieldColumns(
+    useMemo(
+      (): FieldColumnSpec<LocationSearchRow>[] => [
+        { field: locationField, value: (row) => row.code, overrides: sortableBy('code') },
+        { field: zoneField, value: (row) => row.zone_code, overrides: sortableBy('zone_code') },
+        { field: aisleField, value: (row) => row.aisle, overrides: sortableBy('aisle') },
+        { field: rackField, value: (row) => row.rack, overrides: sortableBy('rack') },
+        { field: levelField, value: (row) => row.level, overrides: sortableBy('level') },
+        { field: positionField, value: (row) => row.position },
+        {
+          field: locationStatusField,
+          value: (row) => row.status,
+          overrides: {
+            field: 'status',
+            sortable: true,
+            filter: 'in',
+            options: locationStatuses.map((status) => ({ value: status, label: tFields(`locationStatus.values.${status}`) })),
+          },
+        },
+        { field: statusReasonField, value: (row) => row.status_reason },
+        { field: maxUnitsField, value: (row) => row.max_units },
+        {
+          field: isSystemField,
+          value: (row) => (row.is_system ? '1' : '0'),
+          overrides: {
+            field: 'is_system',
+            filter: 'equals',
+            options: [
+              { value: '1', label: tFields('isSystem.values.yes') },
+              { value: '0', label: tFields('isSystem.values.no') },
+            ],
+          },
+        },
+      ],
+      [tFields],
+    ),
   );
 
   const source = useMemo(
-    (): GridSource<Location> => ({
+    (): GridSource<LocationSearchRow> => ({
       kind: 'server',
-      queryKey: [...locationsQueryKey(warehouse.id), 'list', queryFilters],
-      fetchPage: (params, signal) => fetchLocations(warehouse.id, { ...params, filters: { ...params.filters, ...queryFilters } }, signal),
+      queryKey: [...locationSearchQueryKey, 'list', filters],
+      fetchPage: (params, signal) => searchLocations({ ...params, filters: { ...params.filters, ...filters } }, signal),
     }),
-    [warehouse.id, queryFilters],
+    [filters],
   );
   const exportName = `ubicaciones-${warehouse.code.toLowerCase()}`;
 
   return (
     <div className="grid gap-3">
       <p className="font-medium">{t('detail.warehouse', { code: warehouse.code, name: warehouse.name })}</p>
-      <div className="grid items-start gap-3 md:grid-cols-[minmax(12rem,16rem)_1fr]">
-        <ZoneTree zones={zones.data ?? []} selected={zoneId} onSelect={setZoneId} />
-        <DataGrid
-          label={t('list.title', { code: warehouse.code })}
-          columns={columns}
-          source={source}
-          rowKey={(row) => row.id}
-          exportName={exportName}
-          onMessage={show}
-          onRowActivate={(row) => {
-            void navigate(locationLink('LS03N', warehouse.code, row.code));
-          }}
-          initialSort={byCode}
-        />
-      </div>
+      <DataGrid
+        label={t('list.title', { code: warehouse.code })}
+        columns={columns}
+        source={source}
+        rowKey={(row) => row.id}
+        exportName={exportName}
+        onMessage={show}
+        onRowActivate={(row) => {
+          void navigate(locationLink('LS03N', warehouse.code, row.code));
+        }}
+        initialSort={byLocation}
+      />
     </div>
-  );
-}
-
-interface ZoneTreeProps {
-  zones: readonly Zone[];
-  selected: number | undefined;
-  onSelect: (zoneId: number | undefined) => void;
-}
-
-// Árbol de zonas: la raíz (todas las zonas) y una zona por hoja. Una sola parada de
-// tabulación; flechas arriba y abajo, Inicio y Fin mueven el foco y Enter o Espacio eligen.
-function ZoneTree({ zones, selected, onSelect }: ZoneTreeProps) {
-  const { t } = useTranslation('locations');
-  const { t: tZones } = useTranslation('zones');
-  const ref = useRef<HTMLUListElement>(null);
-  const items: { id: number | undefined; label: string; detail: string }[] = [
-    { id: undefined, label: t('tree.all'), detail: '' },
-    ...zones.map((zone) => ({ id: zone.id, label: zone.code, detail: `${zone.name} · ${tZones(`types.${zone.type}`)}` })),
-  ];
-  const selectedIndex = Math.max(0, items.findIndex((item) => item.id === selected));
-
-  const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    const nodes = [...(ref.current?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])];
-    const index = nodes.findIndex((node) => node === document.activeElement);
-    const moves: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: nodes.length - 1 };
-    const target = moves[event.key];
-
-    if (target !== undefined) {
-      event.preventDefault();
-      nodes[Math.min(Math.max(target, 0), nodes.length - 1)]?.focus();
-    } else if ((event.key === 'Enter' || event.key === ' ') && index >= 0) {
-      event.preventDefault();
-      onSelect(items[index]?.id);
-    }
-  };
-
-  return (
-    <nav aria-label={t('tree.label')} className="rounded-sm border border-border bg-surface">
-      <ul ref={ref} role="tree" aria-label={t('tree.label')} className="grid py-1" onKeyDown={onKeyDown}>
-        {items.map((item, index) => (
-          <li
-            key={item.id ?? 'all'}
-            role="treeitem"
-            aria-level={item.id === undefined ? 1 : 2}
-            aria-selected={index === selectedIndex}
-            tabIndex={index === selectedIndex ? 0 : -1}
-            className={`cursor-pointer px-3 py-1 outline-offset-[-2px] ${item.id === undefined ? '' : 'ps-6'} ${
-              index === selectedIndex ? 'bg-selected font-medium' : 'hover:bg-hover'
-            }`}
-            onClick={() => {
-              onSelect(item.id);
-            }}
-          >
-            <span className="font-mono">{item.label}</span>
-            {item.detail !== '' && <span className="block truncate text-xs text-ink-muted">{item.detail}</span>}
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

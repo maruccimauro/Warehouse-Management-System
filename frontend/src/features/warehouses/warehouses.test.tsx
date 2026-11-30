@@ -154,31 +154,37 @@ describe('LS10: crear múltiples ubicaciones', () => {
 });
 
 describe('LX03: lista de ubicaciones', () => {
-  it('envía el patrón como CP y filtra por la zona elegida en el árbol', async () => {
+  it('acota por zona y ubicación con criterios de selección en la búsqueda del depósito', async () => {
     const api = stubApi({
       'GET /api/v1/auth/me': () => userResponse(supervisor),
       'GET /api/v1/warehouses': () => page([{ ...central, address: null, is_active: true }]),
       'GET /api/v1/warehouses/1/zones': () => page(zones),
-      'GET /api/v1/warehouses/1/locations': () => page([location()]),
+      'GET /api/v1/locations': () => page([{ ...location(), warehouse_code: 'CENTRAL', zone_code: 'ALM' }]),
     });
 
     renderRoute('/t/LX03');
     await fill('Depósito', 'central');
+
+    // La zona es un campo con F4: ofrece las zonas del depósito de la pantalla.
+    screen.getByRole('textbox', { name: 'Zona' }).focus();
+    await userEvent.keyboard('{F4}');
+
+    const help = await screen.findByRole('dialog', { name: 'Zonas' });
+
+    await userEvent.dblClick(await within(help).findByRole('gridcell', { name: 'ALM' }));
     await fill('Ubicación', 'a-01*');
     await userEvent.keyboard('{F8}');
 
     expect(await screen.findByRole('gridcell', { name: 'A-01-01' })).toBeInTheDocument();
+    expect(screen.queryByRole('tree', { name: 'Zonas del depósito' })).not.toBeInTheDocument();
 
-    const [first] = api.requestsTo('GET', '/api/v1/warehouses/1/locations');
+    const [first] = api.requestsTo('GET', '/api/v1/locations');
 
+    expect(first?.query.get('filter[warehouse_code][0][low]')).toBe('CENTRAL');
+    expect(first?.query.get('filter[zone_code][0][low]')).toBe('ALM');
     expect(first?.query.get('filter[code][0][option]')).toBe('CP');
     expect(first?.query.get('filter[code][0][low]')).toBe('A-01*');
-
-    await userEvent.click(await screen.findByRole('treeitem', { name: /^ALM/ }));
-
-    await waitFor(() => {
-      expect(api.requestsTo('GET', '/api/v1/warehouses/1/locations').at(-1)?.query.getAll('filter[zone_id][]')).toEqual(['10']);
-    });
+    expect(first?.query.get('sort')).toBe('code');
   });
 });
 

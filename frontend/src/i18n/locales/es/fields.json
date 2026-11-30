@@ -125,5 +125,37 @@
   "adjustmentOutThreshold": {
     "label": "Umbral de aprobación de ajuste negativo",
     "column": "Umbral de aprobación de ajuste negativo"
+  },
+  "aisle": {
+    "label": "Pasillo",
+    "column": "Pasillo"
+  },
+  "rack": {
+    "label": "Estantería",
+    "column": "Estantería"
+  },
+  "level": {
+    "label": "Nivel",
+    "column": "Nivel"
+  },
+  "position": {
+    "label": "Posición",
+    "column": "Posición"
+  },
+  "statusReason": {
+    "label": "Motivo",
+    "column": "Motivo"
+  },
+  "maxUnits": {
+    "label": "Capacidad en unidades",
+    "column": "Capacidad en unidades"
+  },
+  "isSystem": {
+    "label": "De sistema",
+    "column": "De sistema",
+    "values": {
+      "yes": "Sí",
+      "no": "No"
+    }
   }
 }

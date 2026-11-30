@@ -100,12 +100,8 @@
   },
   "list": {
     "selection": "Lista de ubicaciones",
-    "hint": "Ingrese el depósito y, si quiere acotar, las ubicaciones: un valor, un rango o un patrón con * (A-01*). Ejecute con F8.",
+    "hint": "Ingrese el depósito y, si quiere acotar, las zonas y las ubicaciones: un valor, un rango o un patrón con * (A-01*). Ejecute con F8.",
     "title": "Ubicaciones del depósito {{code}}"
-  },
-  "tree": {
-    "label": "Zonas del depósito",
-    "all": "Todas las zonas"
   },
   "block": {
     "actions": "Acciones de bloqueo",

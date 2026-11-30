@@ -287,7 +287,9 @@ const fixedLinks = {
     'positionsTo',
     'maxUnits',
   ]),
-  ...fieldLinks('LX03', lx03Page, ['warehouse', 'code']),
+  ...fieldLinks('LX03', lx03Page, ['warehouse', 'zone']),
+  // La ubicación toma el id del diccionario (location); el ancla de la wiki no cambia.
+  'field.LX03.location': `${lx03Page}#code`,
   ...fieldLinks('LS120', ls120Page, ['warehouse', 'code', 'reason']),
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
   ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user']),

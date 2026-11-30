@@ -21,6 +21,8 @@ use Illuminate\Validation\Rule;
  * Depósito y zona se filtran por id o por código con criterio de selección; el
  * código de zona abarca la zona de ese código en cada depósito. Un depósito
  * fuera del alcance de consulta no devuelve nada, como uno sin ubicaciones.
+ * También es el listado de la lista de ubicaciones (LX03), que acota por zona
+ * con criterio de selección y ordena por pasillo, estantería y nivel.
  */
 class LocationSearchRequest extends ListRequest
 {
@@ -47,7 +49,7 @@ class LocationSearchRequest extends ListRequest
 
     protected function sorts(): array
     {
-        return ['code', 'warehouse_code', 'zone_code', 'status'];
+        return ['code', 'warehouse_code', 'zone_code', 'aisle', 'rack', 'level', 'status'];
     }
 
     protected function defaultSort(): string

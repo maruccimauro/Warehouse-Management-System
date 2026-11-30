@@ -3357,6 +3357,12 @@
                                 "-warehouse_code",
                                 "zone_code",
                                 "-zone_code",
+                                "aisle",
+                                "-aisle",
+                                "rack",
+                                "-rack",
+                                "level",
+                                "-level",
                                 "status",
                                 "-status"
                             ]

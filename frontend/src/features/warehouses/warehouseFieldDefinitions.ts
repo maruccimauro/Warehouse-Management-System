@@ -16,3 +16,11 @@ export const locationStatusField: FieldDefinition = {
   id: 'locationStatus',
   format: (value, t) => t(`locationStatus.values.${String(value) as LocationStatus}`),
 };
+export const aisleField: FieldDefinition = { id: 'aisle' };
+export const rackField: FieldDefinition = { id: 'rack' };
+export const levelField: FieldDefinition = { id: 'level' };
+export const positionField: FieldDefinition = { id: 'position' };
+export const statusReasonField: FieldDefinition = { id: 'statusReason' };
+export const maxUnitsField: FieldDefinition = { id: 'maxUnits', type: 'number' };
+// Ubicación de sistema (recepción, despacho): el valor es '1' o '0', como su filtro.
+export const isSystemField: FieldDefinition = { id: 'isSystem', format: (value, t) => t(`isSystem.values.${value === '1' ? 'yes' : 'no'}`) };

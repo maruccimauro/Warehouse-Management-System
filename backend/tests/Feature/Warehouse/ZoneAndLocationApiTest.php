@@ -205,6 +205,22 @@ describe('queries', function () {
             ->assertJsonPath('data.2.status', 'active');
     });
 
+    it('searches by zone code with exclusions and sorts by aisle, with the system flag filtered on the location', function () {
+        $picking = $this->central->zones()->create(['code' => 'PICK', 'name' => 'Picking', 'type' => ZoneType::Picking]);
+        $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'B-01', 'aisle' => 'B']);
+        $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'A-01', 'aisle' => 'A']);
+        $this->central->locations()->create(['zone_id' => $picking->id, 'code' => 'P-01', 'aisle' => 'P']);
+
+        // Todas las zonas menos PICK; is_system existe también en zones y tiene
+        // que leerse de la ubicación.
+        $this->actingAs($this->admin)
+            ->getJson('/api/v1/locations?filter[warehouse_code][0][option]=EQ&filter[warehouse_code][0][low]=CENTRAL&filter[zone_code][0][sign]=E&filter[zone_code][0][option]=EQ&filter[zone_code][0][low]=PICK&filter[is_system]=0&sort=-aisle')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.0.code', 'B-01')
+            ->assertJsonPath('data.1.code', 'A-01');
+    });
+
     it('searches by warehouse and zone ids', function () {
         $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'A-01']);
 

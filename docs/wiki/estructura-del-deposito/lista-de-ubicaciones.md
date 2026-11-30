@@ -10,6 +10,10 @@ La transacción empieza con una [pantalla de selección](/primeros-pasos/pantall
 
 Obligatorio. Depósito cuyas ubicaciones se listan, entre los que el usuario puede consultar. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn).
 
+### Zona {#zone}
+
+Opcional. Restringe las zonas por código con un valor, un rango, varios valores o un patrón con `*`, por ejemplo todas menos `PICK` con una exclusión. La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) ofrece las zonas del depósito elegido.
+
 ### Ubicación {#code}
 
 Opcional. Restringe los códigos con un valor, un rango, varios valores o un patrón con `*`:
@@ -21,13 +25,12 @@ Opcional. Restringe los códigos con un valor, un rango, varios valores o un pat
 | `A-01*` | Las que empiezan con `A-01` |
 | `*-04` | Las que terminan en `-04` |
 
-Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones).
+Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones). La ayuda de búsqueda (<kbd>F4</kbd>) muestra depósito, zona, ubicación y estado, y ofrece las ubicaciones del depósito y de las zonas elegidos.
 
 ## Resultado {#resultado}
 
-A la izquierda, el árbol de zonas del depósito; a la derecha, la [lista](/primeros-pasos/listas) de ubicaciones.
+La [lista](/primeros-pasos/listas) muestra las ubicaciones de la selección con su zona, coordenadas, estado y capacidad.
 
-- **Todas las zonas** muestra todas las ubicaciones de la selección. Elegir una zona en el árbol, con clic o con <kbd>Enter</kbd>, deja solo las de esa zona. En el árbol, las flechas arriba y abajo mueven el foco.
-- La lista se ordena por ubicación, pasillo, estantería, nivel o estado, y se filtra por estado y por si la ubicación es de sistema.
+- La lista se ordena por ubicación, zona, pasillo, estantería, nivel o estado, y se filtra por estado y por si la ubicación es de sistema.
 - Doble clic o <kbd>Enter</kbd> sobre una fila abre la ubicación en [Visualizar ubicación](./visualizar-ubicacion).
 - <kbd>F3</kbd> vuelve a la selección con los criterios cargados.
