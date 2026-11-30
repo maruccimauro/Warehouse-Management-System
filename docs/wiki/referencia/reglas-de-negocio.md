@@ -125,7 +125,7 @@ Todo cambio de stock queda registrado como una operación con sus [movimientos](
 
 ### Un documento se contabiliza completo {#documento-completo}
 
-Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock) o un [ajuste](/inventario/ajustar-stock), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. En un ajuste, las posiciones que [esperan aprobación](#ajuste-con-aprobacion) quedan pendientes y las demás se contabilizan juntas. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
+Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock), un [ajuste](/inventario/ajustar-stock) o una [carga inicial](/inventario/cargar-stock-inicial), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. En un ajuste, las posiciones que [esperan aprobación](#ajuste-con-aprobacion) quedan pendientes y las demás se contabilizan juntas. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
 
 **Por qué:** una tarea real, como reacomodar una estantería, no puede quedar hecha a medias en el libro, y un reenvío no puede duplicar el stock que se movió.
 
@@ -133,7 +133,7 @@ Un documento que mueve stock, como una [transferencia](/inventario/transferir-st
 
 ### Ubicaciones que admiten movimientos {#ubicaciones-que-admiten-movimientos}
 
-Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inactiva no recibe ni entrega stock. Una ubicación con capacidad máxima no recibe más unidades que esa capacidad. Las ubicaciones de sistema (RECEPCION, PACKING y DESPACHO) solo las cargan sus propios procesos, así que no son destino de una transferencia ni de un ajuste de entrada; un ajuste de salida sí las admite, porque registra una pérdida real. Una transferencia no tiene el mismo origen y destino.
+Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inactiva no recibe ni entrega stock. Una ubicación con capacidad máxima no recibe más unidades que esa capacidad. Las ubicaciones de sistema (RECEPCION, PACKING y DESPACHO) solo las cargan sus propios procesos, así que no son destino de una transferencia, de un ajuste de entrada ni de una carga inicial; un ajuste de salida sí las admite, porque registra una pérdida real. Una transferencia no tiene el mismo origen y destino.
 
 **Por qué:** una ubicación bloqueada o en conteo tiene una razón para no moverse; superar la capacidad deja mercadería que físicamente no entra, y cargar a mano una ubicación de sistema rompería el circuito de recepción y despacho.
 

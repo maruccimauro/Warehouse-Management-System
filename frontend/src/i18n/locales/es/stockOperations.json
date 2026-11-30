@@ -72,5 +72,14 @@
     "pending_other": "Documento de ajuste {{number}}: las {{count}} posiciones esperan aprobación.",
     "partial_one": "Documento de ajuste {{number}}: {{count}} de {{total}} posiciones espera aprobación; el resto se contabilizó en la operación {{operation}}.",
     "partial_other": "Documento de ajuste {{number}}: {{count}} de {{total}} posiciones esperan aprobación; el resto se contabilizó en la operación {{operation}}."
+  },
+  "initialLoad": {
+    "notice": "La carga inicial registra el stock que ya existe físicamente al empezar a usar el sistema en un depósito o en un sector. Se contabiliza en el momento, sin umbral de aprobación, y queda auditada. Las diferencias posteriores se corrigen con Ajustar stock (MB120).",
+    "hint": "Una fila por artículo y ubicación. Las filas vacías no se contabilizan.",
+    "confirmTitle": "Contabilizar carga inicial",
+    "confirm_one": "Se contabiliza la carga inicial de {{count}} posición en el depósito {{warehouse}}.",
+    "confirm_other": "Se contabiliza la carga inicial de {{count}} posiciones en el depósito {{warehouse}}.",
+    "cancelled": "No se contabilizó la carga inicial.",
+    "failed": "No fue posible contabilizar la carga inicial."
   }
 }

@@ -14,7 +14,7 @@ Esta página lista los códigos de las operaciones disponibles hoy. Los de recep
 | [552](#mov-552) | Entrada | Anulación de baja por daño | Reversión de una baja por daño | 551 |
 | [711](#mov-711) | Salida | Diferencia manual, salida | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por pérdida o por corrección | 712 |
 | [712](#mov-712) | Entrada | Diferencia manual, entrada | [Ajustar stock (MB120)](/inventario/ajustar-stock), entrada por sobrante o por corrección | 711 |
-| [561](#mov-561) | Entrada | Carga inicial de stock | Carga inicial de stock | 562 |
+| [561](#mov-561) | Entrada | Carga inicial de stock | [Cargar stock inicial (MB1C)](/inventario/cargar-stock-inicial) | 562 |
 | [562](#mov-562) | Salida | Anulación de carga inicial | Reversión de una carga inicial | 561 |
 
 ## Transferencias {#transferencias}
@@ -51,7 +51,7 @@ Ajuste positivo por un sobrante encontrado o por corrección. También revierte 
 
 ### 561 Carga inicial de stock {#mov-561}
 
-Registra el stock que ya existe físicamente cuando se empieza a usar el sistema en un depósito o en un sector nuevo. Una carga puede tener varias posiciones, cada una con su artículo, su ubicación y su cantidad, y se registra completa o no se registra. No pasa por el umbral de aprobación: la puede hacer solo quien tiene el permiso [`inventory.initial_load`](./permisos#inventory-initial-load), en los depósitos donde opera. Va solo en ubicaciones de almacenamiento, nunca en una de sistema ([`SYSTEM_LOCATION_NOT_ALLOWED`](./mensajes#system-location-not-allowed)), y suma al stock que la ubicación ya tenga.
+Registra el stock que ya existe físicamente cuando se empieza a usar el sistema en un depósito o en un sector nuevo, con [Cargar stock inicial](/inventario/cargar-stock-inicial). Una carga puede tener varias posiciones, cada una con su artículo, su ubicación y su cantidad, y se registra completa o no se registra. No pasa por el umbral de aprobación: la puede hacer solo quien tiene el permiso [`inventory.initial_load`](./permisos#inventory-initial-load), en los depósitos donde opera. Va solo en ubicaciones de almacenamiento, nunca en una de sistema ([`SYSTEM_LOCATION_NOT_ALLOWED`](./mensajes#system-location-not-allowed)), y suma al stock que la ubicación ya tenga.
 
 ### 562 Anulación de carga inicial {#mov-562}
 

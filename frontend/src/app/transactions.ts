@@ -178,6 +178,13 @@ export const transactions: readonly TransactionDefinition[] = [
     helpKey: 'transaction.MB120',
     component: lazy(() => import('@/features/inventory/AdjustStockTransaction').then((module) => ({ default: module.AdjustStockTransaction }))),
   },
+  {
+    code: 'MB1C',
+    titleKey: 'titles.MB1C',
+    permission: 'inventory.initial_load',
+    helpKey: 'transaction.MB1C',
+    component: lazy(() => import('@/features/inventory/InitialLoadTransaction').then((module) => ({ default: module.InitialLoadTransaction }))),
+  },
   // Datos del artículo en un depósito (DM-21), con responsables distintos: el stock mínimo,
   // el supervisor del depósito; los umbrales de ajuste, el control central (REG-024).
   {
@@ -466,6 +473,7 @@ export const menuTree: readonly MenuNode[] = [
           { kind: 'transaction', code: 'MB03' },
           { kind: 'transaction', code: 'LT10' },
           { kind: 'transaction', code: 'MB120' },
+          { kind: 'transaction', code: 'MB1C' },
           { kind: 'transaction', code: 'MB100' },
           { kind: 'transaction', code: 'MB102' },
           { kind: 'transaction', code: 'MB103' },

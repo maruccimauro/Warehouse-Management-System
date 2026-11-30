@@ -75,6 +75,16 @@ export function adjustStock(input: AdjustmentInput, idempotencyKey: string): Pro
   return api.request('POST', '/inventory/adjustments', { body: input, idempotencyKey, schema: adjustmentResponse });
 }
 
+export interface InitialLoadInput {
+  warehouse_id: number;
+  notes?: string;
+  items: LocatedItemInput[];
+}
+
+export function loadInitialStock(input: InitialLoadInput, idempotencyKey: string): Promise<PostedOperation> {
+  return api.request('POST', '/inventory/initial-loads', { body: input, idempotencyKey, schema: postedOperationResponse });
+}
+
 // Filtro de lista que admite el backend por campo (ListRequest::MAX_FILTER_VALUES).
 const maxFilterValues = 50;
 

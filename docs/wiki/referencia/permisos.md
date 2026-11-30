@@ -74,7 +74,7 @@ Fijar los umbrales de aprobación de ajustes de un artículo en los depósitos d
 
 ### `inventory.initial_load` {#inventory-initial-load}
 
-Cargar el stock inicial de los artículos en los depósitos donde el usuario opera, con el movimiento [561](./movimientos#mov-561). La carga no pasa por el umbral de aprobación de los ajustes, por eso el permiso queda reservado. Lo tienen el Administrador, el Gerente de operaciones y el Jefe de operaciones.
+Cargar el stock inicial de los artículos en los depósitos donde el usuario opera, con [Cargar stock inicial](/inventario/cargar-stock-inicial) y el movimiento [561](./movimientos#mov-561). La carga no pasa por el umbral de aprobación de los ajustes, por eso el permiso queda reservado. Lo tienen el Administrador, el Gerente de operaciones y el Jefe de operaciones.
 
 ## Usuarios {#usuarios}
 

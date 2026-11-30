@@ -29,6 +29,7 @@ const mb51Page = 'inventario/lista-de-movimientos';
 const mb03Page = 'inventario/visualizar-operacion';
 const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
+const mb1cPage = 'inventario/cargar-stock-inicial';
 const mb100Page = 'inventario/stock-minimo';
 const mb102Page = 'inventario/modificar-stock-minimo';
 const mb103Page = 'inventario/visualizar-stock-minimo';
@@ -230,6 +231,7 @@ const fixedLinks = {
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
   'transaction.MB120': mb120Page,
+  'transaction.MB1C': mb1cPage,
   'transaction.MB100': mb100Page,
   'transaction.MB102': mb102Page,
   'transaction.MB103': mb103Page,
@@ -292,6 +294,7 @@ const fixedLinks = {
   ...fieldLinks('MB03', mb03Page, ['operation']),
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
+  ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MB100', mb100Page, ['sku', ...minStockFields]),
   ...fieldLinks('MB102', mb102Page, minStockFields),
   ...fieldLinks('MB103', mb103Page, minStockFields),
