@@ -1,5 +1,6 @@
 <?php
 
+use App\Shared\Console\CheckEnvironment;
 use App\Shared\Database\DatabaseErrorTranslator;
 use App\Shared\Exceptions\DomainException;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
@@ -53,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // declaran con el alias, después de auth:sanctum.
         $middleware->alias([Idempotency::MIDDLEWARE => EnsureIdempotency::class]);
     })
-    ->withCommands([PruneIdempotencyKeys::class])
+    ->withCommands([PruneIdempotencyKeys::class, CheckEnvironment::class])
     ->withExceptions(function (Exceptions $exceptions): void {
         // Contrato de errores de la API: Problem Details con código estable (ADR-010).
         $exceptions->shouldRenderJsonWhen(

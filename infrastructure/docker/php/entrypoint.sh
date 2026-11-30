@@ -54,6 +54,10 @@ if ! grep -Eq '^APP_KEY=.+' .env; then
     as_app php artisan key:generate --no-interaction
 fi
 
+# Salvaguarda de configuración (wms:check-environment): en producción detiene
+# el arranque si la configuración es insegura; en desarrollo no controla nada.
+as_app php artisan wms:check-environment
+
 # Migraciones pendientes y datos de desarrollo. Los seeders son idempotentes
 # (no duplican ni pisan datos) y fallan fuera de local y testing: este
 # entrypoint es solo del entorno de desarrollo.
