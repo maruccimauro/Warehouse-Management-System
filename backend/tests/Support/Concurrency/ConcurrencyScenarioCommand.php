@@ -13,6 +13,7 @@ use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\BlockItem;
+use App\Modules\Inventory\Data\ReleaseItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Data\ReversalItem;
 use App\Modules\Inventory\Data\TransferItem;
@@ -307,7 +308,8 @@ final class ConcurrencyScenarioCommand extends Command
      */
     private function releaseBlock(array $payload): ?int
     {
-        app(UnblockStock::class)(StockBlock::query()->findOrFail(self::int($payload, 'block')), self::int($payload, 'quantity'), self::int($payload, 'user'));
+        $block = StockBlock::query()->with('stock')->findOrFail(self::int($payload, 'block'));
+        app(UnblockStock::class)((int) $block->stock?->warehouse_id, [new ReleaseItem($block->id, self::int($payload, 'quantity'))], self::int($payload, 'user'));
 
         return null;
     }

@@ -32,7 +32,7 @@ Route::middleware(['auth:sanctum', 'throttle:stock-postings', Idempotency::MIDDL
     Route::post('/adjustments/{adjustment}/approve', [AdjustmentController::class, 'approve'])->where('adjustment', $id)->name('adjustments.approve');
     Route::post('/adjustments/{adjustment}/reject', [AdjustmentController::class, 'reject'])->where('adjustment', $id)->name('adjustments.reject');
     Route::post('/blocks', [StockBlockController::class, 'store'])->name('blocks.store');
-    Route::post('/blocks/{block}/release', [StockBlockController::class, 'release'])->where('block', $id)->name('blocks.release');
+    Route::post('/blocks/release', [StockBlockController::class, 'release'])->name('blocks.release');
     Route::post('/initial-loads', [InitialLoadController::class, 'store'])->name('initial-loads.store');
     Route::post('/operations/{operation}/reverse', [OperationReversalController::class, 'store'])->where('operation', $id)->name('operations.reverse');
     Route::post('/transfers', [TransferController::class, 'store'])->name('transfers.store');

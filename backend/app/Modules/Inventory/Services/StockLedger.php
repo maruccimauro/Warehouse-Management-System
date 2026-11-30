@@ -8,6 +8,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
+use App\Modules\Inventory\Data\ReleaseItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
@@ -391,68 +392,104 @@ final class StockLedger
     }
 
     /**
-     * Libera una cantidad de un bloqueo, o lo que le queda si no se indica
-     * (E3.08, REG-026): vuelve al disponible de la existencia. Se puede liberar
-     * en varias veces hasta agotarlo; el bloqueo pasa a released cuando no le
-     * queda nada. Bloquea el depósito, la existencia y después el bloqueo,
-     * ambos con FOR UPDATE, y recién entonces valida el saldo: dos
-     * liberaciones simultáneas no suman más que el bloqueo.
+     * Libera uno o varios bloqueos de un depósito (E3.08, E3.20, REG-026):
+     * cada posición devuelve al disponible la cantidad indicada, o lo que le
+     * queda al bloqueo si no se indica. Se puede liberar en varias veces hasta
+     * agotarlo; el bloqueo pasa a released cuando no le queda nada. Bloquea el
+     * depósito, las existencias y después los bloqueos, todos con FOR UPDATE
+     * por id, y recién entonces valida cada posición: dos liberaciones
+     * simultáneas no suman más que el bloqueo. Todo o nada: si una posición
+     * falla, no se libera ninguna y el error lleva la posición.
      *
      * Liberar siempre se admite, también en una ubicación bloqueada.
+     *
+     * @param  list<ReleaseItem>  $items
+     * @return list<StockBlock>
      *
      * @throws StockBlockNotActive
      * @throws StockBlockReleaseExceedsRemaining
      */
-    public function unblock(int $blockId, ?int $quantity, int $releasedBy): StockBlock
+    public function unblock(int $warehouseId, array $items, int $releasedBy): array
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('StockLedger::unblock se invoca dentro de la transacción de la Action.');
         }
 
-        if ($quantity !== null && $quantity <= 0) {
-            throw new LogicException('Una liberación devuelve una cantidad mayor que cero.');
+        if ($items === []) {
+            throw new LogicException('Un desbloqueo tiene al menos una posición.');
         }
 
-        $preview = StockBlock::query()->with('stock')->findOrFail($blockId);
-        $warehouseId = (int) $preview->stock?->warehouse_id;
+        foreach ($items as $item) {
+            if ($item->quantity !== null && $item->quantity <= 0) {
+                throw new LogicException('Una liberación devuelve una cantidad mayor que cero.');
+            }
+        }
+
+        $ids = array_values(array_unique(array_map(fn (ReleaseItem $item): int => $item->blockId, $items)));
+
+        if (count($ids) !== count($items)) {
+            throw new LogicException('Un desbloqueo libera cada bloqueo en una sola posición.');
+        }
 
         ($this->lockActiveWarehouse)($warehouseId);
-        $stock = Stock::query()->whereKey($preview->stock_id)->lockForUpdate()->firstOrFail();
-        $block = StockBlock::query()->whereKey($blockId)->lockForUpdate()->firstOrFail();
+        $stockIds = StockBlock::query()->whereKey($ids)->pluck('stock_id')->unique()->values()->all();
+        $stocks = Stock::query()->where('warehouse_id', $warehouseId)->whereKey($stockIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $blocks = StockBlock::query()->whereKey($ids)->whereIn('stock_id', $stocks->keys()->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $released = [];
 
-        if ($block->status !== StockBlockStatus::Active) {
-            throw new StockBlockNotActive($block);
-        }
+        foreach ($items as $index => $item) {
+            $block = $blocks->get($item->blockId) ?? throw (new ModelNotFoundException)->setModel(StockBlock::class, [$item->blockId]);
+            $number = self::itemNumber($index);
 
-        $released = $quantity ?? $block->quantity_remaining;
-
-        if ($released > $block->quantity_remaining) {
-            throw new StockBlockReleaseExceedsRemaining($block, $released);
-        }
-
-        $before = ['quantity_released' => $block->quantity_released, 'status' => $block->status->value];
-
-        self::writing(function () use ($stock, $block, $released, $releasedBy): void {
-            $stock->quantity_blocked -= $released;
-            $stock->save();
-
-            $block->quantity_released += $released;
-
-            if ($block->quantity_remaining === 0) {
-                $now = Carbon::now();
-                $block->forceFill(['status' => StockBlockStatus::Released, 'released_by' => $releasedBy, 'released_at' => $now]);
+            if ($block->status !== StockBlockStatus::Active) {
+                throw new StockBlockNotActive($block, $number);
             }
 
-            $block->save();
+            $quantity = $item->quantity ?? $block->quantity_remaining;
+
+            if ($quantity > $block->quantity_remaining) {
+                throw new StockBlockReleaseExceedsRemaining($block, $quantity, $number);
+            }
+
+            $released[$block->id] = $quantity;
+        }
+
+        $before = $blocks->map(fn (StockBlock $block): array => ['quantity_released' => $block->quantity_released, 'status' => $block->status->value]);
+
+        $result = self::writing(function () use ($items, $blocks, $stocks, $released, $releasedBy): array {
+            $now = Carbon::now();
+            $result = [];
+
+            foreach ($items as $item) {
+                $block = $blocks->get($item->blockId) ?? throw new LogicException('El bloqueo se validó antes de escribir.');
+                $stock = $stocks->get($block->stock_id) ?? throw new LogicException('La existencia se bloqueó antes de escribir.');
+                $stock->quantity_blocked -= $released[$block->id];
+                $block->quantity_released += $released[$block->id];
+
+                if ($block->quantity_remaining === 0) {
+                    $block->forceFill(['status' => StockBlockStatus::Released, 'released_by' => $releasedBy, 'released_at' => $now]);
+                }
+
+                $block->save();
+                $result[] = $block;
+            }
+
+            foreach ($stocks as $stock) {
+                $stock->save();
+            }
+
+            return $result;
         });
 
-        $this->audit->record('stock_block.released', $block, $warehouseId, $before, [
-            'quantity' => $released,
-            'quantity_released' => $block->quantity_released,
-            'status' => $block->status->value,
-        ]);
+        foreach ($result as $block) {
+            $this->audit->record('stock_block.released', $block, $warehouseId, $before->get($block->id), [
+                'quantity' => $released[$block->id],
+                'quantity_released' => $block->quantity_released,
+                'status' => $block->status->value,
+            ]);
+        }
 
-        return $block;
+        return $result;
     }
 
     /**

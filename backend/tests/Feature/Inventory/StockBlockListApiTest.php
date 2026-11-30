@@ -9,6 +9,7 @@ use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\BlockItem;
+use App\Modules\Inventory\Data\ReleaseItem;
 use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Models\StockBlock;
 use App\Modules\Warehouse\Actions\CreateWarehouse;
@@ -73,8 +74,8 @@ beforeEach(function () {
 });
 
 it('lists the active blocks of the visible warehouses with what remains blocked', function () {
-    app(UnblockStock::class)($this->boltA, 1, $this->admin->id);
-    app(UnblockStock::class)($this->nutA, null, $this->admin->id);
+    app(UnblockStock::class)((int) $this->boltA->stock?->warehouse_id, [new ReleaseItem($this->boltA->id, 1)], $this->admin->id);
+    app(UnblockStock::class)((int) $this->nutA->stock?->warehouse_id, [new ReleaseItem($this->nutA->id)], $this->admin->id);
 
     $this->getJson('/api/v1/inventory/blocks')
         ->assertOk()

@@ -28,7 +28,7 @@ use Illuminate\Testing\TestResponse;
 
 /*
 | Bloqueo y liberación de stock (E3.08, E3.20, REG-026): POST /inventory/blocks
-| con una o varias posiciones, todo o nada, y /inventory/blocks/{id}/release. Un bloqueo inmoviliza una cantidad del
+| y /inventory/blocks/release, con una o varias posiciones y todo o nada. Un bloqueo inmoviliza una cantidad del
 | disponible sin moverla; se libera en una o varias veces hasta agotarlo.
 */
 
@@ -77,11 +77,24 @@ function blockPostItems(array $items, ?string $key = null): TestResponse
 }
 
 /**
+ * Liberación de un bloqueo; $body completa la posición (por ejemplo, la cantidad).
+ *
  * @param  array<string, mixed>  $body
  */
 function blockRelease(int $blockId, array $body = [], ?string $key = null): TestResponse
 {
-    return test()->postJson("/api/v1/inventory/blocks/{$blockId}/release", $body, [Idempotency::HEADER => $key ?? (string) Str::uuid()]);
+    return blockReleaseItems([['block_id' => $blockId, ...$body]], $key);
+}
+
+/**
+ * @param  list<array<string, mixed>>  $items
+ */
+function blockReleaseItems(array $items, ?string $key = null, ?int $warehouseId = null): TestResponse
+{
+    return test()->postJson('/api/v1/inventory/blocks/release', [
+        'warehouse_id' => $warehouseId ?? test()->warehouse->id,
+        'items' => $items,
+    ], [Idempotency::HEADER => $key ?? (string) Str::uuid()]);
 }
 
 beforeEach(function () {
@@ -277,21 +290,21 @@ describe('release', function () {
     it('releases part of a block and then the rest, until it is released', function () {
         blockRelease($this->block->id, ['quantity' => 2])
             ->assertOk()
-            ->assertJsonPath('data.quantity_released', 2)
-            ->assertJsonPath('data.quantity_remaining', 4)
-            ->assertJsonPath('data.status', 'active')
-            ->assertJsonPath('data.released_at', null);
+            ->assertJsonPath('data.0.quantity_released', 2)
+            ->assertJsonPath('data.0.quantity_remaining', 4)
+            ->assertJsonPath('data.0.status', 'active')
+            ->assertJsonPath('data.0.released_at', null);
 
         expect(blockStockRow($this->bolt, $this->a)->quantity_blocked)->toBe(4);
 
         $response = blockRelease($this->block->id)
             ->assertOk()
-            ->assertJsonPath('data.quantity_released', 6)
-            ->assertJsonPath('data.quantity_remaining', 0)
-            ->assertJsonPath('data.status', 'released')
-            ->assertJsonPath('data.released_by', $this->user->id);
+            ->assertJsonPath('data.0.quantity_released', 6)
+            ->assertJsonPath('data.0.quantity_remaining', 0)
+            ->assertJsonPath('data.0.status', 'released')
+            ->assertJsonPath('data.0.released_by', $this->user->id);
 
-        expect($response->json('data.released_at'))->not->toBeNull()
+        expect($response->json('data.0.released_at'))->not->toBeNull()
             ->and(blockStockRow($this->bolt, $this->a)->quantity_blocked)->toBe(0)
             ->and(blockStockRow($this->bolt, $this->a)->quantity_available)->toBe(10)
             ->and(DB::table('audit_logs')->where('action', 'stock_block.released')->where('auditable_id', $this->block->id)->count())->toBe(2);
@@ -327,11 +340,54 @@ describe('release', function () {
     it('rejects a quantity that is not a positive integer', function (mixed $quantity) {
         blockRelease($this->block->id, ['quantity' => $quantity])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['quantity'], 'errors');
+            ->assertJsonValidationErrors(['items.0.quantity'], 'errors');
     })->with([0, -1, 'dos']);
 
-    it('responds 404 for a block that does not exist', function () {
-        blockRelease(999999)->assertNotFound();
+    it('rejects a block that does not exist or is of another warehouse on its field', function () {
+        $north = app(CreateWarehouse::class)('NORTE', 'Depósito norte');
+        $this->user->warehouses()->attach($north->id);
+
+        blockRelease(999999)->assertUnprocessable()->assertJsonValidationErrors(['items.0.block_id'], 'errors');
+        blockReleaseItems([['block_id' => $this->block->id]], warehouseId: $north->id)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['items.0.block_id'], 'errors');
+    });
+
+    it('releases several blocks at once, by a quantity or by what remains', function () {
+        $other = StockBlock::query()->findOrFail(blockPost(3, ['reason_code' => 'damage_review'])->json('data.0.id'));
+
+        $response = blockReleaseItems([['block_id' => $this->block->id, 'quantity' => 2], ['block_id' => $other->id]])->assertOk();
+
+        expect($response->json('data.*.id'))->toBe([$this->block->id, $other->id])
+            ->and($response->json('data.*.quantity_remaining'))->toBe([4, 0])
+            ->and($response->json('data.*.status'))->toBe(['active', 'released'])
+            ->and(blockStockRow($this->bolt, $this->a)->quantity_blocked)->toBe(4);
+    });
+
+    it('releases nothing when one item fails, and names the item (all or nothing)', function () {
+        $other = StockBlock::query()->findOrFail(blockPost(3)->json('data.0.id'));
+
+        blockReleaseItems([['block_id' => $this->block->id, 'quantity' => 2], ['block_id' => $other->id, 'quantity' => 4]])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'STOCK_BLOCK_RELEASE_EXCEEDS_REMAINING')
+            ->assertJsonPath('context.item', 20)
+            ->assertJsonPath('context.quantity_remaining', 3);
+
+        blockRelease($other->id)->assertOk();
+
+        blockReleaseItems([['block_id' => $this->block->id, 'quantity' => 2], ['block_id' => $other->id]])
+            ->assertConflict()
+            ->assertJsonPath('code', 'STOCK_BLOCK_NOT_ACTIVE')
+            ->assertJsonPath('context.item', 20);
+
+        expect($this->block->refresh()->quantity_released)->toBe(0)
+            ->and(blockStockRow($this->bolt, $this->a)->quantity_blocked)->toBe(6);
+    });
+
+    it('rejects the same block in two items', function () {
+        blockReleaseItems([['block_id' => $this->block->id, 'quantity' => 1], ['block_id' => $this->block->id, 'quantity' => 1]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['items.1.block_id'], 'errors');
     });
 });
 
@@ -348,14 +404,13 @@ describe('authorization (REG-005)', function () {
         blockPost(1)->assertForbidden()->assertJsonPath('code', 'WAREHOUSE_NOT_ASSIGNED');
     });
 
-    it('hides the block of a warehouse outside the scope and forbids one visible without operation', function () {
+    it('forbids releasing in a warehouse the supervisor does not operate in or without inventory.block', function () {
         $block = StockBlock::query()->findOrFail(blockPost(2)->json('data.0.id'));
-        $north = app(CreateWarehouse::class)('NORTE', 'Depósito norte');
 
-        $this->actingAs(userWithAccess(null, [$north]));
-        blockRelease($block->id)->assertNotFound();
-
-        $this->actingAs(userWithAccess(Role::Supervisor, [$north]));
+        $this->actingAs(userWithAccess(Role::Supervisor, [app(CreateWarehouse::class)('NORTE', 'Depósito norte')]));
         blockRelease($block->id)->assertForbidden()->assertJsonPath('code', 'WAREHOUSE_NOT_ASSIGNED');
+
+        $this->actingAs(userWithAccess(Role::Operator, [$this->warehouse]));
+        blockRelease($block->id)->assertForbidden()->assertJsonPath('code', 'FORBIDDEN');
     });
 });

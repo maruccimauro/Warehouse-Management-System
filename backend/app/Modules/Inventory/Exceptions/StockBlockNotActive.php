@@ -15,11 +15,11 @@ final class StockBlockNotActive extends DomainException
 {
     use TranslatesText;
 
-    public function __construct(StockBlock $block)
+    public function __construct(StockBlock $block, ?int $item = null)
     {
         parent::__construct(
             detail: self::text('inventory.stock_block_not_active.detail', ['block' => $block->id]),
-            context: ['block_id' => $block->id, 'status' => $block->status->value],
+            context: [...($item === null ? [] : ['item' => $item]), 'block_id' => $block->id, 'status' => $block->status->value],
         );
     }
 

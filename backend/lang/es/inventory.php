@@ -47,6 +47,7 @@ return [
         'title' => 'La liberación supera lo que queda bloqueado.',
         'detail' => 'El bloqueo :block tiene :remaining unidades sin liberar y la liberación pide :requested.',
     ],
+    'duplicate_block_in_items' => 'La posición :item libera el mismo bloqueo que la :other: cada bloqueo va en una sola posición.',
     'stock_block_notes_required' => 'Con el motivo Otro, las notas explican el bloqueo.',
     'operation_not_reversible' => [
         'title' => 'La operación no se revierte desde el libro.',

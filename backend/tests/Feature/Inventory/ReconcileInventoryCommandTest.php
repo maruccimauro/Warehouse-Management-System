@@ -9,6 +9,7 @@ use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
+use App\Modules\Inventory\Data\ReleaseItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\OperationType;
@@ -59,7 +60,7 @@ it('reports no differences when stocks match the ledger, reservations and blocks
         new ReservationLine($this->product->id, $this->location->id, 3, ReservationReference::CustomerOrderItem, 1),
     ], $this->user->id);
     $block = app(BlockStock::class)($this->warehouse->id, [new BlockItem($this->product->id, $this->location->id, 4, StockBlockReason::Quarantine)], $this->user->id)[0];
-    app(UnblockStock::class)($block, 1, $this->user->id);
+    app(UnblockStock::class)((int) $block->stock?->warehouse_id, [new ReleaseItem($block->id, 1)], $this->user->id);
 
     $this->artisan('wms:reconcile')
         ->expectsOutputToContain('sin diferencias')
@@ -95,7 +96,7 @@ it('reports reserved stock that differs from the active reservations', function 
 it('reports blocked stock that differs from what remains of the active blocks', function () {
     reconcileLoad($this->product, $this->location, 10);
     $block = app(BlockStock::class)($this->warehouse->id, [new BlockItem($this->product->id, $this->location->id, 4, StockBlockReason::Quarantine)], $this->user->id)[0];
-    app(UnblockStock::class)($block, 1, $this->user->id);
+    app(UnblockStock::class)((int) $block->stock?->warehouse_id, [new ReleaseItem($block->id, 1)], $this->user->id);
     DB::table('stocks')->where('id', reconcileStock()->id)->update(['quantity_blocked' => 4]);
 
     $this->artisan('wms:reconcile')

@@ -7488,7 +7488,7 @@
                 ]
             }
         },
-        "/inventory/blocks/{block}/release": {
+        "/inventory/blocks/release": {
             "post": {
                 "operationId": "inventory.blocks.release",
                 "tags": [
@@ -7503,36 +7503,31 @@
                         "schema": {
                             "type": "string"
                         }
-                    },
-                    {
-                        "name": "block",
-                        "in": "path",
-                        "required": true,
-                        "description": "The block ID",
-                        "schema": {
-                            "type": "integer"
-                        }
                     }
                 ],
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ReleaseStockBlockRequest"
+                                "$ref": "#/components/schemas/ReleaseStockBlocksRequest"
                             }
                         }
                     }
                 },
                 "responses": {
                     "200": {
-                        "description": "`StockBlockResource`",
+                        "description": "Array of `StockBlockResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/StockBlockResource"
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockBlockResource"
+                                            }
                                         }
                                     },
                                     "required": [
@@ -7615,16 +7610,6 @@
                             "application/problem+json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ProblemDetailsIdempotencyKeyRequired"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "`NOT_FOUND`: Not Found",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProblemDetailsNotFound"
                                 }
                             }
                         }
@@ -13431,19 +13416,42 @@
                 ],
                 "title": "RejectAdjustmentItemsRequest"
             },
-            "ReleaseStockBlockRequest": {
+            "ReleaseStockBlocksRequest": {
                 "type": "object",
-                "description": "POST /inventory/blocks/{block}/release (E3.08): la cantidad a liberar; sin\ncantidad se libera lo que le queda al bloqueo. Que no supere el saldo lo\nvalida StockLedger bajo bloqueo (REG-026).",
+                "description": "POST /inventory/blocks/release (E3.20): una o varias posiciones de un\ndep\u00f3sito, cada una con un bloqueo y la cantidad a liberar; sin cantidad se\nlibera lo que le queda. Un bloqueo de otro dep\u00f3sito es un error de su\ncampo, y cada bloqueo va en una sola posici\u00f3n. Que la cantidad no supere el\nsaldo y que el bloqueo siga activo lo valida StockLedger bajo bloqueo\n(REG-026).",
                 "properties": {
-                    "quantity": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
+                    "warehouse_id": {
+                        "type": "integer",
                         "minimum": 1
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "block_id": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "quantity": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 1
+                                }
+                            },
+                            "required": [
+                                "block_id"
+                            ]
+                        }
                     }
                 },
-                "title": "ReleaseStockBlockRequest"
+                "required": [
+                    "warehouse_id",
+                    "items"
+                ],
+                "title": "ReleaseStockBlocksRequest"
             },
             "ReverseOperationRequest": {
                 "type": "object",

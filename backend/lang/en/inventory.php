@@ -47,6 +47,7 @@ return [
         'title' => 'The release exceeds what remains blocked.',
         'detail' => 'Block :block has :remaining units not yet released and the release requires :requested.',
     ],
+    'duplicate_block_in_items' => 'Item :item releases the same block as item :other: each block goes in a single item.',
     'stock_block_notes_required' => 'With the reason Other, the notes explain the block.',
     'operation_not_reversible' => [
         'title' => 'The operation is not reversed from the ledger.',

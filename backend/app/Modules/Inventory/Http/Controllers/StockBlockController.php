@@ -6,7 +6,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Http\Requests\BlockStockRequest;
-use App\Modules\Inventory\Http\Requests\ReleaseStockBlockRequest;
+use App\Modules\Inventory\Http\Requests\ReleaseStockBlocksRequest;
 use App\Modules\Inventory\Http\Requests\StockBlockListRequest;
 use App\Modules\Inventory\Http\Resources\StockBlockResource;
 use App\Modules\Inventory\Models\StockBlock;
@@ -17,8 +17,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 /**
  * Bloqueo y liberación de stock (E3.08, E3.20): POST /inventory/blocks recibe
  * una o varias posiciones y responde 201 con los bloqueos creados, uno por
- * posición y en su orden; todo o nada. POST /inventory/blocks/{id}/release
- * responde 200 con el bloqueo y sus cantidades actualizadas. Los dos son idempotentes (ADR-007). La lista
+ * posición y en su orden. POST /inventory/blocks/release recibe una o varias
+ * liberaciones y responde 200 con los bloqueos y sus cantidades actualizadas.
+ * Los dos son todo o nada. Los dos son idempotentes (ADR-007). La lista
  * (E3.12), GET /inventory/blocks, no exige permiso propio: alcanza con el
  * alcance de consulta (REG-005).
  */
@@ -37,11 +38,11 @@ final class StockBlockController
         return StockBlockResource::collection($models)->response()->setStatusCode(201);
     }
 
-    public function release(ReleaseStockBlockRequest $request, UnblockStock $unblockStock): StockBlockResource
+    public function release(ReleaseStockBlocksRequest $request, UnblockStock $unblockStock): AnonymousResourceCollection
     {
-        $block = $unblockStock($request->block(), $request->quantity(), self::userId($request));
+        $blocks = $unblockStock((int) $request->warehouseId(), $request->items(), self::userId($request));
 
-        return new StockBlockResource($block->load(StockBlockResource::relations()));
+        return StockBlockResource::collection((new StockBlock)->newCollection($blocks)->load(StockBlockResource::relations()));
     }
 
     private static function userId(Request $request): int

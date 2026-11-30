@@ -16,6 +16,7 @@ use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\BlockItem;
+use App\Modules\Inventory\Data\ReleaseItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Data\ReversalItem;
 use App\Modules\Inventory\Data\TransferItem;
@@ -253,7 +254,7 @@ final class InventoryOperationGenerator
         $block = StockBlock::query()->findOrFail($this->element($ids));
         $quantity = $this->random->getInt(0, 2) === 0 ? null : $this->quantity(15);
 
-        return ["desbloqueo {$block->id} ".($quantity ?? 'saldo'), fn () => app(UnblockStock::class)($block, $quantity, $this->operator->id)];
+        return ["desbloqueo {$block->id} ".($quantity ?? 'saldo'), fn () => app(UnblockStock::class)((int) $block->stock?->warehouse_id, [new ReleaseItem($block->id, $quantity)], $this->operator->id)];
     }
 
     /**

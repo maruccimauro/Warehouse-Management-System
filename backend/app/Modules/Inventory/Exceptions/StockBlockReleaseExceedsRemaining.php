@@ -15,7 +15,7 @@ final class StockBlockReleaseExceedsRemaining extends DomainException
 {
     use TranslatesText;
 
-    public function __construct(StockBlock $block, int $requested)
+    public function __construct(StockBlock $block, int $requested, ?int $item = null)
     {
         parent::__construct(
             detail: self::text('inventory.stock_block_release_exceeds_remaining.detail', [
@@ -24,6 +24,7 @@ final class StockBlockReleaseExceedsRemaining extends DomainException
                 'requested' => $requested,
             ]),
             context: [
+                ...($item === null ? [] : ['item' => $item]),
                 'block_id' => $block->id,
                 'requested' => $requested,
                 'quantity' => $block->quantity,
