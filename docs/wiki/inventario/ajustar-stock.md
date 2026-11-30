@@ -4,7 +4,11 @@ La transacción `MB120` corrige el stock registrado para que coincida con el rea
 
 Un ajuste es un **documento de ajuste** con una dirección, un motivo y una o varias **posiciones**. Cada posición ajusta la cantidad de un artículo en una ubicación. **Contabilizar** es registrar el documento en forma definitiva: el stock cambia y queda una operación con su número en el [libro de movimientos](/referencia/reglas-de-negocio#libro-de-movimientos). Una posición que supera el umbral de aprobación de su artículo no se contabiliza en el momento: queda pendiente hasta que otro usuario la aprueba ([Cuando el ajuste espera aprobación](#aprobacion)).
 
-## Cabecera {#cabecera}
+El documento se carga en dos pantallas: la **pantalla inicial**, con lo que vale para todas las posiciones, y la **pantalla de trabajo**, con las notas y las posiciones.
+
+## Pantalla inicial {#pantalla-inicial}
+
+Ingrese el depósito, la dirección y el motivo, y presione <kbd>F8</kbd>. El sistema los controla y abre la pantalla de trabajo.
 
 ### Depósito {#warehouse}
 
@@ -27,6 +31,10 @@ Por qué se ajusta. Los motivos dependen de la dirección y deciden el [código 
 | Salida | **Corrección** | [711](/referencia/movimientos#mov-711) |
 
 Un documento lleva un solo motivo para todas sus posiciones.
+
+## Pantalla de trabajo {#pantalla-de-trabajo}
+
+Arriba se ven el depósito, la dirección y el motivo, sin poder cambiarlos. Para cambiarlos, vuelva a la pantalla inicial con <kbd>F3</kbd>; si ya cargó posiciones o notas, el sistema pide confirmación antes de descartarlas ([datos sin grabar](/primeros-pasos/pantalla-principal#datos-sin-grabar)).
 
 ### Notas {#notes}
 
@@ -57,14 +65,14 @@ Las unidades a sumar o restar, en la unidad base del artículo: un número enter
 
 ## Contabilizar {#contabilizar}
 
-1. Complete la cabecera y las posiciones.
+1. Complete las posiciones y, si corresponde, las notas.
 2. Grabe con <kbd>Ctrl</kbd>+<kbd>S</kbd>. La pantalla controla los datos y muestra un resumen con la dirección, el motivo y cada posición: artículo, ubicación y cantidad. En una salida muestra también el **Disponible en la ubicación** en ese momento, que es informativo: el sistema lo vuelve a controlar al contabilizar.
 3. Elija **Contabilizar**. El mensaje depende de las posiciones:
    - Si ninguna supera su umbral: **Documento de ajuste … contabilizado en la operación ….**, con el número del documento y el de la operación, que se consulta en [Visualizar operación](./visualizar-operacion).
    - Si todas lo superan: **Documento de ajuste …: la posición espera aprobación.** o **Documento de ajuste …: las … posiciones esperan aprobación.** No se registra ninguna operación todavía.
    - Si algunas lo superan: **Documento de ajuste …: … de … posiciones esperan aprobación; el resto se contabilizó en la operación ….**
 
-El documento queda vacío para el ajuste siguiente, con el mismo depósito, la misma dirección y el mismo motivo. **Cancelar** en el resumen vuelve al documento sin registrar nada.
+El sistema vuelve a la pantalla inicial con el mismo depósito, la misma dirección y el mismo motivo: <kbd>F8</kbd> abre un documento vacío para el ajuste siguiente. **Cancelar** en el resumen vuelve al documento sin registrar nada.
 
 Si una posición no se puede contabilizar, el mensaje empieza con su número (**Posición 0020: …**), la fila queda marcada y el foco va a su campo; no se registra ninguna posición del documento, ni siquiera como pendiente ([un documento se contabiliza completo](/referencia/reglas-de-negocio#documento-completo)). Corrija la fila y vuelva a grabar. Los mensajes de ubicación bloqueada y de capacidad nombran la ubicación en lugar de la posición.
 

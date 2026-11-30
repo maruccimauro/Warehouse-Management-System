@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, problemResponse, stubApi, testUser, userResponse, type RecordedRequest } from '@/test/fakeApi';
 import { renderRoute } from '@/test/renderRoute';
-import { central, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
+import { central, startDocument, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
 
 // Pruebas de componente de E3.18 sobre el armazón completo: ajustar stock (MB120).
 
@@ -103,6 +103,7 @@ describe('MB120: ajustar stock', () => {
 
     renderRoute('/t/MB120');
     await chooseHeader('Salida', 'Daño');
+    await startDocument();
     await fillRow(1, '7790001000017', 'a-01-01', '3');
     await fillRow(2, 'ARA-M8', 'A-01-01', '1');
 
@@ -131,7 +132,8 @@ describe('MB120: ajustar stock', () => {
         { product_id: 4, location_id: 6, quantity: 1 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
+    // Vuelve a la pantalla inicial con la dirección y el motivo del documento.
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Dirección' })).toHaveValue('out');
     expect(screen.getByRole('combobox', { name: 'Motivo' })).toHaveValue('damage');
   });
@@ -143,6 +145,7 @@ describe('MB120: ajustar stock', () => {
 
     renderRoute('/t/MB120');
     await chooseHeader('Entrada', 'Sobrante');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', '500');
 
     const dialog = await postWithConfirmation();
@@ -153,6 +156,7 @@ describe('MB120: ajustar stock', () => {
       expect(statusBar().getByRole('status')).toHaveTextContent('Documento de ajuste 0000000005: la posición espera aprobación.');
     });
 
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', '5');
     await fillRow(2, 'ARA-M8', 'A-01-01', '500');
     await postWithConfirmation();
@@ -169,6 +173,7 @@ describe('MB120: ajustar stock', () => {
 
     renderRoute('/t/MB120');
     await chooseHeader('Entrada', 'Sobrante');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'DESPACHO', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -176,7 +181,12 @@ describe('MB120: ajustar stock', () => {
     expect(statusBar().getByRole('link', { name: /SYSTEM_LOCATION_NOT_ALLOWED/ })).toBeInTheDocument();
     expect(api.requestsTo('POST', '/api/v1/inventory/adjustments')).toHaveLength(0);
 
+    // La dirección es de todo el documento: se cambia en la pantalla inicial.
+    await userEvent.keyboard('{F3}');
+    await userEvent.click(await screen.findByRole('button', { name: 'Salir sin grabar' }));
     await chooseHeader('Salida', 'Pérdida');
+    await startDocument();
+    await fillRow(1, 'TOR-M8', 'DESPACHO', '3');
     await postWithConfirmation();
 
     await waitFor(() => {
@@ -185,16 +195,21 @@ describe('MB120: ajustar stock', () => {
     expect(api.requestsTo('POST', '/api/v1/inventory/adjustments')[0]?.body).toMatchObject({ direction: 'out', reason_code: 'loss', items: [{ location_id: 8 }] });
   });
 
-  it('pide la dirección y el motivo antes de contabilizar', async () => {
-    const api = stubApi(routes(() => adjustment(['posted'])), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
+  it('F8 pide la dirección y el motivo, y en la pantalla de trabajo quedan fijos', async () => {
+    stubApi(routes(() => adjustment(['posted'])), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/MB120');
-    await fillRow(1, 'TOR-M8', 'A-01-01', '3');
-    await userEvent.keyboard('{Control>}s{/Control}');
+    await screen.findByRole('combobox', { name: 'Dirección' });
+    await userEvent.keyboard('{F8}');
 
-    expect(await statusBar().findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog', { name: 'Contabilizar ajuste' })).not.toBeInTheDocument();
-    expect(api.requestsTo('POST', '/api/v1/inventory/adjustments')).toHaveLength(0);
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Dirección');
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+
+    await chooseHeader('Salida', 'Daño');
+    await startDocument();
+
+    expect(screen.getByRole('combobox', { name: 'Dirección' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Motivo' })).toBeDisabled();
   });
 
   it('marca la posición sin stock y reenvía la corrección con la misma clave', async () => {
@@ -209,6 +224,7 @@ describe('MB120: ajustar stock', () => {
 
     renderRoute('/t/MB120');
     await chooseHeader('Salida', 'Pérdida');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', '45');
     await postWithConfirmation();
 

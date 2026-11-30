@@ -28,13 +28,16 @@ import {
   type AdjustmentInput,
   type PostedAdjustment,
 } from './stockPostingApi';
+import { useDocumentScreens } from './useDocumentScreens';
 import { postingError, useStockDocument, useSummaryConfirmation } from './useStockDocument';
 
 // MB120: ajuste de stock con motivo (E3.18, CU-04), como MI07 o los movimientos 551, 711 y 712
 // de SAP: un documento con una dirección, un motivo y varias posiciones (A3). Cada posición que
 // supera el umbral de aprobación de su artículo queda pendiente (REG-024) y las demás se
 // contabilizan en una operación; el servidor responde 202 si hay pendientes y el mensaje S
-// informa el número del documento y cuántas posiciones esperan aprobación.
+// informa el número del documento y cuántas posiciones esperan aprobación. Pantalla inicial
+// con depósito, dirección y motivo (F8), que valen para todo el documento, y pantalla de
+// trabajo con notas y posiciones (regla de diseño de pantallas, punto 1).
 
 const locationFields = ['location'] as const;
 const serverLocationFields = { location_id: 'location' } as const;
@@ -74,10 +77,30 @@ export function AdjustStockTransaction() {
   const reasonText = (reason: string) => tLedger(`reasons.${reason}` as 'reasons.damage');
   const directionText = (direction: AdjustmentDirection) => tLedger(`directions.${direction}`);
 
-  const defaultValues = useMemo(
+  const initialValues = useMemo(
     (): HeaderValues => ({ warehouse: defaultWarehouse ?? '', direction: '', reason: '', notes: '' }),
     [defaultWarehouse],
   );
+  const screens = useDocumentScreens(initialValues);
+  const locked = submission.unconfirmed;
+
+  // Lo fijo del documento: un depósito que el usuario opera y un motivo de la dirección.
+  const checkHeader = (data: { warehouse: string; direction: string; reason: string }) => {
+    const warehouseCode = normalizeCode(data.warehouse);
+    const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
+
+    if (warehouse === undefined) {
+      throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
+    }
+
+    const direction = data.direction;
+
+    if (!isDirection(direction) || !adjustmentReasons[direction].includes(data.reason)) {
+      throw new StatusMessageError({ type: 'E', text: t('messages.fieldRequired', { field: t('fields.reason') }), id: 'REQUIRED_FIELDS_MISSING' });
+    }
+
+    return { warehouse, direction };
+  };
 
   const postedMessage = (adjustment: PostedAdjustment) => {
     const pending = adjustment.items.filter((item) => item.status === 'pending').length;
@@ -96,26 +119,28 @@ export function AdjustStockTransaction() {
 
   const { Form, Section, Field, values, setValue } = useTransactionForm({
     schema,
-    defaultValues,
+    defaultValues: screens.defaultValues,
     namespace: 'stockOperations',
     savedMessage: t('adjust.posted', { number: '', operation: '' }),
     saveFailedMessage: t('adjust.failed'),
     dirty: stockDocument.dirty,
     valuesAfterSave: (saved) => ({ ...saved, notes: '' }),
     serverFields: { warehouse_id: 'warehouse', reason_code: 'reason' },
+    onExecute: screens.working
+      ? undefined
+      : (data, input) => {
+          checkHeader(data);
+          screens.enter({ ...input, warehouse: normalizeCode(input.warehouse), notes: '' });
+        },
+    onBack:
+      screens.working && !locked
+        ? () => {
+            stockDocument.reset();
+            screens.back();
+          }
+        : undefined,
     onSave: async (data) => {
-      const warehouseCode = normalizeCode(data.warehouse);
-      const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
-
-      if (warehouse === undefined) {
-        throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
-      }
-
-      const direction = data.direction;
-
-      if (!isDirection(direction) || !adjustmentReasons[direction].includes(data.reason)) {
-        throw new StatusMessageError({ type: 'E', text: t('messages.fieldRequired', { field: t('fields.reason') }), id: 'REQUIRED_FIELDS_MISSING' });
-      }
+      const { warehouse, direction } = checkHeader(data);
 
       const resolved = await stockDocument.resolve(warehouse.id, stockDocument.takeFilledRows());
 
@@ -171,12 +196,12 @@ export function AdjustStockTransaction() {
       void queryClient.invalidateQueries({ queryKey: stocksQueryKey });
       void queryClient.invalidateQueries({ queryKey: ledgerQueryKey });
       stockDocument.reset();
+      screens.back();
 
       return postedMessage(adjustment);
     },
   });
 
-  const locked = submission.unconfirmed;
   const summary = confirmation.summary;
   const reasons = isDirection(values.direction) ? adjustmentReasons[values.direction] : noReasons;
 
@@ -195,14 +220,16 @@ export function AdjustStockTransaction() {
       <div className="grid gap-3">
         <Form>
           <Section name="header">
-            <Field name="warehouse" as={WarehouseField} required readOnly={locked} />
-            <Field name="direction" options={directionOptions} required readOnly={locked} />
-            <Field name="reason" options={reasonOptions} required readOnly={locked} />
-            <Field name="notes" rows={2} readOnly={locked} />
+            <Field name="warehouse" as={WarehouseField} required readOnly={screens.working} />
+            <Field name="direction" options={directionOptions} required readOnly={screens.working} />
+            <Field name="reason" options={reasonOptions} required readOnly={screens.working} />
+            {screens.working && <Field name="notes" rows={2} readOnly={locked} />}
           </Section>
-          <Section name="items">
-            <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('adjust.hint')} />
-          </Section>
+          {screens.working && (
+            <Section name="items">
+              <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('adjust.hint')} />
+            </Section>
+          )}
         </Form>
         {locked && <InfoNotice live>{t('messages.locked')}</InfoNotice>}
       </div>
