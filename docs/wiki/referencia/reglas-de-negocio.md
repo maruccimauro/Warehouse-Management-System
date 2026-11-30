@@ -8,7 +8,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
-| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos) |
+| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos) |
 | [Controles de inventario](#controles-de-inventario) | [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
@@ -113,6 +113,8 @@ Lo reservado y lo bloqueado forman parte del físico: juntos nunca lo superan, a
 
 **Por qué:** si el sistema permitiera usar mercadería ya comprometida o en cuarentena, dos operaciones podrían contar con la misma unidad, o se despacharía mercadería que no se debe usar.
 
+**Mensajes:** [`INSUFFICIENT_STOCK`](./mensajes#insufficient-stock) y [`RESERVED_STOCK_NOT_AVAILABLE`](./mensajes#reserved-stock-not-available).
+
 ### El libro de movimientos {#libro-de-movimientos}
 
 Todo cambio de stock queda registrado como una operación con sus [movimientos](/referencia/movimientos), y el físico de cada existencia es la suma de sus movimientos. Los movimientos no se modifican ni se borran: un error se corrige con una **reversión**, que es otra operación con movimientos de sentido contrario. La operación original no cambia; muestra cuánto se revirtió de cada movimiento y cuánto sigue vigente.
@@ -120,6 +122,22 @@ Todo cambio de stock queda registrado como una operación con sus [movimientos](
 **Por qué:** el libro es la historia del stock. Si un movimiento pudiera cambiarse o borrarse, el físico dejaría de poder explicarse y se perdería quién hizo qué y cuándo.
 
 **Dónde se ve:** en la [Lista de stock](/inventario/lista-de-stock).
+
+### Un documento se contabiliza completo {#documento-completo}
+
+Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
+
+**Por qué:** una tarea real, como reacomodar una estantería, no puede quedar hecha a medias en el libro, y un reenvío no puede duplicar el stock que se movió.
+
+**Mensajes:** el de la regla que no se cumple, con el número de la posición; [`IDEMPOTENCY_REQUEST_IN_PROGRESS`](./mensajes#idempotency-request-in-progress), [`IDEMPOTENCY_KEY_REUSED`](./mensajes#idempotency-key-reused) y [`POSTING_RESULT_UNKNOWN`](./mensajes#posting-result-unknown).
+
+### Ubicaciones que admiten movimientos {#ubicaciones-que-admiten-movimientos}
+
+Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inactiva no recibe ni entrega stock. Una ubicación con capacidad máxima no recibe más unidades que esa capacidad. Las ubicaciones de sistema (RECEPCION, PACKING y DESPACHO) solo las cargan sus propios procesos, así que no son destino de una transferencia. Una transferencia no tiene el mismo origen y destino.
+
+**Por qué:** una ubicación bloqueada o en conteo tiene una razón para no moverse; superar la capacidad deja mercadería que físicamente no entra, y cargar a mano una ubicación de sistema rompería el circuito de recepción y despacho.
+
+**Mensajes:** [`LOCATION_BLOCKED`](./mensajes#location-blocked), [`LOCATION_CAPACITY_EXCEEDED`](./mensajes#location-capacity-exceeded), [`SYSTEM_LOCATION_NOT_ALLOWED`](./mensajes#system-location-not-allowed) y [`SAME_SOURCE_AND_DESTINATION`](./mensajes#same-source-and-destination).
 
 ## Controles de inventario {#controles-de-inventario}
 

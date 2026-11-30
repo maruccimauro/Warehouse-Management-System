@@ -139,6 +139,21 @@ export async function findProduct(sku: string, signal?: AbortSignal): Promise<Pr
   return page.items[0];
 }
 
+// Lee el artículo de un campo que acepta el SKU o el código de barras exacto, como el que
+// manda un lector (E2.13, D2). Gana el SKU: es la clave del catálogo, y un código de barras
+// puede coincidir con el SKU de otro artículo.
+export async function resolveProduct(text: string, signal?: AbortSignal): Promise<Product | undefined> {
+  const bySku = await findProduct(normalizeSku(text), signal);
+
+  if (bySku !== undefined || text.trim() === '') {
+    return bySku;
+  }
+
+  const page = await fetchProducts({ page: 1, perPage: 1, filters: { barcode: text.trim() } }, signal);
+
+  return page.items[0];
+}
+
 export interface ProductInput {
   name?: string;
   barcode?: string | null;

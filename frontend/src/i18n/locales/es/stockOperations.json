@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "header": "Cabecera",
+    "items": "Posiciones"
+  },
+  "fields": {
+    "warehouse": "Depósito",
+    "notes": "Notas",
+    "item": "Pos.",
+    "sku": "SKU",
+    "fromLocation": "Ubicación de origen",
+    "toLocation": "Ubicación de destino",
+    "quantity": "Cantidad"
+  },
+  "items": {
+    "add": "Agregar posición",
+    "remove": "Quitar la posición {{item}}",
+    "removeShort": "Quitar",
+    "limit": "Un documento admite hasta {{max}} posiciones.",
+    "hint": "Una fila por artículo y ubicación de origen. Las filas vacías no se contabilizan."
+  },
+  "summary": {
+    "item": "Pos.",
+    "product": "Artículo",
+    "fromLocation": "Origen",
+    "toLocation": "Destino",
+    "quantity": "Cantidad",
+    "available": "Disponible en origen"
+  },
+  "confirm": {
+    "post": "Contabilizar",
+    "cancel": "Cancelar"
+  },
+  "transfer": {
+    "confirmTitle": "Contabilizar transferencia",
+    "confirm_one": "Se contabiliza la transferencia de {{count}} posición en el depósito {{warehouse}}.",
+    "confirm_other": "Se contabiliza la transferencia de {{count}} posiciones en el depósito {{warehouse}}.",
+    "cancelled": "No se contabilizó la transferencia.",
+    "failed": "No fue posible contabilizar la transferencia."
+  },
+  "messages": {
+    "posted": "Operación {{number}} contabilizada.",
+    "itemPrefix": "Posición {{item}}: {{text}}",
+    "noItems": "Ingrese al menos una posición.",
+    "fieldRequired": "{{field}}: complete este campo.",
+    "quantityInvalid": "Cantidad: ingrese un número entero mayor que cero.",
+    "productNotFound": "El artículo {{sku}} no existe.",
+    "locationNotFound": "La ubicación {{code}} no existe en el depósito.",
+    "sameLocation": "Transfiere de la ubicación {{location}} a sí misma.",
+    "systemLocation": "El destino es la ubicación de sistema {{location}}: solo la cargan sus documentos.",
+    "resultUnknown": "No se recibió respuesta del servidor y no se sabe si el documento se contabilizó. Vuelva a grabar sin cambiar los datos: si ya se había contabilizado, el sistema no lo repite y muestra su número.",
+    "inProgress": "El documento enviado antes todavía se está procesando. Espere unos segundos y vuelva a grabar sin cambiar los datos: el sistema no lo registra dos veces.",
+    "keyReused": "El sistema ya recibió un documento de esta pantalla con otros datos. Antes de cargar otro, verifique en la Lista de movimientos (MB51) si quedó contabilizado, para no duplicar movimientos. Para cargar uno nuevo, salga de la transacción y vuelva a entrar.",
+    "locked": "Hay un envío sin respuesta: los datos quedan fijos hasta saber si se contabilizó. Vuelva a grabar sin cambiarlos."
+  }
+}

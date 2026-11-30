@@ -8,7 +8,7 @@ Esta página lista los códigos de las operaciones disponibles hoy. Los de recep
 
 | Código | Dirección | Texto | Lo genera | Se revierte con |
 | - | - | - | - | - |
-| [931](#mov-931) | Salida y entrada | Transferencia, salida / Transferencia, entrada | Transferencia de stock | 932 |
+| [931](#mov-931) | Salida y entrada | Transferencia, salida / Transferencia, entrada | [Transferir stock (LT10)](/inventario/transferir-stock) | 932 |
 | [932](#mov-932) | Entrada y salida | Anulación de transferencia, salida / Anulación de transferencia, entrada | Reversión de una transferencia | 931 |
 | [551](#mov-551) | Salida | Baja por daño | Ajuste negativo por daño | 552 |
 | [552](#mov-552) | Entrada | Anulación de baja por daño | Reversión de una baja por daño | 551 |

@@ -60,6 +60,10 @@ Crear, modificar, activar y desactivar proveedores, y vincularlos con los artíc
 
 ## Inventario {#inventario}
 
+### `inventory.transfer` {#inventory-transfer}
+
+Mover stock entre ubicaciones de un depósito donde el usuario opera, con [Transferir stock](/inventario/transferir-stock) y el movimiento [931](./movimientos#mov-931). Lo tienen el Administrador, el Supervisor y el Operador.
+
 ### `inventory.thresholds.manage` {#inventory-thresholds-manage}
 
 Fijar los umbrales de aprobación de ajustes de un artículo en los depósitos donde el usuario opera: [Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste) y [Modificar umbrales de ajuste](/inventario/modificar-umbrales-de-ajuste). Es un control central: quien ajusta stock no fija su propio umbral. Lo tienen el Administrador, el Gerente de operaciones y el Jefe de operaciones.

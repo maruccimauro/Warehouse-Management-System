@@ -111,6 +111,12 @@ export interface TransactionFormOptions<TSchema extends FormSchema> {
   submitWith?: 'save' | 'execute';
   // F3 propio: volver de la ficha a la lista o a la pantalla inicial de la transacción.
   onBack?: (() => void) | undefined;
+  // Cambios sin grabar fuera de los campos del formulario (las posiciones de un documento),
+  // que cuentan para el aviso de salida igual que los de los campos.
+  dirty?: boolean | undefined;
+  // Valores con que queda la ficha después de grabar bien; sin él, los grabados. Un documento
+  // que se contabiliza vuelve vacío para el siguiente, conservando la cabecera que se repite.
+  valuesAfterSave?: ((values: z.input<TSchema>) => z.input<TSchema>) | undefined;
 }
 
 export interface TransactionForm<TValues> {
@@ -187,7 +193,8 @@ export function useTransactionForm<TSchema extends FormSchema>(
       try {
         const saved = await onSave(parsed.data);
         // Lo grabado pasa a ser el valor por defecto: sin cambios pendientes.
-        formApi.reset(value);
+        const after = latest.current.valuesAfterSave;
+        formApi.reset(after === undefined ? value : after(value as z.input<TSchema>));
         show(savedStatus(saved, savedMessage));
       } catch (error) {
         if (error instanceof SaveCancelled) {
@@ -247,7 +254,7 @@ export function useTransactionForm<TSchema extends FormSchema>(
     }
   };
 
-  useUnsavedChanges(!readOnly && !isDefaultValue);
+  useUnsavedChanges(!readOnly && (!isDefaultValue || options.dirty === true));
   const submit = readOnly
     ? undefined
     : () => {

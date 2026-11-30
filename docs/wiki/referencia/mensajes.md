@@ -136,15 +136,51 @@ Una posición tiene como destino una ubicación de sistema (RECEPCION, PACKING o
 
 **Qué hacer:** cambie la ubicación de esa posición por una de almacenamiento y vuelva a enviar la operación. Los [movimientos](./movimientos) explican qué operación admite cada ubicación.
 
+### `SAME_SOURCE_AND_DESTINATION` {#same-source-and-destination}
+
+Una posición de una [transferencia](/inventario/transferir-stock) tiene la misma ubicación como origen y como destino. El mensaje indica el número de la posición y la ubicación. No se registra ninguna posición.
+
+**Qué hacer:** cambie la ubicación de destino de esa posición.
+
+### `INSUFFICIENT_STOCK` {#insufficient-stock}
+
+La cantidad que se quiere retirar de una ubicación supera el disponible del artículo en ella. El mensaje indica el artículo, la ubicación, el disponible y la cantidad pedida, y en un documento con posiciones, el número de la posición. No se registra ninguna posición.
+
+**Qué hacer:** baje la cantidad al disponible o retire de otra ubicación. La [Lista de stock](/inventario/lista-de-stock) muestra el disponible de cada ubicación.
+
+### `RESERVED_STOCK_NOT_AVAILABLE` {#reserved-stock-not-available}
+
+El físico de la ubicación alcanza, pero una parte está reservada para pedidos y lo que queda disponible no cubre la cantidad pedida. Lo reservado no se mueve ni se retira ([cantidades del stock](./reglas-de-negocio#cantidades-del-stock)). No se registra ninguna posición.
+
+**Qué hacer:** mueva solo el disponible que informa el mensaje, o retire de otra ubicación.
+
+### `LOCATION_BLOCKED` {#location-blocked}
+
+La ubicación de origen o de destino no está activa: está [bloqueada](./estados#location-blocked), en conteo o inactiva, y no admite movimientos. El mensaje indica la ubicación. No se registra ninguna posición.
+
+**Qué hacer:** use otra ubicación o pida que la desbloqueen en [Bloquear o desbloquear ubicación](/estructura-del-deposito/bloqueo-de-ubicaciones).
+
+### `LOCATION_CAPACITY_EXCEEDED` {#location-capacity-exceeded}
+
+La ubicación de destino tiene una capacidad máxima y lo que llega la supera. El mensaje indica la capacidad, lo que tiene y lo que agrega la operación. No se registra ninguna posición.
+
+**Qué hacer:** reparta la cantidad entre varias ubicaciones de destino.
+
+### `PRODUCT_NOT_OPERABLE` {#product-not-operable}
+
+El artículo está [bloqueado](./estados#product-blocked): admite solo ajustes, inventario físico y reversiones, no una transferencia. El mensaje indica el artículo. No se registra ninguna posición.
+
+**Qué hacer:** quite el artículo del documento; quien administra el catálogo decide si se desbloquea.
+
 ## Mensajes de las pantallas {#mensajes-de-pantallas}
 
 La pantalla los emite al verificar lo ingresado, antes de consultar o grabar.
 
 ### `REQUIRED_FIELDS_MISSING` {#required-fields-missing}
 
-Falta completar un campo obligatorio de una [pantalla de selección](/primeros-pasos/pantallas-de-seleccion). El foco va al campo.
+Falta completar un campo obligatorio de una [pantalla de selección](/primeros-pasos/pantallas-de-seleccion) o de una posición de un documento, o el documento no tiene ninguna posición. El mensaje indica el campo y, en un documento, el número de la posición. El foco va al campo.
 
-**Qué hacer:** complete el campo y vuelva a ejecutar.
+**Qué hacer:** complete el campo y vuelva a ejecutar o a grabar.
 
 ### `VALUE_NOT_FOUND` {#value-not-found}
 
@@ -154,7 +190,7 @@ El valor escrito en un campo con [ayuda de búsqueda](/primeros-pasos/ayuda-de-b
 
 ### `INTEGER_EXPECTED` {#integer-expected}
 
-Un criterio numérico de una pantalla de selección tiene un valor que no es un número entero.
+Un criterio numérico de una pantalla de selección o la cantidad de una posición tiene un valor que no es un número entero, o la cantidad no es mayor que cero.
 
 **Qué hacer:** escriba un número entero, sin decimales ni letras.
 
@@ -184,7 +220,7 @@ Mensaje W. La [exportación](/primeros-pasos/listas#exportar) de una lista pagin
 
 ### `LOCATION_NOT_FOUND` {#location-not-found}
 
-La ubicación indicada no existe en el depósito. La ficha no se abre.
+La ubicación indicada no existe en el depósito. La ficha no se abre o, en un documento, el mensaje indica el número de la posición y no se contabiliza.
 
 **Qué hacer:** verifique el depósito y el código, o busque la ubicación con <kbd>F4</kbd>.
 
@@ -196,7 +232,7 @@ La plantilla de [Crear múltiples ubicaciones](/estructura-del-deposito/crear-mu
 
 ### `PRODUCT_NOT_FOUND` {#product-not-found}
 
-No existe un artículo con el SKU indicado. La ficha no se abre o, al vincular un artículo a un proveedor, el vínculo no se graba.
+No existe un artículo con el SKU indicado, ni con ese código de barras en los campos que lo aceptan. La ficha no se abre, al vincular un artículo a un proveedor el vínculo no se graba y, en un documento, el mensaje indica el número de la posición y no se contabiliza.
 
 **Qué hacer:** verifique el SKU o busque el artículo con <kbd>F4</kbd>, por nombre o por código de barras.
 
@@ -267,9 +303,9 @@ El recurso no existe, o pertenece a un depósito que el usuario no puede consult
 
 ### `IDEMPOTENCY_REQUEST_IN_PROGRESS` {#idempotency-request-in-progress}
 
-La misma operación ya se está procesando, por ejemplo por un doble envío.
+El mismo documento ya se está procesando: el primer envío todavía no terminó, por ejemplo después de una conexión lenta. El sistema no lo registra dos veces.
 
-**Qué hacer:** espere el resultado de la primera antes de repetirla.
+**Qué hacer:** espere unos segundos y vuelva a grabar sin cambiar los datos. Si el documento ya se contabilizó, la pantalla muestra su número.
 
 ### `IDEMPOTENCY_KEY_REQUIRED` {#idempotency-key-required}
 
@@ -279,9 +315,15 @@ Una operación que modifica stock llegó sin la clave que la protege de ejecutar
 
 ### `IDEMPOTENCY_KEY_REUSED` {#idempotency-key-reused}
 
-Una operación repetida llegó con datos distintos de la original. Lo evita la aplicación; no debería verse al usarla.
+El sistema ya recibió y registró un documento enviado desde la misma pantalla, y el envío nuevo trae otros datos. Pasa cuando se perdió la respuesta del primer envío: el documento nuevo no se registra, para no duplicar movimientos.
 
-**Qué hacer:** informe el error al administrador.
+**Qué hacer:** verifique en la [Lista de movimientos](/inventario/lista-de-movimientos) si el documento anterior quedó contabilizado. Para cargar uno nuevo, salga de la transacción y vuelva a entrar.
+
+### `POSTING_RESULT_UNKNOWN` {#posting-result-unknown}
+
+Al contabilizar un documento no llegó la respuesta del servidor, por un corte de red o un servidor que no respondió a tiempo, y no se sabe si el documento quedó registrado. Lo informa la pantalla. Los datos del documento quedan fijos hasta saberlo.
+
+**Qué hacer:** vuelva a grabar sin cambiar los datos. Si el documento ya se había contabilizado, el sistema no lo repite y muestra el número de la operación; si no, lo contabiliza. Para cargar otro documento en su lugar, verifique primero en la [Lista de movimientos](/inventario/lista-de-movimientos) que el anterior no se haya registrado y después salga de la transacción y vuelva a entrar.
 
 ## Errores de la solicitud {#errores-de-solicitud}
 

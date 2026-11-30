@@ -27,6 +27,7 @@ const zw05Page = 'estructura-del-deposito/bloqueo-de-ubicaciones';
 const mmbePage = 'inventario/lista-de-stock';
 const mb51Page = 'inventario/lista-de-movimientos';
 const mb03Page = 'inventario/visualizar-operacion';
+const lt10Page = 'inventario/transferir-stock';
 const zw04Page = 'inventario/stock-minimo';
 const zw42Page = 'inventario/modificar-stock-minimo';
 const zw43Page = 'inventario/visualizar-stock-minimo';
@@ -153,6 +154,14 @@ const documentedMessageCodes = [
   'USER_NOT_FOUND',
   'WAREHOUSE_NOT_ASSIGNED',
   'OPERATION_NOT_FOUND',
+  // Operaciones que escriben stock (E3.17).
+  'SAME_SOURCE_AND_DESTINATION',
+  'LOCATION_BLOCKED',
+  'LOCATION_CAPACITY_EXCEEDED',
+  'INSUFFICIENT_STOCK',
+  'RESERVED_STOCK_NOT_AVAILABLE',
+  'PRODUCT_NOT_OPERABLE',
+  'POSTING_RESULT_UNKNOWN',
 ] as const;
 
 // Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
@@ -177,6 +186,7 @@ const documentedPermissions = [
   'catalog.min_stock.manage',
   'inventory.thresholds.manage',
   'inventory.initial_load',
+  'inventory.transfer',
   'suppliers.manage',
   'users.view',
   'users.manage',
@@ -216,6 +226,7 @@ const fixedLinks = {
   'transaction.MMBE': mmbePage,
   'transaction.MB51': mb51Page,
   'transaction.MB03': mb03Page,
+  'transaction.LT10': lt10Page,
   'transaction.ZW04': zw04Page,
   'transaction.ZW42': zw42Page,
   'transaction.ZW43': zw43Page,
@@ -276,6 +287,7 @@ const fixedLinks = {
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
   ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
   ...fieldLinks('MB03', mb03Page, ['operation']),
+  ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('ZW04', zw04Page, ['sku', ...minStockFields]),
   ...fieldLinks('ZW42', zw42Page, minStockFields),
   ...fieldLinks('ZW43', zw43Page, minStockFields),

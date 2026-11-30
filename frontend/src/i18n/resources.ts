@@ -16,6 +16,7 @@ import esSearchHelp from './locales/es/searchHelp.json';
 import esSelection from './locales/es/selection.json';
 import esShell from './locales/es/shell.json';
 import esStock from './locales/es/stock.json';
+import esStockOperations from './locales/es/stockOperations.json';
 import esSu3 from './locales/es/su3.json';
 import esSuppliers from './locales/es/suppliers.json';
 import esTransactions from './locales/es/transactions.json';
@@ -46,6 +47,7 @@ export const resources = {
     selection: esSelection,
     shell: esShell,
     stock: esStock,
+    stockOperations: esStockOperations,
     su3: esSu3,
     suppliers: esSuppliers,
     transactions: esTransactions,

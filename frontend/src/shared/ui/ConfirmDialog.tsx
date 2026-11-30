@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button } from './Button';
 
 interface ConfirmDialogProps {
@@ -9,6 +9,10 @@ interface ConfirmDialogProps {
   cancelLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  // Contenido debajo del mensaje (el resumen de un documento antes de contabilizarlo).
+  children?: ReactNode;
+  // wide: para un contenido con tabla.
+  size?: 'default' | 'wide';
 }
 
 const confirmValue = 'confirm';
@@ -16,7 +20,7 @@ const confirmValue = 'confirm';
 // Confirmación modal sobre <dialog> nativo con showModal(): el navegador aporta la página
 // inerte, la contención del foco, Esc y la devolución del foco al cerrar. El foco inicial va
 // a la acción segura (cancelar), como el botón por defecto de los popups de SAP.
-export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, children, size = 'default' }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -46,7 +50,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel,
   return (
     <dialog
       ref={dialogRef}
-      className="confirm-dialog"
+      className={size === 'wide' ? 'confirm-dialog confirm-dialog-wide' : 'confirm-dialog'}
       aria-labelledby={titleId}
       aria-describedby={messageId}
       onClose={(event) => {
@@ -67,6 +71,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel,
       <p id={messageId} className="px-4 py-3">
         {message}
       </p>
+      {children !== undefined && <div className="max-h-[60dvh] overflow-auto px-4 pb-3">{children}</div>}
       <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-2">
         <Button
           onClick={() => {
