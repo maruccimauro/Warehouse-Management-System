@@ -10,6 +10,7 @@ use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Actions\ReserveStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
@@ -67,7 +68,7 @@ beforeEach(function () {
     app(ReserveStock::class)($this->central->id, [
         new ReservationLine($this->bolt->id, $this->a->id, 2, ReservationReference::CustomerOrderItem, 1),
     ], $admin->id);
-    app(BlockStock::class)($this->central->id, $this->bolt->id, $this->a->id, 3, StockBlockReason::Quarantine, null, $admin->id);
+    app(BlockStock::class)($this->central->id, [new BlockItem($this->bolt->id, $this->a->id, 3, StockBlockReason::Quarantine)], $admin->id);
 
     // Sin rol: la consulta no exige permiso, solo el depósito asignado.
     $this->actingAs(userWithAccess(null, [$this->central]));
