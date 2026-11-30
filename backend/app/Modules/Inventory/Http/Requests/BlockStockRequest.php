@@ -2,6 +2,8 @@
 
 namespace App\Modules\Inventory\Http\Requests;
 
+use App\Modules\Inventory\Actions\BlockStock;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Http\Requests\Concerns\ReadsOperationBody;
 use App\Modules\Inventory\Models\StockBlock;
@@ -9,13 +11,15 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use LogicException;
 
 /**
- * POST /inventory/blocks (E3.08): una cantidad de una existencia, con motivo
- * de la lista cerrada. Con el motivo other, las notas son obligatorias
- * (REG-026). La ubicación se valida contra el depósito del cuerpo; la
- * existencia y su disponible los valida StockLedger bajo bloqueo.
+ * POST /inventory/blocks (E3.08, E3.20): una o varias posiciones de un
+ * depósito, cada una con artículo, ubicación, cantidad, motivo de la lista
+ * cerrada y notas. Con el motivo other, las notas de la posición son
+ * obligatorias (REG-026). Las ubicaciones se validan contra el depósito del
+ * cuerpo; la existencia y su disponible los valida StockLedger bajo bloqueo.
+ * Una misma existencia puede aparecer en varias posiciones (por ejemplo, con
+ * motivos distintos).
  */
 class BlockStockRequest extends FormRequest
 {
@@ -33,16 +37,13 @@ class BlockStockRequest extends FormRequest
     {
         return [
             'warehouse_id' => ['required', 'integer', 'min:1', Rule::exists('warehouses', 'id')],
-            'product_id' => ['required', 'integer', 'min:1', Rule::exists('products', 'id')],
-            'location_id' => ['required', 'integer', 'min:1', Rule::exists('locations', 'id')->where('warehouse_id', $this->warehouseId() ?? 0)],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'reason_code' => ['required', 'string', Rule::enum(StockBlockReason::class)],
-            'notes' => [
-                Rule::requiredIf($this->input('reason_code') === StockBlockReason::Other->value),
-                'nullable',
-                'string',
-                'max:500',
-            ],
+            'items' => ['required', 'list', 'min:1', 'max:'.BlockStock::MAX_ITEMS],
+            'items.*' => ['required', 'array:product_id,location_id,quantity,reason_code,notes'],
+            'items.*.product_id' => ['required', 'integer', 'min:1', Rule::exists('products', 'id')],
+            'items.*.location_id' => ['required', 'integer', 'min:1', Rule::exists('locations', 'id')->where('warehouse_id', $this->warehouseId() ?? 0)],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.reason_code' => ['required', 'string', Rule::enum(StockBlockReason::class)],
+            'items.*.notes' => ['required_if:items.*.reason_code,'.StockBlockReason::Other->value, 'nullable', 'string', 'max:500'],
         ];
     }
 
@@ -51,26 +52,23 @@ class BlockStockRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['notes.required' => __('inventory.stock_block_notes_required')];
+        return ['items.*.notes.required_if' => __('inventory.stock_block_notes_required')];
     }
 
-    public function productId(): int
+    /**
+     * @return list<BlockItem>
+     */
+    public function items(): array
     {
-        return $this->integer('product_id');
-    }
+        /** @var list<array{product_id: int|string, location_id: int|string, quantity: int|string, reason_code: string, notes?: string|null}> $items */
+        $items = $this->validated('items');
 
-    public function locationId(): int
-    {
-        return $this->integer('location_id');
-    }
-
-    public function quantity(): int
-    {
-        return $this->integer('quantity');
-    }
-
-    public function reason(): StockBlockReason
-    {
-        return $this->enum('reason_code', StockBlockReason::class) ?? throw new LogicException('El motivo se valida antes de leerlo.');
+        return array_map(fn (array $item): BlockItem => new BlockItem(
+            (int) $item['product_id'],
+            (int) $item['location_id'],
+            (int) $item['quantity'],
+            StockBlockReason::from($item['reason_code']),
+            is_string($item['notes'] ?? null) && trim($item['notes']) !== '' ? trim($item['notes']) : null,
+        ), $items);
     }
 }

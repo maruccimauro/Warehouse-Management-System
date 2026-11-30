@@ -8,6 +8,7 @@ use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Models\StockBlock;
 use App\Modules\Warehouse\Actions\CreateWarehouse;
@@ -30,7 +31,7 @@ function blockListLocation(Warehouse $warehouse, string $code): Location
 
 function blockListCreate(Warehouse $warehouse, Product $product, Location $location, int $quantity, StockBlockReason $reason = StockBlockReason::Quarantine): StockBlock
 {
-    return app(BlockStock::class)($warehouse->id, $product->id, $location->id, $quantity, $reason, null, test()->admin->id);
+    return app(BlockStock::class)($warehouse->id, [new BlockItem($product->id, $location->id, $quantity, $reason)], test()->admin->id)[0];
 }
 
 /**

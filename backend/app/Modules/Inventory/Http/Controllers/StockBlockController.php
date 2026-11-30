@@ -9,14 +9,16 @@ use App\Modules\Inventory\Http\Requests\BlockStockRequest;
 use App\Modules\Inventory\Http\Requests\ReleaseStockBlockRequest;
 use App\Modules\Inventory\Http\Requests\StockBlockListRequest;
 use App\Modules\Inventory\Http\Resources\StockBlockResource;
+use App\Modules\Inventory\Models\StockBlock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * Bloqueo y liberación de stock (E3.08): POST /inventory/blocks responde 201
- * con el bloqueo y POST /inventory/blocks/{id}/release, 200 con el bloqueo y
- * sus cantidades actualizadas. Los dos son idempotentes (ADR-007). La lista
+ * Bloqueo y liberación de stock (E3.08, E3.20): POST /inventory/blocks recibe
+ * una o varias posiciones y responde 201 con los bloqueos creados, uno por
+ * posición y en su orden; todo o nada. POST /inventory/blocks/{id}/release
+ * responde 200 con el bloqueo y sus cantidades actualizadas. Los dos son idempotentes (ADR-007). La lista
  * (E3.12), GET /inventory/blocks, no exige permiso propio: alcanza con el
  * alcance de consulta (REG-005).
  */
@@ -29,17 +31,10 @@ final class StockBlockController
 
     public function store(BlockStockRequest $request, BlockStock $blockStock): JsonResponse
     {
-        $block = $blockStock(
-            (int) $request->warehouseId(),
-            $request->productId(),
-            $request->locationId(),
-            $request->quantity(),
-            $request->reason(),
-            $request->notes(),
-            self::userId($request),
-        );
+        $blocks = $blockStock((int) $request->warehouseId(), $request->items(), self::userId($request));
+        $models = (new StockBlock)->newCollection($blocks)->load(StockBlockResource::relations());
 
-        return (new StockBlockResource($block->load(StockBlockResource::relations())))->response()->setStatusCode(201);
+        return StockBlockResource::collection($models)->response()->setStatusCode(201);
     }
 
     public function release(ReleaseStockBlockRequest $request, UnblockStock $unblockStock): StockBlockResource

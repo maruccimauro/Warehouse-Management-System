@@ -15,6 +15,7 @@ use App\Modules\Inventory\Actions\ReverseOperation;
 use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Data\ReversalItem;
 use App\Modules\Inventory\Data\TransferItem;
@@ -232,9 +233,7 @@ final class InventoryOperationGenerator
     {
         [$product, $location, $quantity] = [$this->product(), $this->anyLocation(), $this->quantity(20)];
 
-        return ["bloqueo {$product->sku} {$location->code} {$quantity}", fn () => app(BlockStock::class)(
-            $this->warehouse->id, $product->id, $location->id, $quantity, $this->element(StockBlockReason::cases()), null, $this->operator->id,
-        )];
+        return ["bloqueo {$product->sku} {$location->code} {$quantity}", fn () => app(BlockStock::class)($this->warehouse->id, [new BlockItem($product->id, $location->id, $quantity, $this->element(StockBlockReason::cases()))], $this->operator->id)[0]];
     }
 
     /**

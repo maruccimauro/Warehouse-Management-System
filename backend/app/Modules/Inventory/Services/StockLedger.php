@@ -5,13 +5,13 @@ namespace App\Modules\Inventory\Services;
 use App\Modules\Audit\Contracts\AuditLogger;
 use App\Modules\Catalog\Enums\ProductStatus;
 use App\Modules\Catalog\Models\Product;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\OperationType;
 use App\Modules\Inventory\Enums\ReservationStatus;
-use App\Modules\Inventory\Enums\StockBlockReason;
 use App\Modules\Inventory\Enums\StockBlockStatus;
 use App\Modules\Inventory\Exceptions\InsufficientStock;
 use App\Modules\Inventory\Exceptions\LocationBlocked;
@@ -303,63 +303,91 @@ final class StockLedger
     }
 
     /**
-     * Bloquea una cantidad de una existencia (E3.08, REG-026): la pone en
-     * cuarentena sin moverla. Bloquea el depósito (nivel 0) y la existencia
-     * con FOR UPDATE (nivel 4), y toma solo del disponible: lo reservado y lo
-     * ya bloqueado no se vuelven a bloquear. Si no alcanza, el error es el de
-     * un retiro (RESERVED_STOCK_NOT_AVAILABLE o INSUFFICIENT_STOCK).
+     * Bloquea cantidades de una o varias existencias (E3.08, E3.20, REG-026):
+     * cada posición queda en cuarentena sin moverse, como un bloqueo propio con
+     * su motivo. Bloquea el depósito (nivel 0) y todas las existencias con FOR
+     * UPDATE por id en una sola consulta (nivel 4), valida todas las
+     * posiciones y recién entonces escribe: si una falla, no se graba ninguna
+     * (regla todo o nada). Toma solo del disponible, descontando lo que ya
+     * tomaron las posiciones anteriores sobre la misma existencia; si no
+     * alcanza, el error es el de un retiro (RESERVED_STOCK_NOT_AVAILABLE o
+     * INSUFFICIENT_STOCK) con la posición.
      *
      * No valida el estado de la ubicación ni el del artículo: bloquear no
      * mueve stock y protege mercadería que puede estar justamente en una
      * ubicación bloqueada o ser de un artículo bloqueado.
      *
+     * @param  list<BlockItem>  $items
+     * @return list<StockBlock>
+     *
      * @throws ReservedStockNotAvailable
      * @throws InsufficientStock
      */
-    public function block(int $warehouseId, int $productId, int $locationId, int $quantity, StockBlockReason $reason, ?string $notes, int $createdBy): StockBlock
+    public function block(int $warehouseId, array $items, int $createdBy): array
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('StockLedger::block se invoca dentro de la transacción de la Action.');
         }
 
-        if ($quantity <= 0) {
-            throw new LogicException('Un bloqueo inmoviliza una cantidad mayor que cero.');
+        if ($items === []) {
+            throw new LogicException('Un bloqueo tiene al menos una posición.');
+        }
+
+        foreach ($items as $item) {
+            if ($item->quantity <= 0) {
+                throw new LogicException('Un bloqueo inmoviliza una cantidad mayor que cero.');
+            }
         }
 
         ($this->lockActiveWarehouse)($warehouseId);
-        $location = self::locationsOf($warehouseId, [$locationId])->firstOrFail();
-        $stock = self::lockExistingStocks($warehouseId, [[$productId, $locationId]])->first();
+        $locationIds = array_values(array_unique(array_map(fn (BlockItem $item): int => $item->locationId, $items)));
+        $locations = self::locationsOf($warehouseId, $locationIds)->get()->keyBy('id');
+        $pairs = array_map(fn (BlockItem $item): array => [$item->productId, $item->locationId], $items);
+        $stocks = self::lockExistingStocks($warehouseId, $pairs);
 
-        if ($stock === null || $quantity > $stock->quantity_available) {
-            $stock ??= new Stock(['warehouse_id' => $warehouseId, 'product_id' => $productId, 'location_id' => $locationId]);
-            $product = Product::query()->findOrFail($productId);
+        foreach ($items as $index => $item) {
+            $location = $locations->get($item->locationId) ?? throw (new ModelNotFoundException)->setModel(Location::class, [$item->locationId]);
+            $stock = $stocks->get(self::stockKey($item->productId, $item->locationId));
 
-            throw $quantity <= $stock->quantity_on_hand - $stock->quantity_blocked
-                ? new ReservedStockNotAvailable($stock, $product, $location, $quantity)
-                : new InsufficientStock($stock, $product, $location, $quantity);
+            if ($stock === null || $item->quantity > $stock->quantity_available) {
+                $stock ??= new Stock(['warehouse_id' => $warehouseId, 'product_id' => $item->productId, 'location_id' => $item->locationId]);
+                $product = Product::query()->findOrFail($item->productId);
+                $number = self::itemNumber($index);
+
+                throw $item->quantity <= $stock->quantity_on_hand - $stock->quantity_blocked
+                    ? new ReservedStockNotAvailable($stock, $product, $location, $item->quantity, $number)
+                    : new InsufficientStock($stock, $product, $location, $item->quantity, $number);
+            }
+
+            // En memoria: la posición siguiente sobre la misma existencia ve
+            // el disponible que deja esta.
+            $stock->quantity_blocked += $item->quantity;
         }
 
-        $block = self::writing(function () use ($stock, $quantity, $reason, $notes, $createdBy): StockBlock {
-            $stock->quantity_blocked += $quantity;
-            $stock->save();
+        $blocks = self::writing(function () use ($stocks, $items, $createdBy): array {
+            foreach ($stocks as $stock) {
+                $stock->save();
+            }
 
-            return StockBlock::query()->create([
-                'stock_id' => $stock->id,
-                'quantity' => $quantity,
-                'reason_code' => $reason,
-                'notes' => $notes,
+            return array_map(fn (BlockItem $item): StockBlock => StockBlock::query()->create([
+                'stock_id' => $stocks->get(self::stockKey($item->productId, $item->locationId))?->id,
+                'quantity' => $item->quantity,
+                'reason_code' => $item->reason,
+                'notes' => $item->notes,
                 'created_by' => $createdBy,
-            ]);
+            ]), $items);
         });
 
-        $this->audit->record('stock_block.created', $block, $warehouseId, null, [
-            'stock_id' => $block->stock_id,
-            'quantity' => $block->quantity,
-            'reason_code' => $block->reason_code->value,
-            'notes' => $block->notes,
-        ]);
+        foreach ($blocks as $block) {
+            $this->audit->record('stock_block.created', $block, $warehouseId, null, [
+                'stock_id' => $block->stock_id,
+                'quantity' => $block->quantity,
+                'reason_code' => $block->reason_code->value,
+                'notes' => $block->notes,
+            ]);
+        }
 
-        return $block;
+        return $blocks;
     }
 
     /**

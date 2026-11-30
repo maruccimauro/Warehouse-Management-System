@@ -13,6 +13,7 @@ use App\Modules\Inventory\Actions\AdjustStock;
 use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
 use App\Modules\Inventory\Enums\StockBlockReason;
@@ -129,7 +130,7 @@ beforeEach(function () {
     // Stock con un bloqueo activo: la liberación autorizada llega a la Action.
     $operator = userWithAccess(Role::Operator, [$this->central]);
     $loaded = app(LoadInitialStock::class)($this->central->id, [new AdjustmentItem($product->id, $location->id, 10)], $operator->id);
-    $block = app(BlockStock::class)($this->central->id, $product->id, $location->id, 2, StockBlockReason::Quarantine, null, $operator->id);
+    $block = app(BlockStock::class)($this->central->id, [new BlockItem($product->id, $location->id, 2, StockBlockReason::Quarantine)], $operator->id)[0];
 
     $this->routeParameters = [
         '{warehouse}' => $this->central->id,

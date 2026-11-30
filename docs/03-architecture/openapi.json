@@ -7357,14 +7357,17 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "`StockBlockResource`",
+                        "description": "Array of `StockBlockResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/components/schemas/StockBlockResource"
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StockBlockResource"
+                                            }
                                         }
                                     },
                                     "required": [
@@ -11304,41 +11307,52 @@
             },
             "BlockStockRequest": {
                 "type": "object",
-                "description": "POST /inventory/blocks (E3.08): una cantidad de una existencia, con motivo\nde la lista cerrada. Con el motivo other, las notas son obligatorias\n(REG-026). La ubicaci\u00f3n se valida contra el dep\u00f3sito del cuerpo; la\nexistencia y su disponible los valida StockLedger bajo bloqueo.",
+                "description": "POST /inventory/blocks (E3.08, E3.20): una o varias posiciones de un\ndep\u00f3sito, cada una con art\u00edculo, ubicaci\u00f3n, cantidad, motivo de la lista\ncerrada y notas. Con el motivo other, las notas de la posici\u00f3n son\nobligatorias (REG-026). Las ubicaciones se validan contra el dep\u00f3sito del\ncuerpo; la existencia y su disponible los valida StockLedger bajo bloqueo.\nUna misma existencia puede aparecer en varias posiciones (por ejemplo, con\nmotivos distintos).",
                 "properties": {
                     "warehouse_id": {
                         "type": "integer",
                         "minimum": 1
                     },
-                    "product_id": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
-                    "location_id": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
-                    "quantity": {
-                        "type": "integer",
-                        "minimum": 1
-                    },
-                    "reason_code": {
-                        "$ref": "#/components/schemas/StockBlockReason"
-                    },
-                    "notes": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 500
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "product_id": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "location_id": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "reason_code": {
+                                    "$ref": "#/components/schemas/StockBlockReason"
+                                },
+                                "notes": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 500
+                                }
+                            },
+                            "required": [
+                                "product_id",
+                                "location_id",
+                                "quantity",
+                                "reason_code"
+                            ]
+                        }
                     }
                 },
                 "required": [
                     "warehouse_id",
-                    "product_id",
-                    "location_id",
-                    "quantity",
-                    "reason_code"
+                    "items"
                 ],
                 "title": "BlockStockRequest"
             },

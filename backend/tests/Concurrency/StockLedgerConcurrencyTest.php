@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Actions\AdjustStock;
 use App\Modules\Inventory\Actions\BlockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\MovementLine;
 use App\Modules\Inventory\Data\OperationDraft;
 use App\Modules\Inventory\Enums\AdjustmentReason;
@@ -160,11 +161,26 @@ it('never blocks more than the available stock for simultaneous blocks (INV-001,
         ->and((int) StockBlock::query()->where('stock_id', $stock->id)->sum('quantity'))->toBe(9);
 });
 
+it('runs crossed blocks of several items without unresolved deadlocks (ADR-003)', function () {
+    concurrentLoad($this->user->id, $this->product, $this->a, 100);
+    concurrentLoad($this->user->id, $this->product, $this->b, 100);
+
+    $payloads = [];
+
+    for ($i = 0; $i < 10; $i++) {
+        $payloads[] = [...$this->base, 'locations' => $i % 2 === 0 ? [$this->a->id, $this->b->id] : [$this->b->id, $this->a->id], 'quantity' => 5];
+    }
+
+    $results = ConcurrentRun::scenario('block', $payloads);
+
+    expect(concurrentOutcomes($results))->toBe(['ok' => 10])
+        ->and(Stock::query()->where('location_id', $this->a->id)->sole()->quantity_blocked)->toBe(50)
+        ->and(Stock::query()->where('location_id', $this->b->id)->sole()->quantity_blocked)->toBe(50);
+});
+
 it('lets simultaneous partial releases of one block add up to its quantity at most (REG-026)', function () {
     concurrentLoad($this->user->id, $this->product, $this->a, 10);
-    $block = DB::transaction(fn (): StockBlock => app(BlockStock::class)(
-        $this->warehouse->id, $this->product->id, $this->a->id, 6, StockBlockReason::Quarantine, null, $this->user->id,
-    ));
+    $block = DB::transaction(fn (): StockBlock => app(BlockStock::class)($this->warehouse->id, [new BlockItem($this->product->id, $this->a->id, 6, StockBlockReason::Quarantine)], $this->user->id)[0]);
 
     $results = ConcurrentRun::scenario('release-block', array_fill(0, 5, ['user' => $this->user->id, 'block' => $block->id, 'quantity' => 2]));
 

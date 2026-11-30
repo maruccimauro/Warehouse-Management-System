@@ -12,6 +12,7 @@ use App\Modules\Inventory\Actions\ReverseOperation;
 use App\Modules\Inventory\Actions\TransferStock;
 use App\Modules\Inventory\Actions\UnblockStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
+use App\Modules\Inventory\Data\BlockItem;
 use App\Modules\Inventory\Data\ReservationLine;
 use App\Modules\Inventory\Data\ReversalItem;
 use App\Modules\Inventory\Data\TransferItem;
@@ -280,22 +281,21 @@ final class ConcurrencyScenarioCommand extends Command
     }
 
     /**
-     * Bloqueo de stock con la Action de E3.08. No genera operación: devuelve
-     * null.
+     * Bloqueo de stock con la Action de E3.08 y E3.20: una posición por cada
+     * ubicación de 'locations', en ese orden, o una sola en 'location'. No
+     * genera operación: devuelve null.
      *
      * @param  array<array-key, mixed>  $payload
      */
     private function block(array $payload): ?int
     {
-        app(BlockStock::class)(
-            self::int($payload, 'warehouse'),
-            self::int($payload, 'product'),
-            self::int($payload, 'location'),
-            self::int($payload, 'quantity'),
-            StockBlockReason::Quarantine,
-            null,
-            self::int($payload, 'user'),
+        $locations = is_array($payload['locations'] ?? null) ? array_map(intval(...), $payload['locations']) : [self::int($payload, 'location')];
+        $items = array_map(
+            fn (int $location): BlockItem => new BlockItem(self::int($payload, 'product'), $location, self::int($payload, 'quantity'), StockBlockReason::Quarantine),
+            array_values($locations),
         );
+
+        app(BlockStock::class)(self::int($payload, 'warehouse'), $items, self::int($payload, 'user'));
 
         return null;
     }
