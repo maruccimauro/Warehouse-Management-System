@@ -41,6 +41,7 @@ const SESSION_SCOPED_ROUTES = [
     'GET api/v1/suppliers' => 'catálogo global',
     // Listados generales que filtran por los depósitos que el usuario consulta.
     'GET api/v1/warehouses' => 'visibleTo en WarehouseController',
+    'GET api/v1/locations' => 'visibleTo en LocationSearchRequest',
     'GET api/v1/inventory/stocks' => 'visibleTo en StockListRequest',
     'GET api/v1/inventory/movements' => 'visibleTo en StockMovementListRequest',
     'GET api/v1/inventory/operations' => 'visibleTo en InventoryOperationListRequest',

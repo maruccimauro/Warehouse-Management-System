@@ -25,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () use ($id) {
 
     Route::get('/zones/{zone}', [ZoneController::class, 'show'])->where('zone', $id)->name('zones.show');
     Route::patch('/zones/{zone}', [ZoneController::class, 'update'])->where('zone', $id)->name('zones.update');
+    Route::get('/locations', [LocationController::class, 'search'])->name('locations.search');
     Route::get('/locations/{location}', [LocationController::class, 'show'])->where('location', $id)->name('locations.show');
     Route::patch('/locations/{location}', [LocationController::class, 'update'])->where('location', $id)->name('locations.update');
     Route::post('/locations/{location}/block', [LocationController::class, 'block'])->where('location', $id)->name('locations.block');

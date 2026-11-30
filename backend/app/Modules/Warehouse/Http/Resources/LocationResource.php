@@ -19,7 +19,10 @@ class LocationResource extends JsonResource
         return [
             'id' => $this->resource->id,
             'warehouse_id' => $this->resource->warehouse_id,
+            // Solo en la búsqueda general (GET /locations), que los lee con un join.
+            'warehouse_code' => $this->whenHas('warehouse_code'),
             'zone_id' => $this->resource->zone_id,
+            'zone_code' => $this->whenHas('zone_code'),
             'code' => $this->resource->code,
             'aisle' => $this->resource->aisle,
             'rack' => $this->resource->rack,

@@ -186,6 +186,63 @@ describe('queries', function () {
             ->assertJsonPath('data.3.code', 'A-01-04');
     });
 
+    it('searches the locations of several warehouses by warehouse and zone codes, with both codes in each row', function () {
+        $northStorage = $this->norte->zones()->create(['code' => 'ALM', 'name' => 'Almacenamiento', 'type' => ZoneType::Storage]);
+        $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'A-01']);
+        $this->norte->locations()->create(['zone_id' => $northStorage->id, 'code' => 'A-01']);
+        $this->norte->locations()->create(['zone_id' => $northStorage->id, 'code' => 'A-02']);
+
+        // Dos depósitos en la selección múltiple y la zona por código, que abarca
+        // la zona ALM de cada uno.
+        $this->actingAs(userWithAccess(Role::Operator))
+            ->getJson('/api/v1/locations?filter[warehouse_code][0][option]=EQ&filter[warehouse_code][0][low]=CENTRAL&filter[warehouse_code][1][option]=EQ&filter[warehouse_code][1][low]=NORTE&filter[zone_code][0][option]=EQ&filter[zone_code][0][low]=ALM&sort=-warehouse_code')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.0.warehouse_code', 'NORTE')
+            ->assertJsonPath('data.0.zone_code', 'ALM')
+            ->assertJsonPath('data.2.warehouse_code', 'CENTRAL')
+            ->assertJsonPath('data.2.code', 'A-01')
+            ->assertJsonPath('data.2.status', 'active');
+    });
+
+    it('searches by warehouse and zone ids', function () {
+        $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'A-01']);
+
+        $this->actingAs($this->admin)
+            ->getJson("/api/v1/locations?filter[warehouse_id][]={$this->central->id}&filter[zone_id][]={$this->storage->id}")
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.code', 'A-01')
+            ->assertJsonPath('data.0.warehouse_code', 'CENTRAL');
+    });
+
+    it('searches only the warehouses in the query scope, even when the criteria name another one', function () {
+        $this->central->locations()->create(['zone_id' => $this->storage->id, 'code' => 'A-01']);
+
+        $user = userWithAccess(null, [$this->norte]);
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/locations?filter[warehouse_code][0][option]=EQ&filter[warehouse_code][0][low]=CENTRAL')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 0);
+
+        $codes = collect($this->actingAs($user)->getJson('/api/v1/locations?per_page=100')->assertOk()->json('data'))
+            ->pluck('warehouse_code')
+            ->unique()
+            ->values()
+            ->all();
+
+        expect($codes)->toBe(['NORTE']);
+    });
+
+    it('omits the warehouse and zone codes outside the general search', function () {
+        $this->actingAs($this->admin)
+            ->getJson("/api/v1/warehouses/{$this->central->id}/locations")
+            ->assertOk()
+            ->assertJsonMissingPath('data.0.warehouse_code')
+            ->assertJsonMissingPath('data.0.zone_code');
+    });
+
     it('shows a zone and a location of a visible warehouse', function () {
         $user = userWithAccess(Role::Auditor);
 

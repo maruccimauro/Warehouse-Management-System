@@ -2,6 +2,7 @@
 
 namespace App\Modules\Warehouse\Http\Controllers;
 
+use App\Modules\Identity\Models\User;
 use App\Modules\Warehouse\Actions\BlockLocation;
 use App\Modules\Warehouse\Actions\CreateLocation;
 use App\Modules\Warehouse\Actions\GenerateLocations;
@@ -11,6 +12,7 @@ use App\Modules\Warehouse\Enums\LocationStatus;
 use App\Modules\Warehouse\Http\Requests\BlockLocationRequest;
 use App\Modules\Warehouse\Http\Requests\GenerateLocationsRequest;
 use App\Modules\Warehouse\Http\Requests\LocationListRequest;
+use App\Modules\Warehouse\Http\Requests\LocationSearchRequest;
 use App\Modules\Warehouse\Http\Requests\StoreLocationRequest;
 use App\Modules\Warehouse\Http\Requests\UpdateLocationRequest;
 use App\Modules\Warehouse\Http\Resources\LocationResource;
@@ -22,7 +24,8 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Ubicaciones de un depósito: alta, modificación con activación y
  * desactivación, y generación masiva por plantilla (E2.03); bloqueo y
- * desbloqueo como operaciones propias (E2.04).
+ * desbloqueo como operaciones propias (E2.04); búsqueda en todos los depósitos
+ * visibles para la ayuda de búsqueda (30/11/2026).
  */
 final class LocationController
 {
@@ -31,6 +34,18 @@ final class LocationController
     public function index(LocationListRequest $request): AnonymousResourceCollection
     {
         return LocationResource::collection($request->paginate($request->warehouse()->locations()->getQuery()));
+    }
+
+    /**
+     * No exige permiso propio: alcanza con la sesión y el alcance de consulta
+     * por depósito (REG-005), como la lista de stock.
+     */
+    public function search(LocationSearchRequest $request): AnonymousResourceCollection
+    {
+        /** @var User $user la ruta exige auth:sanctum */
+        $user = $request->user();
+
+        return LocationResource::collection($request->locations($user));
     }
 
     public function store(StoreLocationRequest $request, CreateLocation $createLocation): JsonResponse
