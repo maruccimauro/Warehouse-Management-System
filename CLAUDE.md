@@ -18,7 +18,7 @@ Laravel (PHP), PostgreSQL, React con TypeScript, Docker Compose. Los comandos de
 
 ## Reglas del proyecto
 
-Las reglas de `.claude/rules/` (nomenclatura, responsabilidades por transacción, wiki) y la skill de `.claude/skills/` se aplican siempre.
+Las reglas de `.claude/rules/` (nomenclatura, responsabilidades por transacción, diseño de pantallas, wiki) y la skill de `.claude/skills/` se aplican siempre.
 
 ## Canal privado: `.local/`
 
