@@ -9,10 +9,6 @@ import { FormSection } from '@/shared/ui/form/FormSection';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
 import type { GridColumn } from '@/shared/ui/grid/gridTypes';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
-import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
-import { parameterValue } from '@/shared/ui/selection/selection';
-import type { SelectionField } from '@/shared/ui/selection/selectionTypes';
-import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
 import {
   fetchOperation,
   findOperationId,
@@ -24,6 +20,7 @@ import {
   type OperationLine,
 } from './movementApi';
 import { MovementCode } from './MovementCode';
+import { OperationInitialScreen } from './OperationInitialScreen';
 import { formatItemNumber } from './itemNumbers';
 
 const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as const;
@@ -83,29 +80,6 @@ export function OperationDisplayTransaction() {
   }
 
   return <OperationDetail operation={flow.target} onBack={flow.close} />;
-}
-
-function OperationInitialScreen({ initial, onContinue }: { initial: string; onContinue: (number: string) => void }) {
-  const { t } = useTranslation('ledger');
-  const { show } = useStatusBar();
-
-  const fields = useMemo(
-    (): SelectionField[] => [{ kind: 'parameter', id: 'operation', label: t('fields.operation'), required: true }],
-    [t],
-  );
-  const selection = useSelectionScreen(fields, { operation: initial });
-
-  useTransactionActions({
-    execute: () => {
-      const values = selection.validate(show);
-
-      if (values !== undefined) {
-        onContinue(parameterValue(values, 'operation'));
-      }
-    },
-  });
-
-  return <SelectionScreen selection={selection} title={t('operation.initial')} onMessage={show} />;
 }
 
 function OperationLinkTo({ number }: { number: string }) {
