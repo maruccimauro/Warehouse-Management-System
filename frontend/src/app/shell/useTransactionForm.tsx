@@ -180,7 +180,7 @@ export function useTransactionForm<TSchema extends FormSchema>(
   // imponer en el render siguiente los defaultValues que recibe si difieren de los suyos, así
   // que se le pasan los grabados mientras la pantalla no entregue otros (un registro releído).
   const [saved, setSaved] = useState<{ base: FormValues; values: FormValues }>();
-  const defaultValues: FormValues = saved !== undefined && saved.base === options.defaultValues ? saved.values : options.defaultValues;
+  const defaultValues: FormValues = saved?.base === options.defaultValues ? saved.values : options.defaultValues;
   const validator: StandardSchemaV1<FormValues, unknown> = schema;
   const form = useForm({
     defaultValues,
