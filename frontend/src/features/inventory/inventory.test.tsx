@@ -38,6 +38,22 @@ function stock(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const product = {
+  id: 3,
+  sku: 'TOR-M8',
+  barcode: null,
+  name: 'Tornillo M8',
+  description: null,
+  category_id: 2,
+  base_uom_id: 1,
+  weight_grams: null,
+  length_mm: null,
+  width_mm: null,
+  height_mm: null,
+  status: 'active',
+  is_lot_tracked: false,
+};
+
 function page(items: unknown[]) {
   return jsonResponse(200, { data: items, meta: { current_page: 1, last_page: 1, per_page: 200, total: items.length } });
 }
@@ -89,6 +105,38 @@ describe('MMBE: lista de stock', () => {
     expect(first?.query.get('filter[warehouse_code][0][option]')).toBe('EQ');
     expect(first?.query.get('filter[warehouse_code][0][low]')).toBe('CENTRAL');
     expect(first?.query.get('sort')).toBe('sku');
+  });
+
+  it('el SKU y la zona tienen F4; la zona ofrece solo las del depósito de la selección', async () => {
+    stubApi({
+      ...routes(),
+      'GET /api/v1/auth/me': () => userResponse(testUser({ warehouses: [central, north] })),
+      'GET /api/v1/warehouses/1/zones': () => page([{ id: 10, warehouse_id: 1, code: 'ALM', name: 'Almacenaje', type: 'storage', is_system: false }]),
+      'GET /api/v1/warehouses/2/zones': () => page([{ id: 20, warehouse_id: 2, code: 'PICK', name: 'Picking', type: 'picking', is_system: false }]),
+      'GET /api/v1/products': () => page([product]),
+    });
+
+    renderRoute('/t/MMBE');
+    await fill('Depósito', 'norte');
+
+    screen.getByRole('textbox', { name: 'Zona' }).focus();
+    await userEvent.keyboard('{F4}');
+
+    const zones = await screen.findByRole('dialog');
+
+    expect(await within(zones).findByRole('gridcell', { name: 'PICK' })).toBeInTheDocument();
+    expect(within(zones).queryByRole('gridcell', { name: 'ALM' })).not.toBeInTheDocument();
+
+    await userEvent.dblClick(within(zones).getByRole('gridcell', { name: 'PICK' }));
+    expect(screen.getByRole('textbox', { name: 'Zona' })).toHaveValue('PICK');
+
+    screen.getByRole('textbox', { name: 'SKU' }).focus();
+    await userEvent.keyboard('{F4}');
+
+    const products = await screen.findByRole('dialog');
+
+    await userEvent.dblClick(await within(products).findByRole('gridcell', { name: 'TOR-M8' }));
+    expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue('TOR-M8');
   });
 
   it('envía los criterios de artículo, ubicación, zona, código de barras y categoría', async () => {

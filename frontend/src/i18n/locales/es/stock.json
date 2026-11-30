@@ -1,19 +1,4 @@
 {
-  "fields": {
-    "warehouse": "Depósito",
-    "sku": "SKU",
-    "barcode": "Código de barras",
-    "location": "Ubicación",
-    "zone": "Zona",
-    "category": "Categoría",
-    "productName": "Nombre",
-    "onHand": "Físico",
-    "reserved": "Reservado",
-    "blocked": "Bloqueado",
-    "available": "Disponible",
-    "baseUom": "Unidad base",
-    "lastMovement": "Último movimiento"
-  },
   "list": {
     "selection": "Lista de stock",
     "hint": "Acote por depósito, SKU, ubicación o zona (un valor, un rango o un patrón con *, como TOR*), por código de barras o por categoría, o ejecute con F8 sin criterios para ver el stock de todos los depósitos que consulta. La lista muestra solo las existencias con cantidad física.",

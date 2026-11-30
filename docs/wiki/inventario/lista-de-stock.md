@@ -24,7 +24,7 @@ Restringe los artículos por SKU con un valor, un rango, varios valores o un pat
 | `TOR-M6` a `TOR-M8` | Los SKU del rango, en orden alfabético |
 | `TOR*` | Los que empiezan con `TOR` |
 
-Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones).
+Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones). La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) busca en el catálogo por SKU, nombre o código de barras.
 
 ### Código de barras {#barcode}
 
@@ -32,11 +32,11 @@ El artículo con ese código de barras, escrito completo. Sirve para leerlo con 
 
 ### Ubicación {#location}
 
-Restringe las ubicaciones por código, con los mismos criterios que el SKU: `A-01*` son las ubicaciones que empiezan con `A-01` en cada depósito elegido.
+Restringe las ubicaciones por código, con los mismos criterios que el SKU: `A-01*` son las ubicaciones que empiezan con `A-01` en cada depósito elegido. La ayuda de búsqueda (<kbd>F4</kbd>) muestra depósito, zona, ubicación y estado, y ofrece solo las ubicaciones de los depósitos y las zonas escritos en la selección; sin depósito, las de todos.
 
 ### Zona {#zone}
 
-Restringe las zonas por código. Un código abarca la zona de ese código en cada depósito elegido: `ALM` con dos depósitos lista el stock de la zona `ALM` de los dos.
+Restringe las zonas por código. Un código abarca la zona de ese código en cada depósito elegido: `ALM` con dos depósitos lista el stock de la zona `ALM` de los dos. La ayuda de búsqueda (<kbd>F4</kbd>) ofrece solo las zonas de los depósitos de la selección; sin depósito, las de todos.
 
 ### Categoría {#category}
 

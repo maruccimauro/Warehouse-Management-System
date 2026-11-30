@@ -4,20 +4,20 @@ import { useNavigate } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
-import { CategoryField } from '@/features/catalog/CatalogFields';
-import { normalizeSku } from '@/features/catalog/catalogApi';
+import { barcodeField, baseUomField, categoryField, productNameField, skuField } from '@/features/catalog/catalogFieldDefinitions';
 import { categoryPaths, useCategories } from '@/features/catalog/catalogQueries';
 import { useDefaultWarehouse } from '@/features/warehouses/useDefaultWarehouse';
-import { VisibleWarehouseField } from '@/features/warehouses/WarehouseField';
-import { normalizeCode } from '@/features/warehouses/warehousesApi';
+import { locationField, warehouseField, zoneField } from '@/features/warehouses/warehouseFieldDefinitions';
 import type { ListFilterValue } from '@/shared/api/listing';
+import { selectionField, sortableBy, unfiltered, useFieldColumns, useFieldsTranslation, type FieldColumnSpec } from '@/shared/fields/fieldDefinition';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
-import type { GridColumn, GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import type { GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue, selectionFilters } from '@/shared/ui/selection/selection';
-import type { SelectionField, SelectionInputProps, SelectionValues } from '@/shared/ui/selection/selectionTypes';
+import type { SelectionField, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
+import { availableField, blockedField, lastMovementField, onHandField, reservedField } from './inventoryFieldDefinitions';
 import { movementsLink } from './movementApi';
 import { fetchStocks, stocksQueryKey, type Stock } from './stockApi';
 
@@ -28,9 +28,11 @@ const bySku: GridSort = { columnId: 'sku', desc: false };
 // el depósito parte del parámetro LGN. Con F8, la grilla en modo servidor con físico,
 // reservado, bloqueado y disponible por artículo y ubicación, dentro del alcance de consulta
 // (REG-005). Solo lista existencias con físico: una fila que quedó en cero no es stock. Doble
-// clic o Enter en una existencia abre sus movimientos en MB51 (E3.16).
+// clic o Enter en una existencia abre sus movimientos en MB51 (E3.16). Los campos y las
+// columnas salen del diccionario: SKU, ubicación y zona llevan su F4, y la zona y la ubicación
+// se filtran por los depósitos de la selección.
 export function StockListTransaction() {
-  const { t } = useTranslation('stock');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const categories = useCategories();
   const defaultWarehouse = useDefaultWarehouse();
@@ -39,14 +41,15 @@ export function StockListTransaction() {
 
   const fields = useMemo(
     (): SelectionField[] => [
-      { kind: 'selectOptions', id: 'warehouse', field: 'warehouse_code', label: t('fields.warehouse'), as: VisibleWarehouseField },
-      { kind: 'selectOptions', id: 'sku', label: t('fields.sku'), normalize: normalizeSku },
-      { kind: 'parameter', id: 'barcode', label: t('fields.barcode') },
-      { kind: 'selectOptions', id: 'location', field: 'location_code', label: t('fields.location'), normalize: normalizeCode },
-      { kind: 'selectOptions', id: 'zone', field: 'zone_code', label: t('fields.zone'), normalize: normalizeCode },
-      { kind: 'parameter', id: 'category', label: t('fields.category'), as: CategoryInput },
+      selectionField(warehouseField, tFields, { kind: 'selectOptions', filter: 'warehouse_code' }),
+      selectionField(skuField, tFields, { kind: 'selectOptions' }),
+      selectionField(barcodeField, tFields, { kind: 'parameter' }),
+      selectionField(locationField, tFields, { kind: 'selectOptions', filter: 'location_code' }),
+      selectionField(zoneField, tFields, { kind: 'selectOptions', filter: 'zone_code' }),
+      // Con su tabla de verificación: una categoría inexistente no acota.
+      selectionField(categoryField, tFields, { kind: 'parameter' }),
     ],
-    [t],
+    [tFields],
   );
   const selection = useSelectionScreen(fields, {
     warehouse: defaultWarehouse === undefined ? [] : [{ sign: 'I', option: 'EQ', low: defaultWarehouse }],
@@ -105,42 +108,29 @@ function StockSelection({ selection, onExecute }: { selection: ReturnType<typeof
   );
 }
 
-function quantityColumn(id: string, header: string, value: (row: Stock) => number): GridColumn<Stock> {
-  return { id, header, value, type: 'number', filter: false };
-}
+// Los criterios se acotan en la pantalla de selección; la grilla ordena solo por los campos que
+// el listado del backend declara.
+const stockColumns: readonly FieldColumnSpec<Stock>[] = [
+  { field: warehouseField, value: (row) => row.warehouse_code, overrides: sortableBy('warehouse_code') },
+  { field: skuField, value: (row) => row.sku, overrides: sortableBy('sku') },
+  { field: productNameField, value: (row) => row.product_name, overrides: unfiltered },
+  { field: locationField, value: (row) => row.location_code, overrides: sortableBy('location_code') },
+  { field: zoneField, value: (row) => row.zone_code, overrides: sortableBy('zone_code') },
+  { field: onHandField, value: (row) => row.quantity_on_hand, overrides: sortableBy('quantity_on_hand') },
+  { field: reservedField, value: (row) => row.quantity_reserved, overrides: unfiltered },
+  { field: blockedField, value: (row) => row.quantity_blocked, overrides: unfiltered },
+  { field: availableField, value: (row) => row.quantity_available, overrides: unfiltered },
+  { field: baseUomField, value: (row) => row.base_uom_code, overrides: unfiltered },
+  { field: lastMovementField, value: (row) => row.last_movement_at, overrides: sortableBy('last_movement_at') },
+];
 
 function StockResult({ filters, onBack }: { filters: Record<string, ListFilterValue>; onBack: () => void }) {
   const { t } = useTranslation('stock');
   const { show } = useStatusBar();
   const navigate = useNavigate();
+  const columns = useFieldColumns(stockColumns);
 
   useTransactionActions({ back: onBack });
-
-  // Los criterios se acotan en la pantalla de selección; la grilla ordena solo por los campos
-  // que el listado del backend declara.
-  const columns = useMemo(
-    (): GridColumn<Stock>[] => [
-      { id: 'warehouse_code', header: t('fields.warehouse'), value: (row) => row.warehouse_code, sortable: true, filter: false },
-      { id: 'sku', header: t('fields.sku'), value: (row) => row.sku, sortable: true, filter: false },
-      { id: 'product_name', header: t('fields.productName'), value: (row) => row.product_name, filter: false },
-      { id: 'location_code', header: t('fields.location'), value: (row) => row.location_code, sortable: true, filter: false },
-      { id: 'zone_code', header: t('fields.zone'), value: (row) => row.zone_code, sortable: true, filter: false },
-      { ...quantityColumn('quantity_on_hand', t('fields.onHand'), (row) => row.quantity_on_hand), sortable: true },
-      quantityColumn('quantity_reserved', t('fields.reserved'), (row) => row.quantity_reserved),
-      quantityColumn('quantity_blocked', t('fields.blocked'), (row) => row.quantity_blocked),
-      quantityColumn('quantity_available', t('fields.available'), (row) => row.quantity_available),
-      { id: 'base_uom_code', header: t('fields.baseUom'), value: (row) => row.base_uom_code, filter: false },
-      {
-        id: 'last_movement_at',
-        header: t('fields.lastMovement'),
-        value: (row) => row.last_movement_at,
-        type: 'datetime',
-        sortable: true,
-        filter: false,
-      },
-    ],
-    [t],
-  );
 
   const source = useMemo(
     (): GridSource<Stock> => ({
@@ -166,9 +156,4 @@ function StockResult({ filters, onBack }: { filters: Record<string, ListFilterVa
       }}
     />
   );
-}
-
-// Categoría con F4 local, con su tabla de verificación: una categoría inexistente no acota.
-function CategoryInput(props: SelectionInputProps) {
-  return <CategoryField {...props} />;
 }

@@ -28,5 +28,45 @@
   "zoneType": {
     "label": "Tipo de zona",
     "column": "Tipo"
+  },
+  "sku": {
+    "label": "SKU",
+    "column": "SKU"
+  },
+  "productName": {
+    "label": "Nombre",
+    "column": "Nombre"
+  },
+  "barcode": {
+    "label": "Código de barras",
+    "column": "Código de barras"
+  },
+  "category": {
+    "label": "Categoría",
+    "column": "Categoría"
+  },
+  "baseUom": {
+    "label": "Unidad base",
+    "column": "Unidad base"
+  },
+  "onHand": {
+    "label": "Físico",
+    "column": "Físico"
+  },
+  "reserved": {
+    "label": "Reservado",
+    "column": "Reservado"
+  },
+  "blocked": {
+    "label": "Bloqueado",
+    "column": "Bloqueado"
+  },
+  "available": {
+    "label": "Disponible",
+    "column": "Disponible"
+  },
+  "lastMovement": {
+    "label": "Último movimiento",
+    "column": "Último movimiento"
   }
 }
