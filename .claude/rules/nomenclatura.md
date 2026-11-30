@@ -23,6 +23,11 @@ Un mismo objeto y una misma acción se nombran igual en toda la aplicación: tí
 - **Artículo**: cada registro del catálogo, identificado por su SKU ("El artículo TOR-M8 no existe"). No se usa "producto" en la interfaz ni en la wiki: el catálogo puede incluir elementos que no son productos. Los códigos técnicos (`PRODUCT_NOT_FOUND`, `catalog.manage`, tablas y rutas de la API) no cambian.
 - **Proveedor**: se identifica por su **número** interno (`000012`); el identificador fiscal es un dato más del proveedor.
 
+## Códigos de transacción
+
+- Con equivalente en SAP, su código (`MB51`, `LT10`). Sin equivalente, el prefijo de la familia de la carpeta del menú (`LS` estructura, `MB` inventario, `MM` catálogo, `XK` proveedores, `ME` compras, `SU` sistema) con una decena de tres cifras por subgrupo (`MB120`: `x00` gestión, `x01` a `x03` crear, modificar y visualizar), o una variante con guion de una transacción existente sobre el mismo objeto (`SU01-1` crear, `-2` modificar, `-50` en adelante visualizar). Detalle en ADR-016, "Códigos de transacción".
+- `Z` e `Y` no se usan: quedan para las transacciones que creen los usuarios.
+
 ## Carpetas del menú
 
 - Nombre del objeto (**Catálogo**, **Proveedores**, **Usuarios**, **Roles**) o del área funcional (**Logística**, **Compras**, **Sistema**). Una carpeta no lleva el nombre de un concepto distinto del objeto que contiene: debajo de **Catálogo** van **Crear catálogo**, **Modificar catálogo**, y así.

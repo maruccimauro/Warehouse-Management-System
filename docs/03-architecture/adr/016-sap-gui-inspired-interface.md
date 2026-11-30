@@ -59,9 +59,9 @@ Criterio decidido el 25/11/2026 (E2.24, opción 1 del usuario), escrito para que
 
 - Los datos maestros con volumen y con permisos distintos para consultar y editar (catálogo, proveedores, ubicaciones, usuarios) llevan el trío **Crear**, **Modificar** y **Visualizar** (las actividades 01, 02 y 03 de SAP), con pantalla inicial y ficha (`useInitialScreenFlow`), más su **Lista**. Visualizar no exige permiso de edición.
 - Las tablas de configuración chicas (depósitos, zonas, categorías, unidades de medida) y los vínculos (catálogo del proveedor) llevan una transacción de gestión **Gestionar <objetos>**, con lista y ficha en visualizar, el botón Modificar y Crear en la barra de aplicación, como las vistas de tabla de SAP (SM30), y además, como en SAP, una transacción propia para cada acción: crear, modificar y visualizar (corrección del usuario del 25/11/2026: la gestión puede reunir varias acciones, pero cada acción tiene su transacción). Las individuales usan la misma ficha que la gestión, sin el paso de visualizar a modificar, y al grabar vuelven a su pantalla inicial.
-- Un maestro con trío también puede tener su gestión, cuando conviene reunir las tres acciones en una pantalla para quien administra: **Gestionar <objetos>** con pantalla inicial (el registro) y **Crear**, **Modificar** y **Visualizar** en la barra de aplicación, como SU01 de SAP. Crear toma el código escrito y verifica que no exista; desde visualizar se pasa a modificar. Las individuales siguen existiendo. Primer caso: usuarios (`SU01` con `ZW91` a `ZW93`, E2.14), porque la ficha se mantiene con frecuencia y el código de usuario se elige en el alta.
-- Códigos del rango `ZW` para esas familias: `ZW0N` es la gestión y `ZWN1`, `ZWN2` y `ZWN3` son crear, modificar y visualizar, como el sufijo de actividad 01, 02 y 03 de SAP (`ZW01` y `ZW11` a `ZW13` para depósitos, `ZW02` y `ZW21` a `ZW23` para zonas, `ZW06` y `ZW61` a `ZW63` para el catálogo del proveedor, `ZW07` y `ZW71` a `ZW73` para categorías, `ZW08` y `ZW81` a `ZW83` para unidades de medida). Cuando la gestión tiene código de SAP (`SU01`), las individuales toman una familia libre del rango sin usar su `ZW0N`: `ZW91` a `ZW93` para usuarios, y `ZW09` queda sin asignar.
-- Las bajas son lógicas: un registro con historia se desactiva (o se discontinúa) desde Modificar o desde la ficha, con confirmación, y no se borra. Un bloqueo operativo que maneja otro permiso tiene transacción propia (`ZW05`, `locations.block`).
+- Un maestro con trío también puede tener su gestión, cuando conviene reunir las tres acciones en una pantalla para quien administra: **Gestionar <objetos>** con pantalla inicial (el registro) y **Crear**, **Modificar** y **Visualizar** en la barra de aplicación, como SU01 de SAP. Crear toma el código escrito y verifica que no exista; desde visualizar se pasa a modificar. Las individuales siguen existiendo. Primer caso: usuarios (`SU01` con `SU01-1`, `SU01-2` y `SU01-50`, E2.14), porque la ficha se mantiene con frecuencia y el código de usuario se elige en el alta.
+- Códigos de esas familias según la sección "Códigos de transacción": una decena propia del prefijo del área, con la gestión en `x00` y crear, modificar y visualizar en `x01`, `x02` y `x03`, como el sufijo de actividad 01, 02 y 03 de SAP (`LS100` y `LS101` a `LS103` para depósitos, `LS110` y `LS111` a `LS113` para zonas, `XK100` y `XK101` a `XK103` para el catálogo del proveedor, `MM100` y `MM101` a `MM103` para categorías, `MM110` y `MM111` a `MM113` para unidades de medida). Cuando la gestión tiene código de SAP (`SU01`), las individuales son variantes con guion de ese código: `SU01-1`, `SU01-2` y `SU01-50` para usuarios.
+- Las bajas son lógicas: un registro con historia se desactiva (o se discontinúa) desde Modificar o desde la ficha, con confirmación, y no se borra. Un bloqueo operativo que maneja otro permiso tiene transacción propia (`LS120`, `locations.block`).
 - El identificador de negocio de cada maestro es propio y estable, nunca el `id` técnico: código en depósitos, zonas y ubicaciones, SKU en el catálogo, número interno asignado por una secuencia en proveedores (`suppliers_number_seq`, mostrado con seis dígitos). Las categorías no tienen código: se identifican por su ruta desde el primer nivel (`Ferretería / Tornillería`), porque el nombre solo es único entre hermanas; la ruta cambia si la categoría se renombra o se mueve, y las pantallas la recalculan desde la lista completa, que es chica.
 
 ### Datos sin grabar
@@ -152,42 +152,60 @@ const { Form, Section, Field } = useTransactionForm({ schema, defaultValues, nam
 
 ### Códigos de transacción
 
-Se usa el código de SAP donde la transacción tiene equivalente y el rango `ZW` para las propias, con la misma regla que ADR-014 aplica a los movimientos (`Z` es el espacio de nombres de cliente en SAP). La tabla es indicativa: cada etapa confirma sus códigos al implementar la pantalla. En qué se aparta cada transacción de su par de SAP se registra en este ADR o en la planificación, no en la wiki ni en la interfaz, que describen el sistema por sí mismo sin mencionar SAP.
+Se usa el código de SAP donde la transacción tiene equivalente. Una transacción propia, sin equivalente, toma el prefijo de la familia de SAP del área a la que pertenece, que es la carpeta del menú donde está, y no un rango aparte (enmienda del 30/11/2026, decisión del usuario del mismo día):
+
+| Carpeta del menú | Prefijo |
+| - | - |
+| Logística ▸ Estructura del depósito | `LS` |
+| Logística ▸ Inventario | `MB` |
+| Logística ▸ Catálogo | `MM` |
+| Compras ▸ Proveedores | `XK` |
+| Compras (documentos de compra) | `ME` |
+| Sistema | `SU` |
+
+Hay dos formas, según dónde encaja la transacción:
+
+1. **Subgrupo nuevo del área**: el prefijo con un número de tres cifras desde 100, una decena por subgrupo (`MB100`, `MB110`, `MB120`). Dentro de la decena, `x00` es la gestión si el subgrupo la tiene, `x01` a `x03` son crear, modificar y visualizar, y `x04` a `x09`, las demás. Un subgrupo sin gestión empieza en `x00`. SAP usa números de dos cifras en estas familias, así que el rango de tres cifras no choca con un código estándar.
+2. **Otra pantalla sobre el objeto de una transacción existente**: el código de esa transacción con un guion y un número (`SU01-1`). `-1` es crear y `-2` modificar, `-3` a `-49` quedan para otras acciones y de `-50` en adelante van las distintas formas de visualizar. SAP no usa el guion en sus códigos, así que la variante no se confunde con una transacción estándar. Si el objeto es otro, aunque sea del mismo tema, va por la forma 1.
+
+Los prefijos `Z` e `Y` quedan reservados para las transacciones que creen los usuarios: el sistema no los usa. Antes, las propias usaban el rango `ZW`, el espacio de nombres de cliente de SAP; se dejó porque estas no son personalizaciones de un cliente sino transacciones del sistema, porque el código `ZW` no decía el área y porque las decenas de una sola cifra se agotaban (los umbrales ya habían tenido que ir a `ZW35`). Se verificó en listas de códigos de SAP que no hay códigos estándar de tres cifras en estos prefijos; no hubo acceso a la tabla `TSTC` de un sistema.
+
+La tabla es indicativa: cada etapa confirma sus códigos al implementar la pantalla. En qué se aparta cada transacción de su par de SAP se registra en este ADR o en la planificación, no en la wiki ni en la interfaz, que describen el sistema por sí mismo sin mencionar SAP.
 
 | Etapa | Código | Transacción | Equivalente SAP |
 | - | - | - | - |
 | E1 | `SU3` | Parámetros de usuario | SU3 |
-| E2 | `SU01`; `ZW91`, `ZW92`, `ZW93` | Gestionar usuarios; crear, modificar y visualizar usuario | SU01 (actividades 01, 02 y 03 en una pantalla). Código de usuario propio (`users.username`), hasta 12 caracteres, inmutable; el ingreso sigue con el email (D1 de E2.14). Contraseña inicial con diálogo en modificar (D5) |
+| E2 | `SU01`; `SU01-1`, `SU01-2`, `SU01-50` | Gestionar usuarios; crear, modificar y visualizar usuario | SU01 (actividades 01, 02 y 03 en una pantalla). Código de usuario propio (`users.username`), hasta 12 caracteres, inmutable; el ingreso sigue con el email (D1 de E2.14). Contraseña inicial con diálogo en modificar (D5) |
 | E2 | `SUIM` | Lista de usuarios | SUIM (sistema de información de usuarios), reducido a la lista por usuario, nombre, rol, depósito y estado |
 | E2 | `PFCG` | Visualizar rol | PFCG en visualizar: permisos del rol por módulo y usuarios asignados. Los roles los define el código y no se editan (D4 de E2.14) |
-| E2 | `ZW01`; `ZW11`, `ZW12`, `ZW13` | Gestionar depósitos; crear, modificar y visualizar depósito | Configuración (sin transacción de usuario) |
-| E2 | `ZW02`; `ZW21`, `ZW22`, `ZW23` | Gestionar zonas; crear, modificar y visualizar zona | Tipos de almacén en configuración |
+| E2 | `LS100`; `LS101`, `LS102`, `LS103` | Gestionar depósitos; crear, modificar y visualizar depósito | Configuración (sin transacción de usuario) |
+| E2 | `LS110`; `LS111`, `LS112`, `LS113` | Gestionar zonas; crear, modificar y visualizar zona | Tipos de almacén en configuración |
 | E2 | `LS01N`, `LS02N`, `LS03N` | Crear, modificar y visualizar ubicación | LS01N, LS02N, LS03N |
 | E2 | `LS10` | Crear múltiples ubicaciones | LS10 |
 | E2 | `LX03` | Lista de ubicaciones | LX03 (informe de estado de ubicaciones) |
-| E2 | `ZW05` | Bloquear o desbloquear ubicación | Indicadores de bloqueo de LS02N; transacción propia por permiso (D2 de E2.12) |
-| E2 | `MM01`, `MM02`, `MM03` | Crear, modificar y visualizar catálogo | MM01, MM02, MM03, solo con los datos generales. El depósito opcional de la pantalla inicial (D4 de E2.13) se quitó el 26/11/2026: los datos de centro pasaron a `ZW04` y `ZW35` |
+| E2 | `LS120` | Bloquear o desbloquear ubicación | Indicadores de bloqueo de LS02N; transacción propia por permiso (D2 de E2.12) |
+| E2 | `MM01`, `MM02`, `MM03` | Crear, modificar y visualizar catálogo | MM01, MM02, MM03, solo con los datos generales. El depósito opcional de la pantalla inicial (D4 de E2.13) se quitó el 26/11/2026: los datos de centro pasaron a `MB100` y `MB110` |
 | E2 | `MM60` | Lista del catálogo | MM60 (lista de materiales) |
 | E2 | `XK01`, `XK02`, `XK03` | Crear, modificar y visualizar proveedor | XK01 a XK03 (BP en S/4HANA). `XK01` sin pantalla inicial: el proveedor no tiene un código propio que verificar antes, como la numeración interna (D1 de E2.13) |
-| E2 | `ZW06`; `ZW61`, `ZW62`, `ZW63` | Gestionar catálogo del proveedor; crear, modificar y visualizar artículo del proveedor | Registro info (ME11 a ME13) con lista de fuentes obligatoria; transacción propia para no mezclar grabaciones por fila con la ficha del proveedor (D5 de E2.13) |
+| E2 | `XK100`; `XK101`, `XK102`, `XK103` | Gestionar catálogo del proveedor; crear, modificar y visualizar artículo del proveedor | Registro info (ME11 a ME13) con lista de fuentes obligatoria; transacción propia para no mezclar grabaciones por fila con la ficha del proveedor (D5 de E2.13) |
 | E3 | `MMBE` | Lista de stock | MMBE |
 | E3 | `MB51` | Lista de movimientos | MB51 |
 | E3 | `MB03` | Visualizar operación | MB03 |
-| E3 | `LT10` | Transferir stock | LT10 |
+| E3 | `LT10` | Transferir stock | LT10, con varias posiciones por documento como MIGO 311 |
 | E3 | `MB1C` | Cargar stock inicial | MB1C con movimiento 561 |
 | E3 | `MBST` | Revertir operación | MBST |
-| E3 | `ZW31` | Ajustar stock | Sin transacción directa (diferencias de almacén 711 y 712) |
-| E3 | `ZW32` | Bloquear o desbloquear stock | Sin equivalente directo: SAP pasa el stock a bloqueado con 344 |
-| E3 | `ZW33` | Lista de auditoría | SCU3 (registro de cambios) |
-| E3 | `ZW34` | Lista de solicitudes de ajuste | Sin equivalente directo: aprobación del ajuste por encima del umbral del artículo |
-| E3 | `ZW04`; `ZW42`, `ZW43` | Gestionar stock mínimo; modificar y visualizar stock mínimo | Punto de pedido (`MINBE`) de la vista de planificación por centro de MM02, en transacción propia porque lo mantiene el supervisor del depósito y no el área de maestros |
-| E3 | `ZW35`; `ZW36`, `ZW37` | Gestionar umbrales de ajuste; modificar y visualizar umbrales de ajuste | Sin equivalente directo: control central del umbral de REG-024 |
+| E3 | `MB120` | Ajustar stock | Sin transacción directa (diferencias de almacén 711 y 712) |
+| E3 | `MB130` | Bloquear o desbloquear stock | Sin equivalente directo: SAP pasa el stock a bloqueado con 344 |
+| E3 | `SCU3` | Lista de auditoría | SCU3 (registro de cambios) |
+| E3 | `MB121` | Lista de solicitudes de ajuste | Sin equivalente directo: aprobación del ajuste por encima del umbral del artículo |
+| E3 | `MB100`; `MB102`, `MB103` | Gestionar stock mínimo; modificar y visualizar stock mínimo | Punto de pedido (`MINBE`) de la vista de planificación por centro de MM02, en transacción propia porque lo mantiene el supervisor del depósito y no el área de maestros |
+| E3 | `MB110`; `MB112`, `MB113` | Gestionar umbrales de ajuste; modificar y visualizar umbrales de ajuste | Sin equivalente directo: control central del umbral de REG-024 |
 | E4 | `ME21N`, `ME22N`, `ME23N` | Crear, modificar y visualizar orden de compra | ME21N a ME23N |
 | E4 | `MIGO` | Entrada de mercadería | MIGO |
 | E4 | `LT06` | Ubicación de lo recibido | LT06 |
 | E5 | `VA01`, `VA02`, `VA03` | Crear, modificar y visualizar pedido | VA01 a VA03 |
 | E5 | `LT03` | Picking de un pedido | LT03 |
-| E5 | Por asignar | Empaque | Embalaje en VL02N. `ZW04` pasó al stock mínimo el 26/11/2026 |
+| E5 | Por asignar | Empaque | Embalaje en VL02N |
 | E5 | `VL02N`, `VL09` | Despacho y su reversión | VL02N, VL09 |
 | E6 | `MI01`, `MI04`, `MI07`, `MI20` | Inventario físico: documento, conteo, contabilización de diferencias, lista de diferencias | MI01, MI04, MI07, MI20 |
 | E7 | `MB52`, `MB5B` | Stock por depósito y stock a una fecha | MB52, MB5B |
@@ -217,5 +235,6 @@ Se usa el código de SAP donde la transacción tiene equivalente y el rango `ZW`
 - Los parámetros de usuario, los favoritos, el idioma y mostrar códigos se guardan en el servidor desde E2.21 (DM-24). Lo guardado en el navegador en E1 se sube una sola vez: cada preferencia solo completa lo que el servidor tiene vacío.
 - Una contraseña inicial o reseteada reemplaza el armazón por la pantalla de cambio, sin ruta propia, como el diálogo de clave inicial de SAP (REG-021). Un 403 `PASSWORD_CHANGE_REQUIRED` a mitad de la sesión vuelve a esa pantalla.
 - Aceptado al cerrar E2.00, E2.17 y E2.18; lo aprendido queda en la sección correspondiente.
+- Enmendado el 30/11/2026 (decisión del usuario del mismo día): las transacciones propias dejan el rango `ZW` y toman el prefijo de la familia de SAP de su carpeta del menú, con decenas de tres cifras para los subgrupos y variantes con guion de una transacción existente (sección "Códigos de transacción"). `Z` e `Y` quedan para las transacciones de los usuarios. Las existentes se renombran: `ZW01` y `ZW11` a `ZW13` pasan a `LS100` a `LS103`; `ZW02` y `ZW21` a `ZW23`, a `LS110` a `LS113`; `ZW05`, a `LS120`; `ZW04`, `ZW42` y `ZW43`, a `MB100`, `MB102` y `MB103`; `ZW35` a `ZW37`, a `MB110`, `MB112` y `MB113`; `ZW06` y `ZW61` a `ZW63`, a `XK100` a `XK103`; `ZW07` y `ZW71` a `ZW73`, a `MM100` a `MM103`; `ZW08` y `ZW81` a `ZW83`, a `MM110` a `MM113`; `ZW91` a `ZW93`, a `SU01-1`, `SU01-2` y `SU01-50`. Las pendientes de E3 nacen con el esquema nuevo: `MB120` Ajustar stock, `MB121` Lista de solicitudes de ajuste, `MB130` Bloquear o desbloquear stock y `SCU3` Lista de auditoría, que tiene equivalente. Los favoritos guardados con un código viejo se migran al nuevo.
 - Enmendado el 26/11/2026 con la separación de los datos del depósito del catálogo (decisión del usuario del mismo día, `.claude/rules/responsabilidades-por-transaccion.md`): `ZW04` con `ZW42` y `ZW43` para el stock mínimo y `ZW35` a `ZW37` para los umbrales de ajuste, en la carpeta nueva **Logística ▸ Inventario**. Ninguna de las dos familias tiene Crear: el dato existe para todo artículo con su valor por defecto y la gestión lista el catálogo completo con su valor en el depósito, así que no hay alta que separar (excepción al trío de las tablas de configuración). Los umbrales usan el grupo `ZW3x` de inventario y no una familia `ZW0N`, porque las familias libres se agotaron; `ZW04` deja de estar reservado para Empaque.
 - Enmendado el 25/11/2026 al planificar E3: las transacciones de inventario sin gestión propia se agrupan en `ZW31` a `ZW34`. `ZW03`, asignado antes al ajuste, rompía el esquema `ZW0N` para gestión y `ZWN1` a `ZWN3` para sus acciones. Se suman `MB03`, `MB1C`, `MBST`, la lista de auditoría y la lista de solicitudes de ajuste, con títulos Verbo + objeto.
