@@ -224,6 +224,12 @@ La ubicación indicada no existe en el depósito. La ficha no se abre o, en un d
 
 **Qué hacer:** verifique el depósito y el código, o busque la ubicación con <kbd>F4</kbd>.
 
+### `LOCATION_NOT_IN_ZONE` {#location-not-in-zone}
+
+La ubicación de una posición de [Cargar stock inicial](/inventario/cargar-stock-inicial#location) existe en el depósito pero no es de la zona elegida en la pantalla inicial. El mensaje indica el número de la posición, la ubicación y la zona; no se contabiliza ninguna posición.
+
+**Qué hacer:** corrija la ubicación o búsquela con <kbd>F4</kbd>, que ofrece solo las de la zona. Si la carga es de otra zona, vuelva a la pantalla inicial con <kbd>F3</kbd> y elíjala.
+
 ### `LOCATION_BATCH_TOO_LARGE` {#location-batch-too-large}
 
 La plantilla de [Crear múltiples ubicaciones](/estructura-del-deposito/crear-multiples-ubicaciones#limite) crea más ubicaciones que el máximo por lote (2.000). El mensaje indica la cantidad calculada y el máximo; no se crea ninguna ubicación.

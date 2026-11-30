@@ -42,7 +42,17 @@ export function location(id: number, code: string, overrides: Record<string, unk
   };
 }
 
-export const locations = [location(6, 'A-01-01'), location(7, 'B-02-01'), location(8, 'DESPACHO', { is_system: true, system_role: 'dispatch' })];
+export const zones = [
+  { id: 10, warehouse_id: 1, code: 'ALM', name: 'Almacenaje', type: 'storage', is_system: false },
+  { id: 11, warehouse_id: 1, code: 'PICK', name: 'Picking', type: 'picking', is_system: false },
+];
+
+export const locations = [
+  location(6, 'A-01-01'),
+  location(7, 'B-02-01'),
+  location(8, 'DESPACHO', { is_system: true, system_role: 'dispatch' }),
+  location(9, 'P-01-01', { zone_id: 11 }),
+];
 
 export function page(items: unknown[]) {
   return jsonResponse(200, { data: items, meta: { current_page: 1, last_page: 1, per_page: 200, total: items.length } });
@@ -79,7 +89,7 @@ export function stockDocumentRoutes(user: AuthenticatedUser) {
   return {
     'GET /api/v1/auth/me': () => userResponse(user),
     'GET /api/v1/warehouses': () => page([{ ...central, address: null, is_active: true }]),
-    'GET /api/v1/warehouses/1/zones': () => page([]),
+    'GET /api/v1/warehouses/1/zones': () => page(zones),
     'GET /api/v1/units': () => page([{ id: 1, code: 'UN', name: 'Unidad' }]),
     'GET /api/v1/products': (request: RecordedRequest) => {
       const sku = selectionLow(request, 'sku');

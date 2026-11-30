@@ -5,6 +5,7 @@
   },
   "fields": {
     "warehouse": "Depósito",
+    "zone": "Zona",
     "notes": "Notas",
     "direction": "Dirección",
     "reason": "Motivo",
@@ -52,6 +53,8 @@
     "locationNotFound": "La ubicación {{code}} no existe en el depósito.",
     "sameLocation": "Transfiere de la ubicación {{location}} a sí misma.",
     "systemLocation": "El destino es la ubicación de sistema {{location}}: solo la cargan sus documentos.",
+    "locationNotInZone": "La ubicación {{location}} no es de la zona {{zone}} del documento.",
+    "zoneNotFound": "La zona {{code}} no existe en el depósito.",
     "resultUnknown": "No se recibió respuesta del servidor y no se sabe si el documento se contabilizó. Vuelva a grabar sin cambiar los datos: si ya se había contabilizado, el sistema no lo repite y muestra su número.",
     "inProgress": "El documento enviado antes todavía se está procesando. Espere unos segundos y vuelva a grabar sin cambiar los datos: el sistema no lo registra dos veces.",
     "keyReused": "El sistema ya recibió un documento de esta pantalla con otros datos. Antes de cargar otro, verifique en la Lista de movimientos (MB51) si quedó contabilizado, para no duplicar movimientos. Para cargar uno nuevo, salga de la transacción y vuelva a entrar.",
@@ -74,7 +77,7 @@
   },
   "initialLoad": {
     "notice": "La carga inicial registra el stock que ya existe físicamente al empezar a usar el sistema en un depósito o en un sector. Se contabiliza en el momento, sin umbral de aprobación, y queda auditada. Las diferencias posteriores se corrigen con Ajustar stock (MB120).",
-    "hint": "Una fila por artículo y ubicación. Para quitar una posición, vacíe sus campos: las filas vacías no se contabilizan.",
+    "hint": "Una fila por artículo y ubicación de la zona. Para quitar una posición, vacíe sus campos: las filas vacías no se contabilizan.",
     "confirmTitle": "Contabilizar carga inicial",
     "confirm_one": "Se contabiliza la carga inicial de {{count}} posición en el depósito {{warehouse}}.",
     "confirm_other": "Se contabiliza la carga inicial de {{count}} posiciones en el depósito {{warehouse}}.",

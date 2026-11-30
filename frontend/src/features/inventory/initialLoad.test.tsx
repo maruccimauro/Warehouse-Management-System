@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, problemResponse, stubApi, testUser, userResponse, type RecordedRequest } from '@/test/fakeApi';
 import { renderRoute } from '@/test/renderRoute';
-import { central, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
+import { central, startDocument, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
 
 // Pruebas de componente de E3.18 sobre el armazón completo: cargar stock inicial (MB1C).
 
@@ -19,6 +19,12 @@ async function fillRow(row: number, sku: string, location: string, quantity: str
   await type(`Artículo ${String(row * 10).padStart(4, '0')}`, sku);
   await type(`Ubicación ${String(row * 10).padStart(4, '0')}`, location);
   await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
+}
+
+// Pantalla inicial: el depósito viene del parámetro LGN; la zona se elige.
+async function startLoad(zone = 'ALM') {
+  await type('Zona', zone);
+  await startDocument();
 }
 
 async function postWithConfirmation() {
@@ -57,6 +63,7 @@ describe('MB1C: cargar stock inicial', () => {
     renderRoute('/t/MB1C');
 
     expect(await screen.findByText(/sin umbral de aprobación, y queda auditada/)).toBeInTheDocument();
+    await startLoad();
 
     await fillRow(1, '7790001000017', 'a-01-01', '500');
     await fillRow(2, 'ARA-M8', 'B-02-01', '200');
@@ -86,14 +93,40 @@ describe('MB1C: cargar stock inicial', () => {
         { product_id: 4, location_id: 7, quantity: 200 },
       ],
     });
+    // Vuelve a la pantalla inicial con depósito y zona; F8 abre un documento vacío, sin notas.
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Zona' })).toHaveValue('ALM');
+    await startDocument();
     expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Notas' })).toHaveValue('');
+  });
+
+  it('F8 pide la zona y una ubicación de otra zona se rechaza', async () => {
+    const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
+
+    renderRoute('/t/MB1C');
+    await screen.findByRole('textbox', { name: 'Zona' });
+    await userEvent.keyboard('{F8}');
+
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Zona');
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+
+    await startLoad();
+    expect(screen.getByRole('textbox', { name: 'Zona' })).toBeDisabled();
+
+    await fillRow(1, 'TOR-M8', 'P-01-01', '10');
+    await userEvent.keyboard('{Control>}s{/Control}');
+
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 0010: La ubicación P-01-01 no es de la zona ALM del documento.');
+    expect(statusBar().getByRole('link', { name: /LOCATION_NOT_IN_ZONE/ })).toBeInTheDocument();
+    expect(api.requestsTo('POST', '/api/v1/inventory/initial-loads')).toHaveLength(0);
   });
 
   it('rechaza en la pantalla una ubicación de sistema', async () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/MB1C');
+    await startLoad();
     await fillRow(1, 'TOR-M8', 'DESPACHO', '10');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -112,6 +145,7 @@ describe('MB1C: cargar stock inicial', () => {
     const api = stubApi(routes(() => responses.shift() ?? posted()), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/MB1C');
+    await startLoad();
     await fillRow(1, 'TOR-M8', 'A-01-01', '500');
     await postWithConfirmation();
 

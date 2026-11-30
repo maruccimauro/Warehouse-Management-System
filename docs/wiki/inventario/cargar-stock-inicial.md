@@ -8,11 +8,23 @@ Una carga inicial es un documento con una o varias **posiciones**. Cada posició
 La carga inicial no pasa por el umbral de aprobación de los ajustes: se contabiliza en el momento y queda auditada. Úsela solo para el stock de arranque; las diferencias posteriores se corrigen con [Ajustar stock](./ajustar-stock).
 :::
 
-## Cabecera {#cabecera}
+El documento se carga en dos pantallas: la **pantalla inicial**, con lo que vale para todas las posiciones, y la **pantalla de trabajo**, con las notas y las posiciones. Una carga se hace por sector: todas sus posiciones son de una misma zona.
+
+## Pantalla inicial {#pantalla-inicial}
+
+Ingrese el depósito y la zona, y presione <kbd>F8</kbd>. El sistema los controla y abre la pantalla de trabajo.
 
 ### Depósito {#warehouse}
 
 El depósito de la carga, entre los que el usuario opera. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn). Un depósito en el que el usuario no opera se informa con [`WAREHOUSE_NOT_ASSIGNED`](/referencia/mensajes#warehouse-not-assigned); uno inactivo, con [`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive).
+
+### Zona {#zone}
+
+La zona donde se carga el stock, entre las del depósito; <kbd>F4</kbd> muestra solo esas. Las zonas de sistema, como recepción o despacho, no se ofrecen: sus ubicaciones solo las cargan sus documentos. Una zona que no existe en el depósito se informa con [`VALUE_NOT_FOUND`](/referencia/mensajes#value-not-found).
+
+## Pantalla de trabajo {#pantalla-de-trabajo}
+
+Arriba se ven el depósito y la zona, sin poder cambiarlos. Para cambiarlos, vuelva a la pantalla inicial con <kbd>F3</kbd>; si ya cargó posiciones o notas, el sistema pide confirmación antes de descartarlas ([datos sin grabar](/primeros-pasos/pantalla-principal#datos-sin-grabar)).
 
 ### Notas {#notes}
 
@@ -35,7 +47,7 @@ El artículo que se carga. Acepta el SKU o el código de barras exacto, por ejem
 
 ### Ubicación {#location}
 
-La ubicación donde está el stock. <kbd>F4</kbd> busca las ubicaciones del depósito; una que no existe en el depósito se informa con [`LOCATION_NOT_FOUND`](/referencia/mensajes#location-not-found). Solo se admiten ubicaciones de almacenamiento activas: una de sistema, como RECEPCION, PACKING o DESPACHO, se rechaza con [`SYSTEM_LOCATION_NOT_ALLOWED`](/referencia/mensajes#system-location-not-allowed), y una bloqueada, en conteo o inactiva, con [`LOCATION_BLOCKED`](/referencia/mensajes#location-blocked).
+La ubicación donde está el stock. <kbd>F4</kbd> busca las ubicaciones de la zona del documento; una que no existe en el depósito se informa con [`LOCATION_NOT_FOUND`](/referencia/mensajes#location-not-found), y una de otra zona, con [`LOCATION_NOT_IN_ZONE`](/referencia/mensajes#location-not-in-zone). Solo se admiten ubicaciones de almacenamiento activas: una de sistema, como RECEPCION, PACKING o DESPACHO, se rechaza con [`SYSTEM_LOCATION_NOT_ALLOWED`](/referencia/mensajes#system-location-not-allowed), y una bloqueada, en conteo o inactiva, con [`LOCATION_BLOCKED`](/referencia/mensajes#location-blocked).
 
 ### Cantidad {#quantity}
 
@@ -43,9 +55,9 @@ Las unidades que hay, en la unidad base del artículo: un número entero mayor q
 
 ## Contabilizar {#contabilizar}
 
-1. Complete la cabecera y las posiciones.
+1. Complete las posiciones y, si corresponde, las notas.
 2. Grabe con <kbd>Ctrl</kbd>+<kbd>S</kbd>. La pantalla controla los datos y muestra un resumen con cada posición: artículo, ubicación y cantidad.
-3. Elija **Contabilizar**. El sistema informa **Operación … contabilizada.** con el número de la operación, que se consulta en [Visualizar operación](./visualizar-operacion). El documento queda vacío para la carga siguiente, con el mismo depósito.
+3. Elija **Contabilizar**. El sistema informa **Operación … contabilizada.** con el número de la operación, que se consulta en [Visualizar operación](./visualizar-operacion). El sistema vuelve a la pantalla inicial con el mismo depósito y la misma zona: <kbd>F8</kbd> abre un documento vacío para la carga siguiente.
 
 **Cancelar** en el resumen vuelve al documento sin registrar nada.
 

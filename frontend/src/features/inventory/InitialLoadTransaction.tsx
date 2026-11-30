@@ -9,7 +9,8 @@ import type { Product } from '@/features/catalog/catalogApi';
 import { useUnits } from '@/features/catalog/catalogQueries';
 import { useDefaultWarehouse } from '@/features/warehouses/useDefaultWarehouse';
 import { WarehouseField } from '@/features/warehouses/WarehouseField';
-import { normalizeCode } from '@/features/warehouses/warehousesApi';
+import { UserZoneField } from '@/features/warehouses/warehouseFields';
+import { fetchAllZones, normalizeCode, zonesQueryKey } from '@/features/warehouses/warehousesApi';
 import { useIdempotentDocument } from '@/shared/api/idempotency';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { required, textRule } from '@/shared/ui/form/fieldRules';
@@ -19,11 +20,15 @@ import { stocksQueryKey } from './stockApi';
 import { StockItemsGrid } from './StockItemsGrid';
 import { StockSummaryTable, type SummaryItem } from './StockSummaryTable';
 import { loadInitialStock, notesMaxLength, type InitialLoadInput } from './stockPostingApi';
+import { useDocumentScreens } from './useDocumentScreens';
 import { postingError, useStockDocument, useSummaryConfirmation } from './useStockDocument';
 
 // MB1C: carga inicial de stock (E3.18, D2 de E3), como MB1C con el movimiento 561 de SAP: un
 // documento con varias posiciones que se contabiliza completo en una operación, sin umbral de
 // aprobación y con auditoría (D15). Solo en ubicaciones de almacenamiento (REG-014).
+// Pantalla inicial con depósito y zona (F8) y pantalla de trabajo con notas y posiciones: la
+// carga se hace por sector, así que el F4 de ubicación ofrece solo la zona elegida y una
+// ubicación de otra zona se rechaza (regla de diseño de pantallas, punto 1).
 
 const locationFields = ['location'] as const;
 const serverLocationFields = { location_id: 'location' } as const;
@@ -33,7 +38,7 @@ interface Summary {
   items: SummaryItem[];
 }
 
-const schema = z.object({ warehouse: required(), notes: textRule(notesMaxLength) });
+const schema = z.object({ warehouse: required(), zone: required(), notes: textRule(notesMaxLength) });
 
 type HeaderValues = z.input<typeof schema>;
 
@@ -49,30 +54,68 @@ export function InitialLoadTransaction() {
   const confirmation = useSummaryConfirmation<Summary>();
   const unitCode = (product: Product) => units.data?.find((unit) => unit.id === product.base_uom_id)?.code ?? '';
 
-  const defaultValues = useMemo((): HeaderValues => ({ warehouse: defaultWarehouse ?? '', notes: '' }), [defaultWarehouse]);
+  const initialValues = useMemo((): HeaderValues => ({ warehouse: defaultWarehouse ?? '', zone: '', notes: '' }), [defaultWarehouse]);
+  const screens = useDocumentScreens(initialValues);
+  const locked = submission.unconfirmed;
+
+  // Depósito del documento, entre los que el usuario opera.
+  const operatedWarehouse = (code: string) => {
+    const warehouseCode = normalizeCode(code);
+    const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
+
+    if (warehouse === undefined) {
+      throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
+    }
+
+    return warehouse;
+  };
+
+  // Zona del documento; su campo ya la verificó contra las zonas del depósito.
+  const documentZone = async (warehouseId: number, code: string) => {
+    const zones = await queryClient.query({ queryKey: zonesQueryKey(warehouseId), queryFn: ({ signal }) => fetchAllZones(warehouseId, signal), staleTime: 'static' });
+    const zone = zones.find((candidate) => candidate.code === normalizeCode(code));
+
+    if (zone === undefined) {
+      throw new StatusMessageError({ type: 'E', text: t('messages.zoneNotFound', { code: normalizeCode(code) }), id: 'VALUE_NOT_FOUND' });
+    }
+
+    return zone;
+  };
 
   const { Form, Section, Field } = useTransactionForm({
     schema,
-    defaultValues,
+    defaultValues: screens.defaultValues,
     namespace: 'stockOperations',
     savedMessage: t('messages.posted', { number: '' }),
     saveFailedMessage: t('initialLoad.failed'),
     dirty: stockDocument.dirty,
     valuesAfterSave: (saved) => ({ ...saved, notes: '' }),
     serverFields: { warehouse_id: 'warehouse' },
+    onExecute: screens.working
+      ? undefined
+      : async (data, input) => {
+          await documentZone(operatedWarehouse(data.warehouse).id, data.zone);
+          screens.enter({ ...input, warehouse: normalizeCode(input.warehouse), zone: normalizeCode(input.zone), notes: '' });
+        },
+    onBack:
+      screens.working && !locked
+        ? () => {
+            stockDocument.reset();
+            screens.back();
+          }
+        : undefined,
     onSave: async (data) => {
-      const warehouseCode = normalizeCode(data.warehouse);
-      const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
-
-      if (warehouse === undefined) {
-        throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
-      }
-
+      const warehouse = operatedWarehouse(data.warehouse);
+      const zone = await documentZone(warehouse.id, data.zone);
       const resolved = await stockDocument.resolve(warehouse.id, stockDocument.takeFilledRows());
 
       resolved.forEach(({ locations: { location } }, index) => {
         if (location.is_system) {
           throw stockDocument.itemError(index, t('messages.systemLocation', { location: location.code }), 'SYSTEM_LOCATION_NOT_ALLOWED', 'location');
+        }
+
+        if (location.zone_id !== zone.id) {
+          throw stockDocument.itemError(index, t('messages.locationNotInZone', { location: location.code, zone: zone.code }), 'LOCATION_NOT_IN_ZONE', 'location');
         }
       });
 
@@ -99,12 +142,12 @@ export function InitialLoadTransaction() {
       void queryClient.invalidateQueries({ queryKey: stocksQueryKey });
       void queryClient.invalidateQueries({ queryKey: ledgerQueryKey });
       stockDocument.reset();
+      screens.back();
 
       return t('messages.posted', { number: operation.number });
     },
   });
 
-  const locked = submission.unconfirmed;
   const summary = confirmation.summary;
 
   return (
@@ -113,12 +156,15 @@ export function InitialLoadTransaction() {
         <InfoNotice>{t('initialLoad.notice')}</InfoNotice>
         <Form>
           <Section name="header">
-            <Field name="warehouse" as={WarehouseField} required readOnly={locked} />
-            <Field name="notes" rows={2} readOnly={locked} />
+            <Field name="warehouse" as={WarehouseField} required readOnly={screens.working} />
+            <Field name="zone" as={UserZoneField} required readOnly={screens.working} />
+            {screens.working && <Field name="notes" rows={2} readOnly={locked} />}
           </Section>
-          <Section name="items">
-            <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('initialLoad.hint')} />
-          </Section>
+          {screens.working && (
+            <Section name="items">
+              <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('initialLoad.hint')} />
+            </Section>
+          )}
         </Form>
         {locked && <InfoNotice live>{t('messages.locked')}</InfoNotice>}
       </div>
