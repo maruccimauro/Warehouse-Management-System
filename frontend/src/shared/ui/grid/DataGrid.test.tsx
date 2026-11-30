@@ -222,6 +222,23 @@ describe('DataGrid en modo local', () => {
     expect(onRowActivate).toHaveBeenLastCalledWith(products[3]);
   });
 
+  it('deja a un campo de una celda sus flechas y marca la fila con error', async () => {
+    const user = userEvent.setup();
+    const editable: GridColumn<Product>[] = [
+      { id: 'sku', header: 'SKU', value: (row) => row.sku, cell: (row) => <input aria-label={`Nombre ${row.sku}`} defaultValue={row.name} /> },
+      { id: 'stock', header: 'Stock', type: 'number', value: (row) => row.stock },
+    ];
+    const { grid } = renderGrid({ columns: editable, isRowInvalid: (row) => row.id === 2, showCount: false });
+    const input = within(grid).getByRole('textbox', { name: 'Nombre TOR-10' });
+
+    await user.click(input);
+    await user.keyboard('{ArrowDown}{ArrowLeft}{Home}');
+
+    expect(input).toHaveFocus();
+    expect(within(grid).getAllByRole('row')[2]).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText('4 filas')).not.toBeInTheDocument();
+  });
+
   it('deja una sola parada de Tab en la grilla', async () => {
     const user = userEvent.setup();
     const { grid } = renderGrid();

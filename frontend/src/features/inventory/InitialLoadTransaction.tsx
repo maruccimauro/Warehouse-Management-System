@@ -16,7 +16,8 @@ import { required, textRule } from '@/shared/ui/form/fieldRules';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { ledgerQueryKey } from './movementApi';
 import { stocksQueryKey } from './stockApi';
-import { StockItemsTable, StockSummaryTable, type SummaryItem } from './StockItemsTable';
+import { StockItemsGrid } from './StockItemsGrid';
+import { StockSummaryTable, type SummaryItem } from './StockSummaryTable';
 import { loadInitialStock, notesMaxLength, type InitialLoadInput } from './stockPostingApi';
 import { postingError, useStockDocument, useSummaryConfirmation } from './useStockDocument';
 
@@ -116,7 +117,7 @@ export function InitialLoadTransaction() {
             <Field name="notes" rows={2} readOnly={locked} />
           </Section>
           <Section name="items">
-            <StockItemsTable {...stockDocument.table} locked={locked} hint={t('initialLoad.hint')} />
+            <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('initialLoad.hint')} />
           </Section>
         </Form>
         {locked && <InfoNotice live>{t('messages.locked')}</InfoNotice>}

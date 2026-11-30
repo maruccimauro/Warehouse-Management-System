@@ -46,3 +46,5 @@ La lista recibe el foco con una sola parada de <kbd>Tab</kbd>. Dentro de ella:
 | <kbd>Enter</kbd> o doble clic | Abrir la fila o tomar el valor en una ayuda de búsqueda |
 | <kbd>Espacio</kbd> | Seleccionar la fila, en las listas con selección múltiple |
 | <kbd>Mayús</kbd>+<kbd>F10</kbd> o clic secundario | Menú contextual de la columna |
+
+En una grilla donde se escribe, como las posiciones de un documento de stock, las flechas, <kbd>Inicio</kbd> y <kbd>Fin</kbd> dentro de un campo mueven el cursor en el texto, y <kbd>Tab</kbd> pasa al campo siguiente.

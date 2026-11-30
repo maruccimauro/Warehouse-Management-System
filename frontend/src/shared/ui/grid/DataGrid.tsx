@@ -8,7 +8,7 @@ import {
   type ColumnDef,
   type RowData,
 } from '@tanstack/react-table';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/ApiError';
 import type { ListParams } from '@/shared/api/listing';
@@ -72,6 +72,13 @@ export interface DataGridProps<TData extends RowData> {
   onSelectionChange?: (rows: TData[]) => void;
   initialSort?: GridSort;
   pageSize?: number;
+  // Grilla de entrada (las posiciones de un documento): alto fijo de tantas filas, el resto se
+  // recorre con la rueda o el teclado; las celdas con control propio manejan sus teclas.
+  visibleRows?: number;
+  // Fila marcada con error (la posición que rechazó la validación o el servidor).
+  isRowInvalid?: (row: TData) => boolean;
+  // Cantidad de filas en el pie. Una grilla de entrada la omite: sus filas vacías no son datos.
+  showCount?: boolean;
 }
 
 function filterOperator<TData>(column: GridColumn<TData>, server: boolean): GridFilterOperator | undefined {
@@ -137,6 +144,9 @@ export function DataGrid<TData extends RowData>({
   onSelectionChange,
   initialSort,
   pageSize = defaultPageSize,
+  visibleRows,
+  isRowInvalid,
+  showCount = true,
 }: DataGridProps<TData>) {
   const { t } = useTranslation('grid');
   const { t: tCommon } = useTranslation('common');
@@ -682,6 +692,25 @@ export function DataGrid<TData extends RowData>({
     }
   };
 
+  // Alto de visibleRows filas más la cabecera, medido sobre las filas dibujadas: la densidad de
+  // la grilla y los controles de las celdas definen la altura de cada fila.
+  const [maxHeight, setMaxHeight] = useState<number>();
+
+  useLayoutEffect(() => {
+    if (visibleRows === undefined) {
+      return;
+    }
+
+    const container = containerRef.current;
+    const head = container?.querySelector('thead');
+    const first = container?.querySelector('tbody tr');
+    const height = (head?.getBoundingClientRect().height ?? 0) + (first?.getBoundingClientRect().height ?? 0) * visibleRows;
+
+    if (height > 0 && height !== maxHeight) {
+      setMaxHeight(Math.ceil(height));
+    }
+  }, [visibleRows, maxHeight, displayRows.length]);
+
   const tabIndexOf = (row: number, col: number) =>
     navigation.active.row === row && navigation.active.col === col ? 0 : -1;
 
@@ -776,7 +805,11 @@ export function DataGrid<TData extends RowData>({
         </ul>
       )}
 
-      <div ref={containerRef} className="min-h-0 overflow-auto rounded-sm border border-border bg-surface">
+      <div
+        ref={containerRef}
+        className="min-h-0 overflow-auto rounded-sm border border-border bg-surface"
+        style={maxHeight === undefined ? undefined : { maxHeight }}
+      >
         <table
           role="grid"
           aria-label={label}
@@ -873,6 +906,7 @@ export function DataGrid<TData extends RowData>({
               const rowIndex = index + 1;
               const isData = row.kind === 'data';
               const isSelected = isData && selected.has(row.id);
+              const invalid = isData && isRowInvalid?.(row.row) === true;
 
               return (
                 <tr
@@ -880,8 +914,11 @@ export function DataGrid<TData extends RowData>({
                   data-row-id={isData ? row.id : undefined}
                   aria-rowindex={server ? (page - 1) * pageSize + rowIndex + 1 : rowIndex + 1}
                   aria-selected={multiple && isData ? isSelected : undefined}
+                  aria-invalid={invalid || undefined}
                   className={
-                    isData
+                    invalid
+                      ? 'bg-error-soft'
+                      : isData
                       ? `focus-within:bg-selected aria-selected:bg-selected hover:bg-hover ${index % 2 === 1 ? 'bg-surface-alt/60' : ''}`
                       : 'bg-toolbar font-semibold'
                   }
@@ -920,7 +957,7 @@ export function DataGrid<TData extends RowData>({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-ink-muted">
         <span>
-          {cursorMode
+          {!showCount ? null : cursorMode
             ? t('footer.rangeOpen', { from: formatNumber(from), to: formatNumber(to) })
             : server
               ? t('footer.range', { from: formatNumber(from), to: formatNumber(to), total: formatNumber(total) })

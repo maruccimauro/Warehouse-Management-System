@@ -9,16 +9,15 @@
     "direction": "Dirección",
     "reason": "Motivo",
     "item": "Pos.",
-    "sku": "SKU",
+    "sku": "Artículo",
+    "productName": "Descripción",
+    "baseUom": "UM",
     "location": "Ubicación",
     "fromLocation": "Ubicación de origen",
     "toLocation": "Ubicación de destino",
     "quantity": "Cantidad"
   },
   "items": {
-    "add": "Agregar posición",
-    "remove": "Quitar la posición {{item}}",
-    "removeShort": "Quitar",
     "limit": "Un documento admite hasta {{max}} posiciones."
   },
   "summary": {
@@ -41,7 +40,7 @@
     "confirm_other": "Se contabiliza la transferencia de {{count}} posiciones en el depósito {{warehouse}}.",
     "cancelled": "No se contabilizó la transferencia.",
     "failed": "No fue posible contabilizar la transferencia.",
-    "hint": "Una fila por artículo y ubicación de origen. Las filas vacías no se contabilizan."
+    "hint": "Una fila por artículo y ubicación de origen. Para quitar una posición, vacíe sus campos: las filas vacías no se contabilizan."
   },
   "messages": {
     "posted": "Operación {{number}} contabilizada.",
@@ -59,7 +58,7 @@
     "locked": "Hay un envío sin respuesta: los datos quedan fijos hasta saber si se contabilizó. Vuelva a grabar sin cambiarlos."
   },
   "adjust": {
-    "hint": "Una fila por artículo y ubicación. Las filas vacías no se contabilizan.",
+    "hint": "Una fila por artículo y ubicación. Para quitar una posición, vacíe sus campos: las filas vacías no se contabilizan.",
     "selectDirection": "Seleccione la dirección",
     "selectReason": "Seleccione el motivo",
     "confirmTitle": "Contabilizar ajuste",
@@ -75,7 +74,7 @@
   },
   "initialLoad": {
     "notice": "La carga inicial registra el stock que ya existe físicamente al empezar a usar el sistema en un depósito o en un sector. Se contabiliza en el momento, sin umbral de aprobación, y queda auditada. Las diferencias posteriores se corrigen con Ajustar stock (MB120).",
-    "hint": "Una fila por artículo y ubicación. Las filas vacías no se contabilizan.",
+    "hint": "Una fila por artículo y ubicación. Para quitar una posición, vacíe sus campos: las filas vacías no se contabilizan.",
     "confirmTitle": "Contabilizar carga inicial",
     "confirm_one": "Se contabiliza la carga inicial de {{count}} posición en el depósito {{warehouse}}.",
     "confirm_other": "Se contabiliza la carga inicial de {{count}} posiciones en el depósito {{warehouse}}.",

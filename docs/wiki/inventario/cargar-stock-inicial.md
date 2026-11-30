@@ -20,11 +20,16 @@ Opcional, de hasta 500 caracteres. Por ejemplo, el recuento del que salen las ca
 
 ## Posiciones {#posiciones}
 
-Cada fila de la tabla es una posición, numerada de diez en diez en la columna **Pos.** (`0010`, `0020`, `0030`): así se guarda y así la nombran los mensajes, las listas y la reversión. **Agregar posición** suma una fila al final y **Quitar** borra la de su fila. Un documento admite hasta 100 posiciones. Las filas vacías no se contabilizan: al grabar se quitan y las demás se numeran de nuevo.
+Las posiciones se cargan en una grilla. Cada fila es una posición, numerada de diez en diez en la columna **Pos.** (`0010`, `0020`, `0030`): así se guarda y así la nombran los mensajes, las listas y la reversión.
+
+- La grilla muestra diez filas. Cada fila se habilita al completar todos los campos de la anterior; al completar la décima aparece la undécima, y la rueda del mouse recorre las filas. Un documento admite hasta 100 posiciones.
+- Al ingresar el artículo, **Descripción** y **UM** (la unidad de medida base del artículo) se completan solas y no se editan.
+- Para quitar una posición, vacíe sus campos. Las filas vacías no se contabilizan: al grabar se quitan y las demás se numeran de nuevo.
+- Como en cualquier [lista](/primeros-pasos/listas), la grilla se puede ordenar, filtrar, cambiar de disposición y exportar.
 
 Un mismo artículo en una misma ubicación va en una sola posición: si se repite, el sistema lo informa con [`VALIDATION_FAILED`](/referencia/mensajes#validation-failed) y el número de la posición.
 
-### SKU {#sku}
+### Artículo {#sku}
 
 El artículo que se carga. Acepta el SKU o el código de barras exacto, por ejemplo leído con un lector; al grabar, el código de barras se reemplaza por el SKU del artículo. <kbd>F4</kbd> busca por SKU, por nombre o por código de barras. Un artículo inexistente se informa con [`PRODUCT_NOT_FOUND`](/referencia/mensajes#product-not-found); uno [bloqueado](/referencia/estados#product-blocked), con [`PRODUCT_NOT_OPERABLE`](/referencia/mensajes#product-not-operable).
 

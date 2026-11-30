@@ -16,7 +16,7 @@ function routes(post: (request: RecordedRequest) => Response | Promise<Response>
 const posted = () => jsonResponse(201, { data: { id: 11, number: '4900000011' } });
 
 async function fillRow(row: number, sku: string, location: string, quantity: string) {
-  await type(`SKU ${String(row * 10).padStart(4, '0')}`, sku);
+  await type(`Artículo ${String(row * 10).padStart(4, '0')}`, sku);
   await type(`Ubicación ${String(row * 10).padStart(4, '0')}`, location);
   await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
 }
@@ -48,7 +48,7 @@ describe('MB1C: cargar stock inicial', () => {
     const bar = within(await screen.findByRole('contentinfo', { name: 'Barra de estado' }));
 
     expect(await bar.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'SKU 0010' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Artículo 0010' })).not.toBeInTheDocument();
   });
 
   it('avisa que no pide aprobación, resume y contabiliza la carga con su operación', async () => {
@@ -59,7 +59,6 @@ describe('MB1C: cargar stock inicial', () => {
     expect(await screen.findByText(/sin umbral de aprobación, y queda auditada/)).toBeInTheDocument();
 
     await fillRow(1, '7790001000017', 'a-01-01', '500');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'ARA-M8', 'B-02-01', '200');
     await type('Notas', 'Recuento del 30/11');
 
@@ -87,7 +86,7 @@ describe('MB1C: cargar stock inicial', () => {
         { product_id: 4, location_id: 7, quantity: 200 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Notas' })).toHaveValue('');
   });
 

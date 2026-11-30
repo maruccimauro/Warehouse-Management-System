@@ -32,7 +32,7 @@ function adjustment(statuses: readonly ('posted' | 'pending')[]) {
 }
 
 async function fillRow(row: number, sku: string, location: string, quantity: string) {
-  await type(`SKU ${String(row * 10).padStart(4, '0')}`, sku);
+  await type(`Artículo ${String(row * 10).padStart(4, '0')}`, sku);
   await type(`Ubicación ${String(row * 10).padStart(4, '0')}`, location);
   await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
 }
@@ -74,7 +74,7 @@ describe('MB120: ajustar stock', () => {
     const bar = within(await screen.findByRole('contentinfo', { name: 'Barra de estado' }));
 
     expect(await bar.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'SKU 0010' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Artículo 0010' })).not.toBeInTheDocument();
   });
 
   it('ofrece los motivos de la dirección y vacía el que deja de corresponder', async () => {
@@ -104,7 +104,6 @@ describe('MB120: ajustar stock', () => {
     renderRoute('/t/MB120');
     await chooseHeader('Salida', 'Daño');
     await fillRow(1, '7790001000017', 'a-01-01', '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'ARA-M8', 'A-01-01', '1');
 
     await userEvent.keyboard('{Control>}s{/Control}');
@@ -132,7 +131,7 @@ describe('MB120: ajustar stock', () => {
         { product_id: 4, location_id: 6, quantity: 1 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
     expect(screen.getByRole('combobox', { name: 'Dirección' })).toHaveValue('out');
     expect(screen.getByRole('combobox', { name: 'Motivo' })).toHaveValue('damage');
   });
@@ -155,7 +154,6 @@ describe('MB120: ajustar stock', () => {
     });
 
     await fillRow(1, 'TOR-M8', 'A-01-01', '5');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'ARA-M8', 'A-01-01', '500');
     await postWithConfirmation();
 

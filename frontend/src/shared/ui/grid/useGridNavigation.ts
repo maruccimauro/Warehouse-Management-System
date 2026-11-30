@@ -18,6 +18,16 @@ function parseCell(element: Element | null): CellPosition | undefined {
   return row === undefined || col === undefined || Number.isNaN(row) || Number.isNaN(col) ? undefined : { row, col };
 }
 
+// Control donde se escribe (el campo de una grilla de posiciones): flechas, Inicio y Fin mueven
+// el cursor dentro del texto y no la celda activa, como el modo de edición del patrón Grid.
+function isTextEntry(target: Element): boolean {
+  if (target instanceof HTMLInputElement) {
+    return !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(target.type);
+  }
+
+  return target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement || (target instanceof HTMLElement && target.isContentEditable);
+}
+
 function clamp(value: number, max: number): number {
   return Math.min(Math.max(value, 0), Math.max(max, 0));
 }
@@ -72,7 +82,7 @@ export function useGridNavigation({ rowCount, colCount, containerRef }: GridNavi
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.altKey || event.metaKey || event.defaultPrevented || !(event.target instanceof Element)) {
+    if (event.altKey || event.metaKey || event.defaultPrevented || !(event.target instanceof Element) || isTextEntry(event.target)) {
       return;
     }
 

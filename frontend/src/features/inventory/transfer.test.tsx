@@ -16,7 +16,7 @@ function routes(post: (request: RecordedRequest) => Response | Promise<Response>
 const posted = () => jsonResponse(201, { data: { id: 9, number: '4900000009' } });
 
 async function fillRow(row: number, sku: string, from: string, to: string, quantity: string) {
-  await type(`SKU ${String(row * 10).padStart(4, '0')}`, sku);
+  await type(`Artículo ${String(row * 10).padStart(4, '0')}`, sku);
   await type(`Ubicación de origen ${String(row * 10).padStart(4, '0')}`, from);
   await type(`Ubicación de destino ${String(row * 10).padStart(4, '0')}`, to);
   await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
@@ -49,7 +49,7 @@ describe('LT10: transferir stock', () => {
     const bar = within(await screen.findByRole('contentinfo', { name: 'Barra de estado' }));
 
     expect(await bar.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'SKU 0010' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Artículo 0010' })).not.toBeInTheDocument();
   });
 
   it('resume las posiciones con el disponible, contabiliza con clave y deja el documento vacío', async () => {
@@ -59,7 +59,6 @@ describe('LT10: transferir stock', () => {
 
     expect(await screen.findByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
     await fillRow(1, '7790001000017', 'a-01-01', 'b-02-01', '30');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'ara-m8', 'A-01-01', 'B-02-01', '5');
 
     await userEvent.keyboard('{Control>}s{/Control}');
@@ -69,7 +68,7 @@ describe('LT10: transferir stock', () => {
     expect(dialog).toHaveTextContent('Se contabiliza la transferencia de 2 posiciones en el depósito CENTRAL.');
     expect(within(dialog).getAllByRole('row')[1]).toHaveTextContent(/TOR-M8 Tornillo M8\s*A-01-01\s*B-02-01\s*30 UN\s*40 UN/);
     // El código de barras quedó resuelto a su SKU en la tabla.
-    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('TOR-M8');
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('TOR-M8');
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Contabilizar' }));
 
@@ -87,9 +86,30 @@ describe('LT10: transferir stock', () => {
         { product_id: 4, from_location_id: 6, to_location_id: 7, quantity: 5 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('');
-    expect(screen.queryByRole('textbox', { name: 'SKU 0020' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Artículo 0020' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
+  });
+
+  it('muestra diez posiciones, habilita cada una al completar la anterior y completa descripción y unidad', async () => {
+    stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
+
+    renderRoute('/t/LT10');
+
+    const grid = await screen.findByRole('grid', { name: 'Posiciones' });
+
+    expect(within(grid).getByRole('textbox', { name: 'Artículo 0100' })).toBeDisabled();
+    expect(within(grid).queryByRole('textbox', { name: 'Artículo 0110' })).not.toBeInTheDocument();
+    expect(within(grid).queryByRole('button', { name: 'Agregar posición' })).not.toBeInTheDocument();
+    expect(within(grid).getByRole('textbox', { name: 'Artículo 0020' })).toBeDisabled();
+
+    await fillRow(1, '7790001000017', 'A-01-01', 'B-02-01', '3');
+
+    expect(within(grid).getByRole('textbox', { name: 'Artículo 0020' })).toBeEnabled();
+    expect(within(grid).getByRole('textbox', { name: 'Artículo 0030' })).toBeDisabled();
+    // Descripción y UM salen del artículo leído por su código de barras.
+    expect(await within(grid).findByRole('gridcell', { name: 'Tornillo M8' })).toBeInTheDocument();
+    expect(within(grid).getByRole('gridcell', { name: 'UN' })).toBeInTheDocument();
   });
 
   it('informa la posición de un artículo inexistente y no envía nada', async () => {
@@ -97,7 +117,6 @@ describe('LT10: transferir stock', () => {
 
     renderRoute('/t/LT10');
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'NO-EXISTE', 'A-01-01', 'B-02-01', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -129,7 +148,7 @@ describe('LT10: transferir stock', () => {
     stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
-    await type('SKU 0010', 'TOR-M8');
+    await type('Artículo 0010', 'TOR-M8');
     await userEvent.keyboard('{Control>}s{/Control}');
 
     expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 0010: Ubicación de origen: complete este campo.');
@@ -204,7 +223,6 @@ describe('LT10: transferir stock', () => {
 
     renderRoute('/t/LT10');
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '3');
-    await userEvent.click(screen.getByRole('button', { name: 'Agregar posición' }));
     await fillRow(2, 'TOR-M8', 'A-01-01', 'B-02-01', '4');
     await postWithConfirmation();
 
@@ -228,7 +246,7 @@ describe('LT10: transferir stock', () => {
     expect(await statusBar().findByRole('alert')).toHaveTextContent('No se recibió respuesta del servidor y no se sabe si el documento se contabilizó.');
     expect(screen.getByText(/Hay un envío sin respuesta/)).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Cantidad 0010' })).toHaveAttribute('readonly');
-    expect(screen.getByRole('button', { name: 'Agregar posición' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toBeDisabled();
 
     await postWithConfirmation();
 

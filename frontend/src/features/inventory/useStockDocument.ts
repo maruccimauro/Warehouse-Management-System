@@ -7,9 +7,10 @@ import { ApiError } from '@/shared/api/ApiError';
 import { isOutcomeUnknown, UnconfirmedSubmissionChanged } from '@/shared/api/idempotency';
 import { problemMessage } from '@/shared/errors/problemMessage';
 import { formatItemNumber, indexOfItem, itemNumberAt } from './itemNumbers';
+import { maxDocumentItems } from './stockPostingApi';
 
-// Documento de stock con posiciones (E3.17 y E3.18): LT10, MB120 y MB1C comparten la tabla de
-// filas editables (decisión A3 del 30/11/2026), la validación previa al envío, la marca de la
+// Documento de stock con posiciones (E3.17 y E3.18): LT10, MB120 y MB1C comparten la grilla de
+// posiciones (decisión A3 del 30/11/2026; regla de diseño de pantallas, punto 5), la validación previa al envío, la marca de la
 // fila con error (A5) y la traducción del rechazo del servidor, incluido el resultado
 // desconocido (A4). Cada transacción declara sus columnas de ubicación: origen y destino en la
 // transferencia, una sola ubicación en el ajuste y en la carga inicial.
@@ -33,14 +34,39 @@ export function itemFieldsOf<L extends string>(locationFields: readonly L[]): It
   return ['sku', ...locationFields, 'quantity'];
 }
 
+// Filas que la grilla muestra siempre, como el table control de una transacción de SAP.
+export const visibleItemRows = 10;
+
+// Una fila está completa con todos sus campos escritos; la siguiente se habilita recién entonces.
+export function isCompleteRow<L extends string>(row: ItemRow<L>, fields: readonly ItemField<L>[]): boolean {
+  return fields.every((field) => row[field].trim() !== '');
+}
+
 export function useStockDocument<L extends string>(locationFields: readonly L[]) {
   const { t } = useTranslation('stockOperations');
   const fields = itemFieldsOf(locationFields);
   const baseId = useId();
-  const nextKey = useRef(2);
+  const nextKey = useRef(visibleItemRows + 1);
   const emptyRow = (key: number) => Object.fromEntries([['key', key], ...fields.map((field) => [field, ''])]) as ItemRow<L>;
   const isEmptyRow = (row: ItemRow<L>) => fields.every((field) => row[field].trim() === '');
-  const [rows, setRows] = useState<ItemRow<L>[]>(() => [emptyRow(1)]);
+  // La grilla tiene siempre diez filas y una más cuando se completa la última, hasta el límite
+  // del documento: no hay botón para agregar posiciones.
+  const padded = (current: ItemRow<L>[]): ItemRow<L>[] => {
+    const next = [...current];
+
+    while (next.length < visibleItemRows) {
+      next.push(emptyRow(nextKey.current++));
+    }
+
+    const last = next[next.length - 1];
+
+    if (last !== undefined && isCompleteRow(last, fields) && next.length < maxDocumentItems) {
+      next.push(emptyRow(nextKey.current++));
+    }
+
+    return next;
+  };
+  const [rows, setRows] = useState<ItemRow<L>[]>(() => Array.from({ length: visibleItemRows }, (_, index) => emptyRow(index + 1)));
   const [invalidRow, setInvalidRow] = useState<number>();
   const latestRows = useRef(rows);
 
@@ -74,19 +100,18 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
     return new StatusMessageError({ type: 'E', text: named ? text : t('messages.itemPrefix', { item, text }), id });
   };
 
-  // Posiciones a contabilizar: las filas vacías no cuentan y se quitan antes de numerar, para
-  // que la posición del mensaje sea la de la tabla. Cada fila tiene todos sus campos y una
-  // cantidad entera mayor que cero.
+  // Posiciones a contabilizar: las filas vacías (una posición se quita vaciando sus campos) no
+  // cuentan y se quitan antes de numerar, para que la posición del mensaje sea la de la grilla.
+  // Cada fila tiene todos sus campos y una cantidad entera mayor que cero.
   const takeFilledRows = (): ItemRow<L>[] => {
     const filled = latestRows.current.filter((row) => !isEmptyRow(row));
 
     if (filled.length === 0) {
-      replaceRows([emptyRow(nextKey.current++)]);
       throw new StatusMessageError({ type: 'E', text: t('messages.noItems'), id: 'REQUIRED_FIELDS_MISSING' });
     }
 
-    if (filled.length !== latestRows.current.length) {
-      replaceRows(filled);
+    if (latestRows.current.slice(0, filled.length).some((row) => isEmptyRow(row))) {
+      replaceRows(padded(filled));
     }
 
     filled.forEach((row, index) => {
@@ -114,7 +139,7 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
     const resolved = await resolveItems(warehouseId, filled, locationFields, itemError, t);
 
     replaceRows(
-      filled.map((row, index) => {
+      padded(filled.map((row, index) => {
         const item = resolved[index];
 
         if (item === undefined) {
@@ -122,7 +147,7 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
         }
 
         return { ...row, sku: item.product.sku, ...Object.fromEntries(locationFields.map((field) => [field, item.locations[field].code])) };
-      }),
+      })),
     );
 
     return resolved;
@@ -130,29 +155,11 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
 
   const reset = () => {
     setInvalidRow(undefined);
-    replaceRows([emptyRow(nextKey.current++)]);
+    replaceRows(padded([]));
   };
 
   const changeRow = (key: number, field: ItemField<L>, value: string) => {
-    setRows((current) => current.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
-    setInvalidRow(undefined);
-  };
-
-  const addRow = () => {
-    const key = nextKey.current++;
-
-    setRows((current) => [...current, emptyRow(key)]);
-    window.setTimeout(() => {
-      focusElement(cellId(key, 'sku'));
-    }, 0);
-  };
-
-  const removeRow = (key: number) => {
-    setRows((current) => {
-      const remaining = current.filter((row) => row.key !== key);
-
-      return remaining.length === 0 ? [emptyRow(nextKey.current++)] : remaining;
-    });
+    setRows((current) => padded(current.map((row) => (row.key === key ? { ...row, [field]: value } : row))));
     setInvalidRow(undefined);
   };
 
@@ -163,7 +170,7 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
     takeFilledRows,
     resolve,
     reset,
-    table: { baseId, rows, invalidRow, locationFields, cellId, onChange: changeRow, onRemove: removeRow, onAdd: addRow },
+    grid: { rows, invalidRow, locationFields, cellId, onChange: changeRow },
   };
 }
 
