@@ -5,25 +5,35 @@ import { useTransactionActions } from '@/app/shell/shellActions';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
 import type { ListFilterValue } from '@/shared/api/listing';
+import { selectionField, sortableBy, unfiltered, useFieldColumns, useFieldsTranslation, type FieldColumnSpec } from '@/shared/fields/fieldDefinition';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
-import type { GridColumn, GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import type { GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue, selectionFilters } from '@/shared/ui/selection/selection';
-import type { SelectionField, SelectionInputProps, SelectionValues } from '@/shared/ui/selection/selectionTypes';
+import type { SelectionField, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
-import { fetchProducts, normalizeSku, productsQueryKey, productStatuses, type Product } from './catalogApi';
-import { CategoryField } from './CatalogFields';
+import { fetchProducts, productsQueryKey, productStatuses, type Product } from './catalogApi';
+import {
+  barcodeField,
+  baseUomField,
+  categoryField,
+  productNameField,
+  productStatusField,
+  skuField,
+  weightGramsField,
+} from './catalogFieldDefinitions';
 import { categoryPaths, useCategories, useUnits } from './catalogQueries';
 import { productLink } from './productLinks';
-import { InfoNotice } from '@/shared/ui/InfoNotice';
 
 const bySku: GridSort = { columnId: 'sku', desc: false };
 
 // MM60: lista de productos (E2.13, D7). Pantalla de selección con SKU (valores, rangos, patrón
 // con * y exclusiones), nombre por fragmento, código de barras exacto y categoría; con F8, la
-// grilla en modo servidor, que filtra además por estado. Doble clic abre la visualización.
+// grilla en modo servidor, que filtra además por estado. Doble clic abre la visualización. Los
+// campos y las columnas salen del diccionario: el SKU lleva el F4 del catálogo.
 export function ProductListTransaction() {
-  const { t } = useTranslation('products');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const categories = useCategories();
   const [values, setValues] = useState<SelectionValues>();
@@ -31,12 +41,13 @@ export function ProductListTransaction() {
 
   const fields = useMemo(
     (): SelectionField[] => [
-      { kind: 'selectOptions', id: 'sku', label: t('fields.sku'), normalize: normalizeSku },
-      { kind: 'parameter', id: 'name', label: t('fields.name') },
-      { kind: 'parameter', id: 'barcode', label: t('fields.barcode') },
-      { kind: 'parameter', id: 'category', label: t('fields.category'), as: CategoryInput },
+      selectionField(skuField, tFields, { kind: 'selectOptions' }),
+      selectionField(productNameField, tFields, { kind: 'parameter' }),
+      selectionField(barcodeField, tFields, { kind: 'parameter' }),
+      // Con su tabla de verificación: una categoría inexistente no acota.
+      selectionField(categoryField, tFields, { kind: 'parameter' }),
     ],
-    [t],
+    [tFields],
   );
   const selection = useSelectionScreen(fields, {});
 
@@ -56,7 +67,7 @@ export function ProductListTransaction() {
     const paths = categoryPaths(categories.data ?? []);
     const category = parameterValue(values, 'category');
     const categoryId = [...paths.entries()].find(([, path]) => path === category)?.[0];
-    const name = parameterValue(values, 'name').trim();
+    const name = parameterValue(values, 'productName').trim();
     const barcode = parameterValue(values, 'barcode').trim();
 
     return {
@@ -97,6 +108,7 @@ function ListSelection({ selection, onExecute }: { selection: ReturnType<typeof 
 
 function ProductResult({ filters, onBack }: { filters: Record<string, ListFilterValue>; onBack: () => void }) {
   const { t } = useTranslation('products');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const navigate = useNavigate();
   const categories = useCategories();
@@ -107,25 +119,24 @@ function ProductResult({ filters, onBack }: { filters: Record<string, ListFilter
   const paths = useMemo(() => categoryPaths(categories.data ?? []), [categories.data]);
   const unitCodes = useMemo(() => new Map((units.data ?? []).map((unit) => [unit.id, unit.code])), [units.data]);
 
-  const columns = useMemo(
-    (): GridColumn<Product>[] => [
-      // SKU, nombre, código de barras y categoría se acotan en la pantalla de selección.
-      { id: 'sku', header: t('fields.sku'), value: (row) => row.sku, sortable: true, filter: false },
-      { id: 'name', header: t('fields.name'), value: (row) => row.name, sortable: true, filter: false },
-      { id: 'barcode', header: t('fields.barcode'), value: (row) => row.barcode, filter: false },
-      { id: 'category', header: t('fields.category'), value: (row) => (row.category_id === null ? '' : (paths.get(row.category_id) ?? '')), filter: false },
-      { id: 'base_uom', header: t('fields.baseUom'), value: (row) => unitCodes.get(row.base_uom_id) ?? '', filter: false },
-      {
-        id: 'status',
-        header: t('fields.status'),
-        value: (row) => row.status,
-        format: (value) => t(`statuses.${String(value) as Product['status']}`),
-        filter: 'in',
-        options: productStatuses.map((status) => ({ value: status, label: t(`statuses.${status}`) })),
-      },
-      { id: 'weight_grams', header: t('fields.weightGrams'), value: (row) => row.weight_grams, type: 'number', filter: false },
-    ],
-    [t, paths, unitCodes],
+  // SKU, nombre, código de barras y categoría se acotan en la pantalla de selección.
+  const columns = useFieldColumns(
+    useMemo(
+      (): FieldColumnSpec<Product>[] => [
+        { field: skuField, value: (row) => row.sku, overrides: sortableBy('sku') },
+        { field: productNameField, value: (row) => row.name, overrides: sortableBy('name') },
+        { field: barcodeField, value: (row) => row.barcode, overrides: unfiltered },
+        { field: categoryField, value: (row) => (row.category_id === null ? '' : (paths.get(row.category_id) ?? '')), overrides: unfiltered },
+        { field: baseUomField, value: (row) => unitCodes.get(row.base_uom_id) ?? '', overrides: unfiltered },
+        {
+          field: productStatusField,
+          value: (row) => row.status,
+          overrides: { field: 'status', filter: 'in', options: productStatuses.map((status) => ({ value: status, label: tFields(`productStatus.values.${status}`) })) },
+        },
+        { field: weightGramsField, value: (row) => row.weight_grams, overrides: unfiltered },
+      ],
+      [tFields, paths, unitCodes],
+    ),
   );
 
   const source = useMemo(
@@ -153,10 +164,4 @@ function ProductResult({ filters, onBack }: { filters: Record<string, ListFilter
       initialSort={bySku}
     />
   );
-}
-
-// Categoría con F4 local como parámetro de la pantalla de selección, con su tabla de
-// verificación: una categoría inexistente no se puede usar para acotar.
-function CategoryInput(props: SelectionInputProps) {
-  return <CategoryField {...props} />;
 }

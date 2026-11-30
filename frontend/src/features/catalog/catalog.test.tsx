@@ -194,6 +194,30 @@ describe('MM60: lista de artículos', () => {
     expect(first?.query.get('filter[sku][0][low]')).toBe('TOR*');
     expect(first?.query.get('filter[category_id]')).toBe('2');
   });
+
+  it('el SKU tiene F4 y el nombre acota por fragmento', async () => {
+    const api = stubApi({ ...catalogHandlers, 'GET /api/v1/products': () => page([product()]) });
+
+    renderRoute('/t/MM60');
+
+    (await screen.findByRole('textbox', { name: 'SKU' })).focus();
+    await userEvent.keyboard('{F4}');
+
+    const help = await screen.findByRole('dialog', { name: 'Artículos' });
+
+    await userEvent.dblClick(await within(help).findByRole('gridcell', { name: 'TOR-M6-30' }));
+    expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue('TOR-M6-30');
+
+    await fill('Nombre', 'tornillo');
+    await userEvent.keyboard('{F8}');
+
+    expect(await screen.findByRole('columnheader', { name: /Estado/ })).toBeInTheDocument();
+
+    const list = api.requestsTo('GET', '/api/v1/products').at(-1);
+
+    expect(list?.query.get('filter[sku][0][low]')).toBe('TOR-M6-30');
+    expect(list?.query.get('filter[name]')).toBe('tornillo');
+  });
 });
 
 describe('XK01 a XK03: proveedores', () => {

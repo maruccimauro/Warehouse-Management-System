@@ -306,7 +306,9 @@ const fixedLinks = {
   ...fieldLinks('MM01', mm01Page, productFields),
   ...fieldLinks('MM02', mm02Page, productFields),
   ...fieldLinks('MM03', mm03Page, productFields),
-  ...fieldLinks('MM60', mm60Page, ['sku', 'name', 'barcode', 'category']),
+  ...fieldLinks('MM60', mm60Page, ['sku', 'barcode', 'category']),
+  // El nombre toma el id del diccionario (productName); el ancla de la wiki no cambia.
+  'field.MM60.productName': `${mm60Page}#name`,
   ...fieldLinks('XK01', xk01Page, supplierFields),
   ...fieldLinks('XK02', xk02Page, ['supplier', ...supplierFields]),
   ...fieldLinks('XK03', xk03Page, ['supplier', ...supplierFields]),

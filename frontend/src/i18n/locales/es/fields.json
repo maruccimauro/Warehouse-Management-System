@@ -100,5 +100,18 @@
   "user": {
     "label": "Usuario",
     "column": "Usuario"
+  },
+  "productStatus": {
+    "label": "Estado del artículo",
+    "column": "Estado",
+    "values": {
+      "active": "Activo",
+      "discontinued": "Discontinuado",
+      "blocked": "Bloqueado"
+    }
+  },
+  "weightGrams": {
+    "label": "Peso (g)",
+    "column": "Peso (g)"
   }
 }

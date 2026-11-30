@@ -17,7 +17,7 @@ Restringe los SKU con un valor, un rango, varios valores o un patrón con `*`:
 | `TOR*` | Los que empiezan con `TOR` |
 | `*M8*` | Los que contienen `M8` |
 
-Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones).
+Ver [patrones](/primeros-pasos/pantallas-de-seleccion#patrones). La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) busca en el catálogo por SKU, nombre o código de barras.
 
 ### Nombre {#name}
 
