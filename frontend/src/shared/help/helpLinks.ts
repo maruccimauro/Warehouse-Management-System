@@ -30,6 +30,7 @@ const mb03Page = 'inventario/visualizar-operacion';
 const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
 const mb1cPage = 'inventario/cargar-stock-inicial';
+const mbstPage = 'inventario/revertir-operacion';
 const mb100Page = 'inventario/stock-minimo';
 const mb102Page = 'inventario/modificar-stock-minimo';
 const mb103Page = 'inventario/visualizar-stock-minimo';
@@ -165,6 +166,11 @@ const documentedMessageCodes = [
   'RESERVED_STOCK_NOT_AVAILABLE',
   'PRODUCT_NOT_OPERABLE',
   'POSTING_RESULT_UNKNOWN',
+  // Revertir operación (E3.20).
+  'OPERATION_NOT_REVERSIBLE',
+  'OPERATION_FULLY_REVERSED',
+  'REVERSAL_EXCEEDS_REMAINING',
+  'NOTHING_TO_REVERSE',
 ] as const;
 
 // Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
@@ -191,6 +197,7 @@ const documentedPermissions = [
   'inventory.adjust',
   'inventory.initial_load',
   'inventory.transfer',
+  'inventory.reverse',
   'suppliers.manage',
   'users.view',
   'users.manage',
@@ -233,6 +240,7 @@ const fixedLinks = {
   'transaction.LT10': lt10Page,
   'transaction.MB120': mb120Page,
   'transaction.MB1C': mb1cPage,
+  'transaction.MBST': mbstPage,
   'transaction.MB100': mb100Page,
   'transaction.MB102': mb102Page,
   'transaction.MB103': mb103Page,
@@ -300,6 +308,7 @@ const fixedLinks = {
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'zone', 'notes', 'sku', 'location', 'quantity']),
+  ...fieldLinks('MBST', mbstPage, ['operation', 'reason', 'reverseQuantity']),
   ...fieldLinks('MB100', mb100Page, ['sku', ...minStockFields]),
   ...fieldLinks('MB102', mb102Page, minStockFields),
   ...fieldLinks('MB103', mb103Page, minStockFields),

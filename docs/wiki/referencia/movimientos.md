@@ -9,13 +9,13 @@ Esta página lista los códigos de las operaciones disponibles hoy. Los de recep
 | Código | Dirección | Texto | Lo genera | Se revierte con |
 | - | - | - | - | - |
 | [931](#mov-931) | Salida y entrada | Transferencia, salida / Transferencia, entrada | [Transferir stock (LT10)](/inventario/transferir-stock) | 932 |
-| [932](#mov-932) | Entrada y salida | Anulación de transferencia, salida / Anulación de transferencia, entrada | Reversión de una transferencia | 931 |
+| [932](#mov-932) | Entrada y salida | Anulación de transferencia, salida / Anulación de transferencia, entrada | [Revertir operación (MBST)](/inventario/revertir-operacion), sobre una transferencia | 931 |
 | [551](#mov-551) | Salida | Baja por daño | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por daño | 552 |
-| [552](#mov-552) | Entrada | Anulación de baja por daño | Reversión de una baja por daño | 551 |
-| [711](#mov-711) | Salida | Diferencia manual, salida | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por pérdida o por corrección | 712 |
-| [712](#mov-712) | Entrada | Diferencia manual, entrada | [Ajustar stock (MB120)](/inventario/ajustar-stock), entrada por sobrante o por corrección | 711 |
+| [552](#mov-552) | Entrada | Anulación de baja por daño | [Revertir operación (MBST)](/inventario/revertir-operacion), sobre una baja por daño | 551 |
+| [711](#mov-711) | Salida | Diferencia manual, salida | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por pérdida o por corrección; [Revertir operación (MBST)](/inventario/revertir-operacion), sobre una entrada 712 | 712 |
+| [712](#mov-712) | Entrada | Diferencia manual, entrada | [Ajustar stock (MB120)](/inventario/ajustar-stock), entrada por sobrante o por corrección; [Revertir operación (MBST)](/inventario/revertir-operacion), sobre una salida 711 | 711 |
 | [561](#mov-561) | Entrada | Carga inicial de stock | [Cargar stock inicial (MB1C)](/inventario/cargar-stock-inicial) | 562 |
-| [562](#mov-562) | Salida | Anulación de carga inicial | Reversión de una carga inicial | 561 |
+| [562](#mov-562) | Salida | Anulación de carga inicial | [Revertir operación (MBST)](/inventario/revertir-operacion), sobre una carga inicial | 561 |
 
 ## Transferencias {#transferencias}
 

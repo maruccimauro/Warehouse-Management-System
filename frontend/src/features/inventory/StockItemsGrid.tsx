@@ -170,7 +170,7 @@ interface EntryCellProps {
 }
 
 // Celda de entrada: nombre accesible "Artículo 0010" y clave de ayuda F1 del campo.
-function EntryCell({ field, labelText, labelId, children }: EntryCellProps) {
+export function EntryCell({ field, labelText, labelId, children }: EntryCellProps) {
   return (
     <div data-help-field={field}>
       <span id={labelId} className="visually-hidden">

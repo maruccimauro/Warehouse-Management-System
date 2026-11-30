@@ -8,7 +8,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
-| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos) |
+| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos), [Reversión por posición y cantidad](#reversion) |
 | [Controles de inventario](#controles-de-inventario) | [Motivos de un ajuste](#motivos-de-ajuste), [Ajustes que esperan aprobación](#ajuste-con-aprobacion), [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
@@ -125,7 +125,7 @@ Todo cambio de stock queda registrado como una operación con sus [movimientos](
 
 ### Un documento se contabiliza completo {#documento-completo}
 
-Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock), un [ajuste](/inventario/ajustar-stock) o una [carga inicial](/inventario/cargar-stock-inicial), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. En un ajuste, las posiciones que [esperan aprobación](#ajuste-con-aprobacion) quedan pendientes y las demás se contabilizan juntas. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
+Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock), un [ajuste](/inventario/ajustar-stock), una [carga inicial](/inventario/cargar-stock-inicial) o una [reversión](/inventario/revertir-operacion), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. En un ajuste, las posiciones que [esperan aprobación](#ajuste-con-aprobacion) quedan pendientes y las demás se contabilizan juntas. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
 
 **Por qué:** una tarea real, como reacomodar una estantería, no puede quedar hecha a medias en el libro, y un reenvío no puede duplicar el stock que se movió.
 
@@ -138,6 +138,16 @@ Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inacti
 **Por qué:** una ubicación bloqueada o en conteo tiene una razón para no moverse; superar la capacidad deja mercadería que físicamente no entra, y cargar a mano una ubicación de sistema rompería el circuito de recepción y despacho.
 
 **Mensajes:** [`LOCATION_BLOCKED`](./mensajes#location-blocked), [`LOCATION_CAPACITY_EXCEEDED`](./mensajes#location-capacity-exceeded), [`SYSTEM_LOCATION_NOT_ALLOWED`](./mensajes#system-location-not-allowed) y [`SAME_SOURCE_AND_DESTINATION`](./mensajes#same-source-and-destination).
+
+### Reversión por posición y cantidad {#reversion}
+
+Una operación registrada por error se corrige con una reversión, que es otra operación: la original no cambia. Se revierte por posición y por cantidad, en una o varias veces, hasta agotar el saldo de cada posición, que es lo original menos lo ya revertido. Las dos partes de una posición de transferencia (salida del origen y entrada en el destino) se revierten juntas y por la misma cantidad. Una reversión lleva siempre su motivo. Revertir una entrada retira stock, así que solo se puede revertir lo que sigue disponible en la ubicación. Una reversión no se revierte, y la operación de un documento se revierte desde su documento.
+
+**Por qué:** el libro conserva la historia completa; corregir con otra operación deja a la vista qué se hizo, qué se corrigió, quién y por qué. Revertir por cantidad evita deshacer y volver a cargar una operación entera por un error en una parte.
+
+**Mensajes:** [`REVERSAL_EXCEEDS_REMAINING`](./mensajes#reversal-exceeds-remaining), [`OPERATION_NOT_REVERSIBLE`](./mensajes#operation-not-reversible), [`OPERATION_FULLY_REVERSED`](./mensajes#operation-fully-reversed) e [`INSUFFICIENT_STOCK`](./mensajes#insufficient-stock).
+
+**Dónde se ve:** en [Revertir operación](/inventario/revertir-operacion) y en [Visualizar operación](/inventario/visualizar-operacion), que muestra original, revertido y vigente por movimiento.
 
 ## Controles de inventario {#controles-de-inventario}
 

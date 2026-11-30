@@ -9,7 +9,7 @@ import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
 
 // Pantalla inicial de las transacciones que trabajan sobre una operación del libro: el número
 // de operación, obligatorio, y F8 para continuar. La usan MB03 (visualizar) y MBST (revertir).
-export function OperationInitialScreen({ initial, onContinue }: { initial: string; onContinue: (number: string) => void }) {
+export function OperationInitialScreen({ title, initial, onContinue }: { title: string; initial: string; onContinue: (number: string) => void }) {
   const { t } = useTranslation('ledger');
   const { show } = useStatusBar();
 
@@ -29,5 +29,5 @@ export function OperationInitialScreen({ initial, onContinue }: { initial: strin
     },
   });
 
-  return <SelectionScreen selection={selection} title={t('operation.initial')} onMessage={show} />;
+  return <SelectionScreen selection={selection} title={title} onMessage={show} />;
 }

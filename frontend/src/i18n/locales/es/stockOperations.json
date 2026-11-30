@@ -1,7 +1,8 @@
 {
   "sections": {
     "header": "Cabecera",
-    "items": "Posiciones"
+    "items": "Posiciones",
+    "reversal": "Reversión"
   },
   "fields": {
     "warehouse": "Depósito",
@@ -16,7 +17,8 @@
     "location": "Ubicación",
     "fromLocation": "Ubicación de origen",
     "toLocation": "Ubicación de destino",
-    "quantity": "Cantidad"
+    "quantity": "Cantidad",
+    "reverseQuantity": "Cantidad a revertir"
   },
   "items": {
     "limit": "Un documento admite hasta {{max}} posiciones."
@@ -83,5 +85,22 @@
     "confirm_other": "Se contabiliza la carga inicial de {{count}} posiciones en el depósito {{warehouse}}.",
     "cancelled": "No se contabilizó la carga inicial.",
     "failed": "No fue posible contabilizar la carga inicial."
+  },
+  "reversal": {
+    "initial": "Revertir operación",
+    "toolbar": "Acciones de la reversión",
+    "fillBalance": "Revertir saldo completo",
+    "hint": "Escriba la cantidad a revertir en cada posición; una posición sin cantidad no se revierte. Revertir saldo completo completa cada posición con su saldo.",
+    "notReversible": "La operación {{number}} no se revierte desde esta transacción: es de un documento (se revierte desde él) o es una reversión.",
+    "fullyReversed": "La operación {{number}} ya está revertida por completo: no le queda saldo en ninguna posición.",
+    "exceedsNet": "Revierte {{quantity}} y el saldo de la posición es {{net}}.",
+    "nothingToReverse": "No se ingresó ninguna cantidad para revertir: escriba la cantidad en las posiciones que quiere revertir o use Revertir saldo completo.",
+    "confirmTitle": "Contabilizar reversión",
+    "confirm_one": "Se contabiliza la reversión de {{count}} posición de la operación {{number}}.",
+    "confirm_other": "Se contabiliza la reversión de {{count}} posiciones de la operación {{number}}.",
+    "summaryQuantity": "Se revierte",
+    "summaryRemaining": "Saldo que queda",
+    "cancelled": "No se contabilizó la reversión.",
+    "failed": "No fue posible contabilizar la reversión."
   }
 }

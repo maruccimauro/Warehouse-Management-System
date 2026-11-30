@@ -52,7 +52,8 @@
     "SU01-2": "Modificar usuario",
     "SU01-50": "Visualizar usuario",
     "SUIM": "Lista de usuarios",
-    "PFCG": "Visualizar rol"
+    "PFCG": "Visualizar rol",
+    "MBST": "Revertir operación"
   },
   "folders": {
     "logistics": "Logística",

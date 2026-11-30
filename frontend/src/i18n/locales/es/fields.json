@@ -157,5 +157,21 @@
       "yes": "Sí",
       "no": "No"
     }
+  },
+  "original": {
+    "label": "Original",
+    "column": "Original"
+  },
+  "reversed": {
+    "label": "Revertido",
+    "column": "Revertido"
+  },
+  "net": {
+    "label": "Saldo",
+    "column": "Saldo"
+  },
+  "reverseQuantity": {
+    "label": "Cantidad a revertir",
+    "column": "Cantidad a revertir"
   }
 }

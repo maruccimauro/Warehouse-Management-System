@@ -129,3 +129,14 @@ export async function fetchStocksOf(
 export function stockPairKey(productId: number, locationId: number): string {
   return `${String(productId)}:${String(locationId)}`;
 }
+
+export interface ReversalInput {
+  notes: string;
+  items: { item_number: number; quantity: number }[];
+}
+
+// Reversión de una operación (E3.09): las posiciones y cantidades a revertir y el motivo. Responde
+// la operación de reversión con su número.
+export function reverseOperation(operationId: number, input: ReversalInput, idempotencyKey: string): Promise<PostedOperation> {
+  return api.request('POST', `/inventory/operations/${String(operationId)}/reverse`, { body: input, idempotencyKey, schema: postedOperationResponse });
+}

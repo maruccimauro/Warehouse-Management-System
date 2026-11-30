@@ -71,6 +71,7 @@ export function OperationDisplayTransaction() {
   if (flow.target === undefined) {
     return (
       <OperationInitialScreen
+        title={t('operation.initial')}
         initial={flow.last ?? linked ?? ''}
         onContinue={(number) => {
           void load(number);

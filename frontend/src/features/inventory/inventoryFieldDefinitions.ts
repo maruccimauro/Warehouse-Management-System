@@ -19,3 +19,10 @@ export const movementCodeField: FieldDefinition = { id: 'movementCode' };
 export const movementNameField: FieldDefinition = { id: 'movementName' };
 export const quantityField: FieldDefinition = { id: 'quantity', type: 'number', summable: true };
 export const balanceAfterField: FieldDefinition = { id: 'balanceAfter', type: 'number' };
+
+// Reversión (MBST): original, revertido y saldo revertible de una posición, que se suman, y la
+// cantidad a revertir, que no (cada posición está en su unidad).
+export const originalField: FieldDefinition = { id: 'original', type: 'number', summable: true };
+export const reversedField: FieldDefinition = { id: 'reversed', type: 'number', summable: true };
+export const netField: FieldDefinition = { id: 'net', type: 'number', summable: true };
+export const reverseQuantityField: FieldDefinition = { id: 'reverseQuantity', type: 'number' };

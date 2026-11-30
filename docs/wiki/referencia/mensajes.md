@@ -172,6 +172,18 @@ El artículo está [bloqueado](./estados#product-blocked): admite solo ajustes, 
 
 **Qué hacer:** quite el artículo del documento; quien administra el catálogo decide si se desbloquea.
 
+### `OPERATION_NOT_REVERSIBLE` {#operation-not-reversible}
+
+La operación no se revierte desde [Revertir operación](/inventario/revertir-operacion): es una reversión, es de un documento que se revierte desde el propio documento, o tiene una posición que tomó stock reservado para un pedido. No se registra nada.
+
+**Qué hacer:** para deshacer una reversión, vuelva a registrar la operación original; para una operación de un documento, revierta desde el documento.
+
+### `REVERSAL_EXCEEDS_REMAINING` {#reversal-exceeds-remaining}
+
+La cantidad a revertir de una posición supera su saldo: lo original menos lo que ya revirtieron reversiones anteriores. Puede pasar porque otro usuario revirtió la posición mientras tanto. El mensaje indica la posición y el saldo. No se revierte ninguna posición.
+
+**Qué hacer:** baje la cantidad al saldo que informa el mensaje. [Visualizar operación](/inventario/visualizar-operacion) muestra lo revertido de cada movimiento.
+
 ## Mensajes de las pantallas {#mensajes-de-pantallas}
 
 La pantalla los emite al verificar lo ingresado, antes de consultar o grabar.
@@ -260,6 +272,18 @@ No existe un usuario con el código indicado. La ficha no se abre.
 No existe una operación con el número indicado en los depósitos que el usuario consulta. La operación no se abre.
 
 **Qué hacer:** verifique el número, o búsquela en la [lista de movimientos](/inventario/lista-de-movimientos) por artículo, ubicación o fecha.
+
+### `OPERATION_FULLY_REVERSED` {#operation-fully-reversed}
+
+La operación ya está revertida por completo: ninguna posición tiene saldo para revertir. [Revertir operación](/inventario/revertir-operacion) no abre la pantalla de trabajo.
+
+**Qué hacer:** verifique el número. Las reversiones de la operación se ven en [Visualizar operación](/inventario/visualizar-operacion#reversiones).
+
+### `NOTHING_TO_REVERSE` {#nothing-to-reverse}
+
+Se grabó en [Revertir operación](/inventario/revertir-operacion) sin escribir ninguna cantidad a revertir. No se registra nada.
+
+**Qué hacer:** escriba la cantidad en las posiciones que quiere revertir, o use **Revertir saldo completo** para completar todas con su saldo.
 
 ### `SUPPLIER_PRODUCT_NOT_FOUND` {#supplier-product-not-found}
 
