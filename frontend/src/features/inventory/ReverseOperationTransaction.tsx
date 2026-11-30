@@ -1,4 +1,4 @@
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -6,9 +6,7 @@ import { z } from 'zod';
 import { errorMessage, StatusMessageError, useStatusBar } from '@/app/shell/statusMessages';
 import { useInitialScreenFlow } from '@/app/shell/useInitialScreenFlow';
 import { SaveCancelled, useTransactionForm } from '@/app/shell/useTransactionForm';
-import { productsQueryKey, resolveProduct } from '@/features/catalog/catalogApi';
 import { baseUomField, productNameField, skuField } from '@/features/catalog/catalogFieldDefinitions';
-import { useUnits } from '@/features/catalog/catalogQueries';
 import { locationField } from '@/features/warehouses/warehouseFieldDefinitions';
 import { ApiError } from '@/shared/api/ApiError';
 import { useIdempotentDocument } from '@/shared/api/idempotency';
@@ -29,6 +27,7 @@ import { hasReversibleBalance, reversalPositions, type ReversalPosition } from '
 import { stocksQueryKey } from './stockApi';
 import { EntryCell } from './StockItemsGrid';
 import { notesMaxLength, reverseOperation, type ReversalInput } from './stockPostingApi';
+import { useProductsBySku } from './useProductsBySku';
 import { postingError, useSummaryConfirmation } from './useStockDocument';
 
 // MBST: revertir operación (E3.20, ADR-013, DM-15). Pantalla inicial con el número de operación
@@ -130,7 +129,9 @@ function ReversalWork({ operation, onBack }: { operation: Operation; onBack: () 
   const submission = useIdempotentDocument();
   const confirmation = useSummaryConfirmation<SummaryRow[]>();
   const positions = useMemo(() => reversalPositions(operation), [operation]);
-  const units = useUnitsBySku(positions);
+  const skus = useMemo(() => positions.map((position) => position.sku), [positions]);
+  const products = useProductsBySku(skus);
+  const units = useMemo(() => new Map([...products].map(([sku, product]) => [sku, product.unit])), [products]);
   const [quantities, setQuantities] = useState<Readonly<Record<number, string>>>({});
   const [invalidRow, setInvalidRow] = useState<number>();
   const locked = submission.unconfirmed;
@@ -409,34 +410,5 @@ function ReversalSummary({ rows, isTransfer, units }: { rows: readonly SummaryRo
         })}
       </tbody>
     </table>
-  );
-}
-
-// Unidad base de cada artículo de la operación, por SKU: la línea del libro no la trae.
-function useUnitsBySku(positions: readonly ReversalPosition[]): ReadonlyMap<string, string> {
-  const units = useUnits();
-  const skus = useMemo(() => [...new Set(positions.map((position) => position.sku))].sort(), [positions]);
-  const results = useQueries({
-    queries: skus.map((sku) => ({
-      queryKey: [...productsQueryKey, 'resolve', sku],
-      queryFn: ({ signal }: { signal: AbortSignal }) => resolveProduct(sku, signal).then((product) => product ?? null),
-      staleTime: 60_000,
-    })),
-  });
-  const dataKey = results.map((result) => result.dataUpdatedAt).join('|');
-
-  return useMemo(
-    () =>
-      new Map(
-        skus.flatMap((sku, index) => {
-          const product = results[index]?.data;
-          const code = product === undefined || product === null ? undefined : units.data?.find((unit) => unit.id === product.base_uom_id)?.code;
-
-          return code === undefined ? [] : [[sku, code] as const];
-        }),
-      ),
-    // results cambia de identidad en cada render; el mapa cambia cuando llega una lectura.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [skus, dataKey, units.data],
   );
 }
