@@ -7,6 +7,7 @@ use App\Shared\Exceptions\ProblemDetailsRenderer;
 use App\Shared\Http\Idempotency\EnsureIdempotency;
 use App\Shared\Http\Idempotency\Idempotency;
 use App\Shared\Http\Idempotency\PruneIdempotencyKeys;
+use App\Shared\Http\Middleware\ApiResponseHeaders;
 use App\Shared\Http\Middleware\AssignRequestId;
 use App\Shared\Http\Middleware\SetLocale;
 use App\Shared\Providers\ModuleServiceProvider;
@@ -49,6 +50,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Idioma de la respuesta según el usuario y Accept-Language (SetLocale).
         $middleware->append(SetLocale::class);
+
+        // Cabeceras de seguridad de las respuestas de la API (no-store y nosniff),
+        // también en los errores previos a la ruta.
+        $middleware->append(ApiResponseHeaders::class);
 
         // Idempotencia por petición (ADR-007): las rutas que modifican stock la
         // declaran con el alias, después de auth:sanctum.
