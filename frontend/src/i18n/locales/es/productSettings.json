@@ -1,10 +1,7 @@
 {
   "fields": {
     "warehouse": "Depósito",
-    "sku": "SKU",
     "product": "Artículo",
-    "productName": "Nombre",
-    "productStatus": "Estado del artículo",
     "minStock": "Stock mínimo",
     "adjustmentInThreshold": "Umbral de aprobación de ajuste positivo",
     "adjustmentOutThreshold": "Umbral de aprobación de ajuste negativo"

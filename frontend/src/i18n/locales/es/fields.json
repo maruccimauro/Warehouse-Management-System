@@ -113,5 +113,17 @@
   "weightGrams": {
     "label": "Peso (g)",
     "column": "Peso (g)"
+  },
+  "minStock": {
+    "label": "Stock mínimo",
+    "column": "Stock mínimo"
+  },
+  "adjustmentInThreshold": {
+    "label": "Umbral de aprobación de ajuste positivo",
+    "column": "Umbral de aprobación de ajuste positivo"
+  },
+  "adjustmentOutThreshold": {
+    "label": "Umbral de aprobación de ajuste negativo",
+    "column": "Umbral de aprobación de ajuste negativo"
   }
 }

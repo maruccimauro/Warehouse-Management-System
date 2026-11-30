@@ -12,7 +12,7 @@ Ingrese el **Depósito** y, si quiere acotar la lista, el **SKU**. Ejecute con <
 
 ### SKU {#sku}
 
-Opcional. Acota los artículos de la lista, como en una [pantalla de selección](/primeros-pasos/pantallas-de-seleccion): un valor, un rango o un patrón con `*`, por ejemplo `TOR*`. Vacío muestra todo el catálogo.
+Opcional. Acota los artículos de la lista, como en una [pantalla de selección](/primeros-pasos/pantallas-de-seleccion): un valor, un rango o un patrón con `*`, por ejemplo `TOR*`. Vacío muestra todo el catálogo. La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) busca en el catálogo por SKU, nombre o código de barras.
 
 ## Lista {#lista}
 

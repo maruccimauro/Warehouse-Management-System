@@ -136,6 +136,26 @@ describe('MB100: gestionar stock mínimo', () => {
   });
 });
 
+describe('MB100: F4 del SKU', () => {
+  it('ofrece los artículos del catálogo y toma el elegido', async () => {
+    stubApi({
+      'GET /api/v1/auth/me': () => userResponse(supervisor),
+      'GET /api/v1/warehouses': warehouses,
+      'GET /api/v1/products': () => page([product]),
+    });
+
+    renderRoute('/t/MB100');
+
+    (await screen.findByRole('textbox', { name: 'SKU' }, { timeout: 5000 })).focus();
+    await userEvent.keyboard('{F4}');
+
+    const help = await screen.findByRole('dialog', { name: 'Artículos' });
+
+    await userEvent.dblClick(await within(help).findByRole('gridcell', { name: product.sku }));
+    expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue(product.sku);
+  });
+});
+
 describe('MB100: F4 del depósito', () => {
   it('ofrece todos los depósitos visibles con la columna Opera y rechaza el que no opera', async () => {
     stubApi({

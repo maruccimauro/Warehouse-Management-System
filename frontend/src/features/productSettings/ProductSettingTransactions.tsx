@@ -17,16 +17,19 @@ import {
   productDetailQueryKey,
   productStatuses,
 } from '@/features/catalog/catalogApi';
+import { productNameField, productStatusField, skuField } from '@/features/catalog/catalogFieldDefinitions';
 import { ProductField } from '@/features/catalog/CatalogFields';
 import { useDefaultWarehouse } from '@/features/warehouses/useDefaultWarehouse';
 import { VisibleWarehouseField, WarehouseField } from '@/features/warehouses/WarehouseField';
 import { useVisibleWarehouses } from '@/features/warehouses/warehouseQueries';
 import { normalizeCode } from '@/features/warehouses/warehousesApi';
+import { warehouseField } from '@/features/warehouses/warehouseFieldDefinitions';
 import type { ListFilterValue } from '@/shared/api/listing';
+import { selectionField, sortableBy, unfiltered, useFieldColumns, useFieldsTranslation, type FieldColumnSpec } from '@/shared/fields/fieldDefinition';
 import { ApplicationToolbar, type ApplicationAction } from '@/shared/ui/ApplicationToolbar';
 import { nonNegativeInteger, optionalPositiveInteger } from '@/shared/ui/form/fieldRules';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
-import type { GridColumn, GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import type { GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue, selectionFilters } from '@/shared/ui/selection/selection';
@@ -40,6 +43,7 @@ import {
   warehouseProductSettingsQueryKey,
   type WarehouseProductSetting,
 } from './productSettingsApi';
+import { adjustmentInThresholdField, adjustmentOutThresholdField, minStockField } from './productSettingFieldDefinitions';
 
 // Datos de un artículo en un depósito (DM-21), separados del maestro global del catálogo
 // (MM01 a MM03) porque tienen otro responsable (.claude/rules/responsabilidades-por-transaccion.md):
@@ -109,7 +113,7 @@ type ManagementScreen =
 // Gestión (MB100, MB110): pantalla de selección con el depósito y el SKU (F8), la lista de los
 // artículos con su valor en el depósito y la ficha, en visualizar con Modificar en la barra.
 function SettingManagement({ kind }: { kind: SettingKind }) {
-  const { t } = useTranslation('productSettings');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const defaultWarehouse = useDefaultWarehouse();
   const scope = useWarehouseScope('change');
@@ -118,10 +122,11 @@ function SettingManagement({ kind }: { kind: SettingKind }) {
 
   const fields = useMemo(
     (): SelectionField[] => [
-      { kind: 'parameter', id: 'warehouse', label: t('fields.warehouse'), as: scope.field, required: true },
-      { kind: 'selectOptions', id: 'sku', label: t('fields.sku'), normalize: normalizeSku },
+      // Gestionar exige operar en el depósito: el control del dato es el de los depósitos asignados.
+      selectionField(warehouseField, tFields, { kind: 'parameter', as: scope.field, required: true }),
+      selectionField(skuField, tFields, { kind: 'selectOptions' }),
     ],
-    [t, scope.field],
+    [tFields, scope.field],
   );
   const selection = useSelectionScreen(fields, { warehouse: defaultWarehouse ?? '' });
 
@@ -202,46 +207,33 @@ interface SettingListProps {
 
 function SettingList({ kind, warehouse, filters, onBack, onOpen }: SettingListProps) {
   const { t } = useTranslation('productSettings');
-  const { t: tProducts } = useTranslation('products');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
 
   useTransactionActions({ back: onBack });
 
-  const columns = useMemo((): GridColumn<WarehouseProductSetting>[] => {
-    const product: GridColumn<WarehouseProductSetting>[] = [
-      // El SKU se acota en la pantalla de selección; la lista filtra por nombre y estado.
-      { id: 'sku', header: t('fields.sku'), value: (row) => row.sku, sortable: true, filter: false },
-      { id: 'name', header: t('fields.productName'), value: (row) => row.name, sortable: true, filter: 'contains' },
-      {
-        id: 'status',
-        header: t('fields.productStatus'),
-        value: (row) => row.status,
-        format: (value) => tProducts(`statuses.${String(value) as WarehouseProductSetting['status']}`),
-        filter: 'in',
-        options: productStatuses.map((status) => ({ value: status, label: tProducts(`statuses.${status}`) })),
-      },
-    ];
+  // El SKU se acota en la pantalla de selección; la lista filtra por nombre y estado.
+  const columns = useFieldColumns(
+    useMemo((): FieldColumnSpec<WarehouseProductSetting>[] => {
+      const product: FieldColumnSpec<WarehouseProductSetting>[] = [
+        { field: skuField, value: (row) => row.sku, overrides: sortableBy('sku') },
+        { field: productNameField, value: (row) => row.name, overrides: { field: 'name', sortable: true, filter: 'contains' } },
+        {
+          field: productStatusField,
+          value: (row) => row.status,
+          overrides: { field: 'status', filter: 'in', options: productStatuses.map((status) => ({ value: status, label: tFields(`productStatus.values.${status}`) })) },
+        },
+      ];
 
-    return kind === 'minStock'
-      ? [...product, { id: 'minStock', header: t('fields.minStock'), value: (row) => row.min_stock, type: 'number', filter: false }]
-      : [
-          ...product,
-          {
-            id: 'adjustmentInThreshold',
-            header: t('fields.adjustmentInThreshold'),
-            value: (row) => row.adjustment_in_approval_threshold,
-            type: 'number',
-            filter: false,
-          },
-          {
-            id: 'adjustmentOutThreshold',
-            header: t('fields.adjustmentOutThreshold'),
-            value: (row) => row.adjustment_out_approval_threshold,
-            type: 'number',
-            filter: false,
-          },
-        ];
-  }, [t, tProducts, kind]);
+      return kind === 'minStock'
+        ? [...product, { field: minStockField, value: (row) => row.min_stock, overrides: unfiltered }]
+        : [
+            ...product,
+            { field: adjustmentInThresholdField, value: (row) => row.adjustment_in_approval_threshold, overrides: unfiltered },
+            { field: adjustmentOutThresholdField, value: (row) => row.adjustment_out_approval_threshold, overrides: unfiltered },
+          ];
+    }, [tFields, kind]),
+  );
 
   const source = useMemo(
     (): GridSource<WarehouseProductSetting> => ({
