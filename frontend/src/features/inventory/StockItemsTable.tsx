@@ -8,6 +8,7 @@ import { formatNumber } from '@/shared/format/format';
 import { Button } from '@/shared/ui/Button';
 import { maxDocumentItems } from './stockPostingApi';
 import type { ItemField, ItemRow } from './useStockDocument';
+import { formatItemNumber, itemNumberAt } from './itemNumbers';
 
 type DynamicT = (key: string, options?: Record<string, unknown>) => string;
 
@@ -77,7 +78,7 @@ export function StockItemsTable<L extends string>({
               return (
                 <tr key={row.key} className={invalid ? 'bg-error-soft' : undefined} aria-invalid={invalid || undefined}>
                   <th scope="row" id={rowLabelId(row.key)} className={`${cellClass} font-mono font-medium`}>
-                    {index + 1}
+                    {formatItemNumber(itemNumberAt(index))}
                   </th>
                   <td className={cellClass} data-help-field="sku">
                     <ProductField
@@ -125,7 +126,7 @@ export function StockItemsTable<L extends string>({
                   <td className={cellClass}>
                     <Button
                       variant="ghost"
-                      aria-label={t('items.remove', { item: index + 1 })}
+                      aria-label={t('items.remove', { item: formatItemNumber(itemNumberAt(index)) })}
                       disabled={locked}
                       onClick={() => {
                         onRemove(row.key);
@@ -193,7 +194,7 @@ export function StockSummaryTable({ items, locationHeaders, availableHeader, uni
       <tbody>
         {items.map((item, index) => (
           <tr key={index}>
-            <td className={`${cellClass} font-mono`}>{index + 1}</td>
+            <td className={`${cellClass} font-mono`}>{formatItemNumber(itemNumberAt(index))}</td>
             <td className={cellClass}>
               <span className="font-mono">{item.product.sku}</span> {item.product.name}
             </td>

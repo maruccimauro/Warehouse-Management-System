@@ -6,6 +6,7 @@ use App\Modules\Inventory\Actions\LoadInitialStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Http\Requests\Concerns\ReadsOperationBody;
 use App\Modules\Inventory\Models\InventoryOperation;
+use App\Modules\Inventory\Services\StockLedger;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
@@ -63,7 +64,7 @@ class LoadInitialStockRequest extends FormRequest
                     $key = $item->productId.':'.$item->locationId;
 
                     if (isset($seen[$key])) {
-                        $validator->errors()->add("items.{$index}", __('inventory.duplicate_stock_in_items', ['item' => $index + 1, 'other' => $seen[$key] + 1]));
+                        $validator->errors()->add("items.{$index}", __('inventory.duplicate_stock_in_items', ['item' => StockLedger::formatItemNumber(StockLedger::itemNumber($index)), 'other' => StockLedger::formatItemNumber(StockLedger::itemNumber($seen[$key]))]));
 
                         return;
                     }

@@ -106,10 +106,10 @@ describe('posting', function () {
             ->and(collect($response->json('data.movements'))->map(fn (array $line): array => [
                 $line['item_number'], $line['sku'], $line['location_code'], $line['movement_code'], $line['delta'], $line['balance_after'],
             ])->all())->toBe([
-                [1, 'TOR-M8', 'A-01-01', 931, -30, 20],
-                [1, 'TOR-M8', 'B-01-01', 931, 30, 30],
-                [2, 'TUE-M8', 'A-01-01', 931, -5, 15],
-                [2, 'TUE-M8', 'C-01-01', 931, 5, 5],
+                [10, 'TOR-M8', 'A-01-01', 931, -30, 20],
+                [10, 'TOR-M8', 'B-01-01', 931, 30, 30],
+                [20, 'TUE-M8', 'A-01-01', 931, -5, 15],
+                [20, 'TUE-M8', 'C-01-01', 931, 5, 5],
             ])
             ->and(transferOnHand($this->bolt, $this->a))->toBe(20)
             ->and(transferOnHand($this->bolt, $this->b))->toBe(30)
@@ -124,7 +124,7 @@ describe('posting', function () {
         $response = transferPost([[$this->bolt, $this->a, $this->b, 5], [$this->bolt, $this->c, $d, 4]])->assertCreated();
 
         expect(collect($response->json('data.movements'))->map(fn (array $line): array => [$line['item_number'], $line['location_code'], $line['delta']])->all())
-            ->toBe([[1, 'A-01-01', -5], [1, 'B-01-01', 5], [2, 'C-01-01', -4], [2, 'D-01-01', 4]])
+            ->toBe([[10, 'A-01-01', -5], [10, 'B-01-01', 5], [20, 'C-01-01', -4], [20, 'D-01-01', 4]])
             ->and(transferOnHand($this->bolt, $this->b))->toBe(5)
             ->and(transferOnHand($this->bolt, $d))->toBe(4);
     });
@@ -164,7 +164,7 @@ describe('business rules', function () {
         transferPost([[$this->bolt, $this->a, $this->b, 5], [$this->nut, $this->c, $this->c, 1]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'SAME_SOURCE_AND_DESTINATION')
-            ->assertJsonPath('context.item', 2)
+            ->assertJsonPath('context.item', 20)
             ->assertJsonPath('context.location_id', $this->c->id);
 
         expect(transfers())->toBe(0)->and(transferOnHand($this->bolt, $this->a))->toBe(50);
@@ -176,7 +176,7 @@ describe('business rules', function () {
         transferPost([[$this->bolt, $this->a, $system, 5]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'SYSTEM_LOCATION_NOT_ALLOWED')
-            ->assertJsonPath('context.item', 1)
+            ->assertJsonPath('context.item', 10)
             ->assertJsonPath('context.system_role', $role->value);
 
         expect(transfers())->toBe(0);

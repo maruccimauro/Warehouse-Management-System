@@ -129,7 +129,7 @@ beforeEach(function () {
 });
 
 /**
- * Salida con una posición contabilizada (1) y dos pendientes (2 y 3).
+ * Salida con una posición contabilizada (10) y dos pendientes (20 y 30).
  */
 function approvalMixedOut(): StockAdjustment
 {
@@ -142,7 +142,7 @@ describe('approve', function () {
     it('posts the approved items together in a new operation of the document (200)', function () {
         $adjustment = approvalMixedOut();
 
-        $response = approvalPost($adjustment, 'approve', [3, 2], ['notes' => '  Rotura confirmada  ']);
+        $response = approvalPost($adjustment, 'approve', [30, 20], ['notes' => '  Rotura confirmada  ']);
 
         $response->assertOk()
             ->assertJsonPath('data.status', 'completed')
@@ -154,7 +154,7 @@ describe('approve', function () {
             ->assertJsonPath('data.operations.1.reason_code', 'loss')
             ->assertJsonPath('data.operations.1.performed_by', $this->approver->id)
             ->assertJsonPath('data.operations.1.notes', 'Rotura confirmada')
-            ->assertJsonPath('data.operations.1.movements.*.item_number', [2, 3])
+            ->assertJsonPath('data.operations.1.movements.*.item_number', [20, 30])
             ->assertJsonPath('data.operations.1.movements.*.delta', [-30, -20]);
 
         $operation = InventoryOperation::query()->where('reference_id', $adjustment->id)->latest('id')->firstOrFail();
@@ -162,7 +162,7 @@ describe('approve', function () {
         expect(approvalOnHand($this->bolt, $this->a))->toBe(95)
             ->and(approvalOnHand($this->bolt, $this->b))->toBe(70)
             ->and(approvalOnHand($this->nut, $this->a))->toBe(30)
-            ->and($adjustment->items()->where('item_number', '>', 1)->pluck('operation_id')->unique()->values()->all())->toBe([$operation->id])
+            ->and($adjustment->items()->where('item_number', '>', 10)->pluck('operation_id')->unique()->values()->all())->toBe([$operation->id])
             ->and($response->json('data.items.2.operation_number'))->toBe($operation->formattedNumber());
 
         $audit = AuditLog::query()->where('action', 'stock_adjustment.items_approved')->sole();
@@ -171,14 +171,14 @@ describe('approve', function () {
             ->and($audit->user_id)->toBe($this->approver->id)
             ->and($audit->warehouse_id)->toBe($this->warehouse->id)
             ->and($audit->operation_id)->toBe($operation->id)
-            ->and($audit->before)->toBe(['items' => [2, 3], 'status' => 'pending'])
-            ->and($audit->after)->toMatchArray(['items' => [2, 3], 'status' => 'approved', 'operation_id' => $operation->id]);
+            ->and($audit->before)->toBe(['items' => [20, 30], 'status' => 'pending'])
+            ->and($audit->after)->toMatchArray(['items' => [20, 30], 'status' => 'approved', 'operation_id' => $operation->id]);
     });
 
     it('decides only the requested items and keeps the document pending', function () {
         $adjustment = approvalMixedOut();
 
-        approvalPost($adjustment, 'approve', [3])
+        approvalPost($adjustment, 'approve', [30])
             ->assertOk()
             ->assertJsonPath('data.status', 'pending_approval')
             ->assertJsonPath('data.items.*.status', ['posted', 'pending', 'approved'])
@@ -190,7 +190,7 @@ describe('approve', function () {
     it('posts a positive adjustment', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
 
-        approvalPost($adjustment, 'approve', [1])
+        approvalPost($adjustment, 'approve', [10])
             ->assertOk()
             ->assertJsonPath('data.operations.0.type', 'adjustment_in')
             ->assertJsonPath('data.operations.0.reason_code', 'found')
@@ -203,12 +203,12 @@ describe('approve', function () {
         $adjustment = approvalAdjustment('out', [[$this->bolt, $this->b, 30], [$this->nut, $this->a, 20]]);
         // Otro ajuste se lleva la tuerca entre la solicitud y la aprobación.
         $other = approvalAdjustment('out', [[$this->nut, $this->a, 40]]);
-        approvalPost($other, 'approve', [1])->assertOk();
+        approvalPost($other, 'approve', [10])->assertOk();
 
-        approvalPost($adjustment, 'approve', [1, 2])
+        approvalPost($adjustment, 'approve', [10, 20])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'INSUFFICIENT_STOCK')
-            ->assertJsonPath('context.item', 2)
+            ->assertJsonPath('context.item', 20)
             ->assertJsonPath('context.quantity_available', 10);
 
         expect(approvalStatuses($adjustment))->toBe(['pending', 'pending'])
@@ -220,14 +220,14 @@ describe('approve', function () {
         $adjustment = approvalAdjustment('out', [[$this->bolt, $this->b, 30]]);
         app(SetProductAdjustmentThresholds::class)($this->bolt, $this->warehouse, 50, 50);
 
-        approvalPost($adjustment, 'approve', [1])->assertOk()->assertJsonPath('data.items.0.approval_threshold', 10);
+        approvalPost($adjustment, 'approve', [10])->assertOk()->assertJsonPath('data.items.0.approval_threshold', 10);
     });
 
     it('answers WAREHOUSE_INACTIVE when the warehouse was deactivated', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
         DB::table('warehouses')->where('id', $this->warehouse->id)->update(['is_active' => false]);
 
-        approvalPost($adjustment, 'approve', [1])
+        approvalPost($adjustment, 'approve', [10])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'WAREHOUSE_INACTIVE');
 
@@ -238,8 +238,8 @@ describe('approve', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
         $key = (string) Str::uuid();
 
-        $first = approvalPost($adjustment, 'approve', [1], key: $key)->assertOk();
-        $second = approvalPost($adjustment, 'approve', [1], key: $key)->assertOk();
+        $first = approvalPost($adjustment, 'approve', [10], key: $key)->assertOk();
+        $second = approvalPost($adjustment, 'approve', [10], key: $key)->assertOk();
 
         expect($second->headers->get(Idempotency::REPLAYED_HEADER))->toBe('true')
             ->and($second->json())->toEqual($first->json())
@@ -252,7 +252,7 @@ describe('reject', function () {
     it('rejects the items with the reason and moves no stock (200)', function () {
         $adjustment = approvalMixedOut();
 
-        approvalPost($adjustment, 'reject', [2, 3], ['notes' => '  Conteo mal hecho  '])
+        approvalPost($adjustment, 'reject', [20, 30], ['notes' => '  Conteo mal hecho  '])
             ->assertOk()
             ->assertJsonPath('data.status', 'completed')
             ->assertJsonPath('data.items.*.status', ['posted', 'rejected', 'rejected'])
@@ -266,13 +266,13 @@ describe('reject', function () {
         expect(approvalOnHand($this->bolt, $this->b))->toBe(100)
             ->and(approvalOnHand($this->nut, $this->a))->toBe(50)
             ->and($audit->operation_id)->toBeNull()
-            ->and($audit->after)->toBe(['items' => [2, 3], 'status' => 'rejected', 'decision_notes' => 'Conteo mal hecho']);
+            ->and($audit->after)->toBe(['items' => [20, 30], 'status' => 'rejected', 'decision_notes' => 'Conteo mal hecho']);
     });
 
     it('requires a reason', function (?string $notes) {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
 
-        approvalPost($adjustment, 'reject', [1], $notes === null ? [] : ['notes' => $notes])
+        approvalPost($adjustment, 'reject', [10], $notes === null ? [] : ['notes' => $notes])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'VALIDATION_FAILED')
             ->assertJsonValidationErrors('notes');
@@ -284,7 +284,7 @@ describe('reject', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
         DB::table('warehouses')->where('id', $this->warehouse->id)->update(['is_active' => false]);
 
-        approvalPost($adjustment, 'reject', [1], ['notes' => 'Depósito cerrado'])->assertOk();
+        approvalPost($adjustment, 'reject', [10], ['notes' => 'Depósito cerrado'])->assertOk();
 
         expect(approvalStatuses($adjustment))->toBe(['rejected']);
     });
@@ -297,7 +297,7 @@ describe('decision rules', function () {
 
         $this->actingAs($admin);
 
-        approvalPost($adjustment, $decision, [1], ['notes' => 'Propio'])
+        approvalPost($adjustment, $decision, [10], ['notes' => 'Propio'])
             ->assertForbidden()
             ->assertJsonPath('code', 'SELF_APPROVAL_NOT_ALLOWED');
 
@@ -306,9 +306,9 @@ describe('decision rules', function () {
 
     it('answers ADJUSTMENT_ITEM_NOT_PENDING for an item already decided or posted, and decides none (409)', function (string $decision, int $decided, string $status) {
         $adjustment = approvalMixedOut();
-        approvalPost($adjustment, 'reject', [2], ['notes' => 'Primera decisión'])->assertOk();
+        approvalPost($adjustment, 'reject', [20], ['notes' => 'Primera decisión'])->assertOk();
 
-        approvalPost($adjustment, $decision, [3, $decided], ['notes' => 'Segunda decisión'])
+        approvalPost($adjustment, $decision, [30, $decided], ['notes' => 'Segunda decisión'])
             ->assertConflict()
             ->assertJsonPath('code', 'ADJUSTMENT_ITEM_NOT_PENDING')
             ->assertJsonPath('context.item', $decided)
@@ -317,9 +317,9 @@ describe('decision rules', function () {
         expect(approvalStatuses($adjustment))->toBe(['posted', 'rejected', 'pending'])
             ->and(approvalOperations($adjustment))->toBe(1);
     })->with([
-        'approve a rejected item' => ['approve', 2, 'rejected'],
-        'reject a rejected item' => ['reject', 2, 'rejected'],
-        'approve a posted item' => ['approve', 1, 'posted'],
+        'approve a rejected item' => ['approve', 20, 'rejected'],
+        'reject a rejected item' => ['reject', 20, 'rejected'],
+        'approve a posted item' => ['approve', 10, 'posted'],
     ]);
 
     it('translates the trigger of the item transition when the application check is bypassed', function () {
@@ -344,8 +344,8 @@ describe('decision rules', function () {
             ->assertJsonValidationErrors($field);
     })->with([
         'empty' => [[], 'items'],
-        'unknown item' => [[2, 9], 'items.1'],
-        'repeated item' => [[2, 2], 'items.0'],
+        'unknown item' => [[20, 90], 'items.1'],
+        'repeated item' => [[20, 20], 'items.0'],
         'not a number' => [['dos'], 'items.0'],
     ]);
 
@@ -353,7 +353,7 @@ describe('decision rules', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
         approvalMixedOut();
 
-        approvalPost($adjustment, 'approve', [2])->assertUnprocessable()->assertJsonValidationErrors('items.0');
+        approvalPost($adjustment, 'approve', [20])->assertUnprocessable()->assertJsonValidationErrors('items.0');
     });
 });
 
@@ -368,8 +368,8 @@ describe('authorization', function () {
 
         $this->actingAs($outsider);
 
-        approvalPost($adjustment, 'approve', [1])->assertNotFound();
-        approvalPost($adjustment, 'reject', [1], ['notes' => 'x'])->assertNotFound();
+        approvalPost($adjustment, 'approve', [10])->assertNotFound();
+        approvalPost($adjustment, 'reject', [10], ['notes' => 'x'])->assertNotFound();
         $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertNotFound();
         $this->getJson('/api/v1/inventory/adjustments/999999999')->assertNotFound();
         $this->getJson('/api/v1/inventory/adjustments/abc')->assertNotFound();
@@ -381,7 +381,7 @@ describe('authorization', function () {
 
         $this->actingAs($viewer);
 
-        approvalPost($adjustment, 'approve', [1])->assertForbidden()->assertJsonPath('code', 'WAREHOUSE_NOT_ASSIGNED');
+        approvalPost($adjustment, 'approve', [10])->assertForbidden()->assertJsonPath('code', 'WAREHOUSE_NOT_ASSIGNED');
         $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertOk();
     });
 
@@ -390,7 +390,7 @@ describe('authorization', function () {
 
         $this->actingAs(userWithAccess(Role::Operator, [$this->warehouse]));
 
-        approvalPost($adjustment, 'approve', [1])->assertForbidden();
+        approvalPost($adjustment, 'approve', [10])->assertForbidden();
         $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertForbidden();
         $this->getJson('/api/v1/inventory/adjustments')->assertForbidden();
     });
@@ -404,7 +404,7 @@ describe('authorization', function () {
 
         $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertOk();
         $this->getJson('/api/v1/inventory/adjustments')->assertOk()->assertJsonCount(1, 'data');
-        approvalPost($adjustment, 'approve', [1])->assertForbidden();
+        approvalPost($adjustment, 'approve', [10])->assertForbidden();
     });
 });
 
@@ -417,7 +417,7 @@ describe('consultation', function () {
             ->assertJsonPath('data.id', $adjustment->id)
             ->assertJsonPath('data.number', $adjustment->formattedNumber())
             ->assertJsonPath('data.status', 'pending_approval')
-            ->assertJsonPath('data.items.*.item_number', [1, 2, 3])
+            ->assertJsonPath('data.items.*.item_number', [10, 20, 30])
             ->assertJsonPath('data.items.*.approval_threshold', [10, 10, 5])
             ->assertJsonCount(1, 'data.operations');
     });

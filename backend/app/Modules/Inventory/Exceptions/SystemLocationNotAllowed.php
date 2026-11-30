@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Exceptions;
 
 use App\Modules\Inventory\Exceptions\Concerns\TranslatesText;
+use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\Warehouse\Models\Location;
 use App\Shared\Exceptions\DomainException;
 
@@ -19,7 +20,7 @@ final class SystemLocationNotAllowed extends DomainException
     public function __construct(int $item, Location $location)
     {
         parent::__construct(
-            detail: self::text('inventory.system_location_not_allowed.detail', ['item' => $item, 'location' => $location->code]),
+            detail: self::text('inventory.system_location_not_allowed.detail', ['item' => StockLedger::formatItemNumber($item), 'location' => $location->code]),
             context: ['item' => $item, 'location_id' => $location->id, 'system_role' => $location->system_role?->value],
         );
     }

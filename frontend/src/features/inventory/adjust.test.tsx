@@ -32,9 +32,9 @@ function adjustment(statuses: readonly ('posted' | 'pending')[]) {
 }
 
 async function fillRow(row: number, sku: string, location: string, quantity: string) {
-  await type(`SKU ${String(row)}`, sku);
-  await type(`Ubicación ${String(row)}`, location);
-  await type(`Cantidad ${String(row)}`, quantity);
+  await type(`SKU ${String(row * 10).padStart(4, '0')}`, sku);
+  await type(`Ubicación ${String(row * 10).padStart(4, '0')}`, location);
+  await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
 }
 
 async function chooseHeader(direction: string, reason: string) {
@@ -74,7 +74,7 @@ describe('MB120: ajustar stock', () => {
     const bar = within(await screen.findByRole('contentinfo', { name: 'Barra de estado' }));
 
     expect(await bar.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'SKU 1' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'SKU 0010' })).not.toBeInTheDocument();
   });
 
   it('ofrece los motivos de la dirección y vacía el que deja de corresponder', async () => {
@@ -132,7 +132,7 @@ describe('MB120: ajustar stock', () => {
         { product_id: 4, location_id: 6, quantity: 1 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'SKU 1' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('');
     expect(screen.getByRole('combobox', { name: 'Dirección' })).toHaveValue('out');
     expect(screen.getByRole('combobox', { name: 'Motivo' })).toHaveValue('damage');
   });
@@ -174,7 +174,7 @@ describe('MB120: ajustar stock', () => {
     await fillRow(1, 'TOR-M8', 'DESPACHO', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
 
-    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 1: El destino es la ubicación de sistema DESPACHO');
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 0010: El destino es la ubicación de sistema DESPACHO');
     expect(statusBar().getByRole('link', { name: /SYSTEM_LOCATION_NOT_ALLOWED/ })).toBeInTheDocument();
     expect(api.requestsTo('POST', '/api/v1/inventory/adjustments')).toHaveLength(0);
 
@@ -203,7 +203,7 @@ describe('MB120: ajustar stock', () => {
     const responses = [
       problemResponse(422, 'INSUFFICIENT_STOCK', {
         detail: 'El artículo TOR-M8 tiene 40 unidades disponibles en la ubicación A-01-01 y la operación pide 45.',
-        context: { item: 1, requested: 45, quantity_available: 40 },
+        context: { item: 10, requested: 45, quantity_available: 40 },
       }),
       adjustment(['posted']),
     ];
@@ -214,10 +214,10 @@ describe('MB120: ajustar stock', () => {
     await fillRow(1, 'TOR-M8', 'A-01-01', '45');
     await postWithConfirmation();
 
-    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 1: El artículo TOR-M8 tiene 40 unidades disponibles');
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 0010: El artículo TOR-M8 tiene 40 unidades disponibles');
     expect(screen.getAllByRole('row')[1]).toHaveAttribute('aria-invalid', 'true');
 
-    await type('Cantidad 1', '40');
+    await type('Cantidad 0010', '40');
     await postWithConfirmation();
 
     await waitFor(() => {

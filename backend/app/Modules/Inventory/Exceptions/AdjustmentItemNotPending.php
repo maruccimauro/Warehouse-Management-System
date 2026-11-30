@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Exceptions;
 
 use App\Modules\Inventory\Exceptions\Concerns\TranslatesText;
+use App\Modules\Inventory\Services\StockLedger;
 use App\Shared\Exceptions\DomainException;
 use Throwable;
 
@@ -23,7 +24,7 @@ final class AdjustmentItemNotPending extends DomainException
         parent::__construct(
             detail: $item === null
                 ? self::text('inventory.adjustment_item_not_pending.title')
-                : self::text('inventory.adjustment_item_not_pending.detail', ['item' => $item]),
+                : self::text('inventory.adjustment_item_not_pending.detail', ['item' => StockLedger::formatItemNumber($item)]),
             context: $item === null ? [] : ['item' => $item, 'status' => $status],
             previous: $previous,
         );

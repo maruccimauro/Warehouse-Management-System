@@ -42,7 +42,7 @@ La [lista](/primeros-pasos/listas) muestra un movimiento por fila, del más reci
 | - | - |
 | **Fecha y hora** | Cuándo se registró el movimiento |
 | **Depósito** | El depósito del movimiento |
-| **Operación** y **Posición** | El número de la operación y la posición dentro de ella |
+| **Operación** y **Posición** | El número de la operación y la posición dentro de ella, de diez en diez (`0010`, `0020`) |
 | **Código** | El código de movimiento, con enlace a su explicación en la [referencia de movimientos](/referencia/movimientos) |
 | **Texto** | El texto del código, por ejemplo **Transferencia, salida** |
 | **SKU**, **Nombre** y **Ubicación** | Qué artículo se movió y dónde |

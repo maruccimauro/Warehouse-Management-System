@@ -24,6 +24,7 @@ import {
   type OperationLine,
 } from './movementApi';
 import { MovementCode } from './MovementCode';
+import { formatItemNumber } from './itemNumbers';
 
 const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as const;
 
@@ -144,7 +145,7 @@ function OperationDetail({ operation, onBack }: { operation: Operation; onBack: 
 
   const columns = useMemo(
     (): GridColumn<OperationLine>[] => [
-      { id: 'item_number', header: t('fields.item'), value: (row) => row.item_number, type: 'number' },
+      { id: 'item_number', header: t('fields.item'), value: (row) => row.item_number, format: (value) => formatItemNumber(Number(value)) },
       {
         id: 'movement_code',
         header: t('fields.movementCodeShort'),

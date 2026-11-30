@@ -71,7 +71,7 @@ final class TransferStock
             $lines = [];
 
             foreach ($items as $index => $item) {
-                $number = $index + 1;
+                $number = StockLedger::itemNumber($index);
                 $destination = $locations->get($item->toLocationId) ?? throw (new ModelNotFoundException)->setModel(Location::class, [$item->toLocationId]);
 
                 if ($item->fromLocationId === $item->toLocationId) {

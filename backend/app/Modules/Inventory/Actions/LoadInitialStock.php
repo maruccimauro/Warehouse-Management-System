@@ -66,7 +66,7 @@ final class LoadInitialStock
             $lines = [];
 
             foreach ($items as $index => $item) {
-                $number = $index + 1;
+                $number = StockLedger::itemNumber($index);
                 $location = $locations->get($item->locationId) ?? throw (new ModelNotFoundException)->setModel(Location::class, [$item->locationId]);
 
                 if ($location->is_system) {

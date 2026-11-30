@@ -195,14 +195,14 @@ describe('draft validation', function () {
         'transfer item with two articles' => [fn () => ledgerDraft(OperationType::Transfer, [new MovementLine($this->product->id, $this->a->id, 931, -5, itemNumber: 1), new MovementLine(Product::factory()->create()->id, $this->b->id, 931, 5, itemNumber: 1)]), 'mismo artículo'],
     ]);
 
-    it('numbers the lines in draft order when the draft gives no item numbers', function () {
+    it('numbers the lines ten by ten in draft order when the draft gives no item numbers', function () {
         $operation = ledgerPost(ledgerDraft(OperationType::AdjustmentIn, [
             new MovementLine($this->product->id, $this->b->id, 712, 2),
             new MovementLine($this->product->id, $this->a->id, 712, 3),
         ], ['reason' => AdjustmentReason::Found]));
 
         expect($operation->movements->map(fn (StockMovement $line): array => [$line->item_number, $line->location_id])->all())
-            ->toBe([[1, $this->b->id], [2, $this->a->id]]);
+            ->toBe([[10, $this->b->id], [20, $this->a->id]]);
     });
 });
 

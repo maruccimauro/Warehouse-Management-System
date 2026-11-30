@@ -16,9 +16,9 @@ function routes(post: (request: RecordedRequest) => Response | Promise<Response>
 const posted = () => jsonResponse(201, { data: { id: 11, number: '4900000011' } });
 
 async function fillRow(row: number, sku: string, location: string, quantity: string) {
-  await type(`SKU ${String(row)}`, sku);
-  await type(`Ubicación ${String(row)}`, location);
-  await type(`Cantidad ${String(row)}`, quantity);
+  await type(`SKU ${String(row * 10).padStart(4, '0')}`, sku);
+  await type(`Ubicación ${String(row * 10).padStart(4, '0')}`, location);
+  await type(`Cantidad ${String(row * 10).padStart(4, '0')}`, quantity);
 }
 
 async function postWithConfirmation() {
@@ -48,7 +48,7 @@ describe('MB1C: cargar stock inicial', () => {
     const bar = within(await screen.findByRole('contentinfo', { name: 'Barra de estado' }));
 
     expect(await bar.findByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: 'SKU 1' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'SKU 0010' })).not.toBeInTheDocument();
   });
 
   it('avisa que no pide aprobación, resume y contabiliza la carga con su operación', async () => {
@@ -87,7 +87,7 @@ describe('MB1C: cargar stock inicial', () => {
         { product_id: 4, location_id: 7, quantity: 200 },
       ],
     });
-    expect(screen.getByRole('textbox', { name: 'SKU 1' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'SKU 0010' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Notas' })).toHaveValue('');
   });
 
@@ -98,7 +98,7 @@ describe('MB1C: cargar stock inicial', () => {
     await fillRow(1, 'TOR-M8', 'DESPACHO', '10');
     await userEvent.keyboard('{Control>}s{/Control}');
 
-    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 1: El destino es la ubicación de sistema DESPACHO');
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Posición 0010: El destino es la ubicación de sistema DESPACHO');
     expect(screen.getAllByRole('row')[1]).toHaveAttribute('aria-invalid', 'true');
     expect(api.requestsTo('POST', '/api/v1/inventory/initial-loads')).toHaveLength(0);
   });
@@ -118,7 +118,7 @@ describe('MB1C: cargar stock inicial', () => {
 
     expect(await statusBar().findByRole('alert')).toHaveTextContent('La ubicación A-01-01 admite 100 unidades');
 
-    await type('Cantidad 1', '100');
+    await type('Cantidad 0010', '100');
     await postWithConfirmation();
 
     await waitFor(() => {

@@ -57,9 +57,9 @@ class ReverseOperationRequest extends FormRequest
 
                 foreach ($this->items() ?? [] as $index => $item) {
                     if (! in_array($item->itemNumber, $existing, true)) {
-                        $validator->errors()->add("items.{$index}.item_number", __('inventory.reversal_item_not_in_operation', ['item' => $item->itemNumber]));
+                        $validator->errors()->add("items.{$index}.item_number", __('inventory.reversal_item_not_in_operation', ['item' => StockLedger::formatItemNumber($item->itemNumber)]));
                     } elseif (isset($seen[$item->itemNumber])) {
-                        $validator->errors()->add("items.{$index}.item_number", __('inventory.reversal_item_repeated', ['item' => $item->itemNumber]));
+                        $validator->errors()->add("items.{$index}.item_number", __('inventory.reversal_item_repeated', ['item' => StockLedger::formatItemNumber($item->itemNumber)]));
                     }
 
                     $seen[$item->itemNumber] = true;

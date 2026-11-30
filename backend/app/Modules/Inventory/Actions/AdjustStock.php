@@ -121,7 +121,7 @@ final class AdjustStock
             $lines = [];
 
             foreach ($items as $index => $item) {
-                $number = $index + 1;
+                $number = StockLedger::itemNumber($index);
                 $location = $locations->get($item->locationId) ?? throw (new ModelNotFoundException)->setModel(Location::class, [$item->locationId]);
 
                 if ($direction === MovementDirection::In && $location->is_system) {

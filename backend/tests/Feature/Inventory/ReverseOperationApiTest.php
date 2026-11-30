@@ -118,7 +118,7 @@ describe('transfers', function () {
     });
 
     it('reverses part of one item, its two lines together, and keeps the original as it was (201)', function () {
-        $response = reversalPost($this->moved, ['notes' => '  Se movieron 6  ', 'items' => [['item_number' => 1, 'quantity' => 4]]]);
+        $response = reversalPost($this->moved, ['notes' => '  Se movieron 6  ', 'items' => [['item_number' => 10, 'quantity' => 4]]]);
 
         $response->assertCreated()
             ->assertJsonPath('data.type', 'reversal')
@@ -126,7 +126,7 @@ describe('transfers', function () {
             ->assertJsonPath('data.notes', 'Se movieron 6')
             ->assertJsonPath('data.performed_by', $this->user->id);
 
-        expect(reversalLines($response))->toBe([[1, 932, -4, 6], [1, 932, 4, 94]])
+        expect(reversalLines($response))->toBe([[10, 932, -4, 6], [10, 932, 4, 94]])
             ->and(reversalOnHand($this->bolt, $this->a))->toBe(94)
             ->and(reversalOnHand($this->bolt, $this->b))->toBe(6)
             ->and(reversalOnHand($this->nut, $this->b))->toBe(6)
@@ -135,15 +135,15 @@ describe('transfers', function () {
     });
 
     it('repeats a partial reversal until the balance is used up', function () {
-        reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 4]]])->assertCreated();
-        reversalPost($this->moved, ['items' => [['item_number' => 1]]])
+        reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 4]]])->assertCreated();
+        reversalPost($this->moved, ['items' => [['item_number' => 10]]])
             ->assertCreated()
             ->assertJsonPath('data.movements.0.delta', -6);
 
-        reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 1]]])
+        reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 1]]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'REVERSAL_EXCEEDS_REMAINING')
-            ->assertJsonPath('context.item', 1)
+            ->assertJsonPath('context.item', 10)
             ->assertJsonPath('context.quantity_remaining', 0)
             ->assertJsonPath('context.requested', 1);
 
@@ -152,21 +152,21 @@ describe('transfers', function () {
     });
 
     it('rejects a quantity above the balance of the item without reversing anything', function () {
-        reversalPost($this->moved, ['items' => [['item_number' => 2, 'quantity' => 2], ['item_number' => 1, 'quantity' => 11]]])
+        reversalPost($this->moved, ['items' => [['item_number' => 20, 'quantity' => 2], ['item_number' => 10, 'quantity' => 11]]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'REVERSAL_EXCEEDS_REMAINING')
-            ->assertJsonPath('context.item', 1)
+            ->assertJsonPath('context.item', 10)
             ->assertJsonPath('context.quantity_remaining', 10);
 
         expect(reversalOnHand($this->nut, $this->b))->toBe(6);
     });
 
     it('reverses the balance of every item when no item is given', function () {
-        reversalPost($this->moved, ['items' => [['item_number' => 2, 'quantity' => 5]]])->assertCreated();
+        reversalPost($this->moved, ['items' => [['item_number' => 20, 'quantity' => 5]]])->assertCreated();
 
         $response = reversalPost($this->moved)->assertCreated();
 
-        expect(reversalLines($response))->toBe([[1, 932, -10, 0], [1, 932, 10, 100], [2, 932, -1, 0], [2, 932, 1, 100]]);
+        expect(reversalLines($response))->toBe([[10, 932, -10, 0], [10, 932, 10, 100], [20, 932, -1, 0], [20, 932, 1, 100]]);
 
         reversalPost($this->moved)
             ->assertUnprocessable()
@@ -176,11 +176,11 @@ describe('transfers', function () {
     it('rejects a reversal that would leave negative stock or take reserved stock (INV-001)', function () {
         app(AdjustStock::class)($this->warehouse->id, MovementDirection::Out, AdjustmentReason::Loss, [new AdjustmentItem($this->bolt->id, $this->b->id, 8)], $this->user->id);
 
-        reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 3]]])
+        reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 3]]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'INSUFFICIENT_STOCK');
 
-        reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 2]]])->assertCreated();
+        reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 2]]])->assertCreated();
     });
 
     it('rejects a reversal onto a location that is not active (INV-009)', function () {
@@ -194,8 +194,8 @@ describe('transfers', function () {
     it('replays the stored response with the same key and reverses once (ADR-007)', function () {
         $key = (string) Str::uuid();
 
-        $first = reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 3]]], $key)->assertCreated();
-        $second = reversalPost($this->moved, ['items' => [['item_number' => 1, 'quantity' => 3]]], $key)->assertCreated();
+        $first = reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 3]]], $key)->assertCreated();
+        $second = reversalPost($this->moved, ['items' => [['item_number' => 10, 'quantity' => 3]]], $key)->assertCreated();
 
         expect($second->headers->get('Idempotent-Replayed'))->toBe('true')
             ->and($second->json('data.id'))->toBe($first->json('data.id'))
@@ -209,7 +209,7 @@ describe('adjustments and initial loads', function () {
         /** @var InventoryOperation $operation */
         $operation = $adjustment->operations()->sole();
 
-        $response = reversalPost($operation, ['items' => [['item_number' => 1, 'quantity' => 2]]])->assertCreated();
+        $response = reversalPost($operation, ['items' => [['item_number' => 10, 'quantity' => 2]]])->assertCreated();
 
         expect($response->json('data.movements.0.movement_code'))->toBe($code)
             ->and(reversalOnHand($this->bolt, $this->a))->toBe($onHand);
@@ -233,7 +233,7 @@ describe('adjustments and initial loads', function () {
     it('reverses an adjustment approved over the threshold, as the approval has no quantities of its own', function () {
         app(SetProductAdjustmentThresholds::class)($this->bolt, $this->warehouse, null, 3);
         $adjustment = app(AdjustStock::class)($this->warehouse->id, MovementDirection::Out, AdjustmentReason::Loss, [new AdjustmentItem($this->bolt->id, $this->a->id, 10)], userWithAccess(Role::Operator, [$this->warehouse])->id);
-        app(ApproveAdjustmentItems::class)($adjustment, [1], $this->user->id);
+        app(ApproveAdjustmentItems::class)($adjustment, [10], $this->user->id);
         /** @var InventoryOperation $operation */
         $operation = StockAdjustment::query()->findOrFail($adjustment->id)->operations()->sole();
 
@@ -285,10 +285,10 @@ describe('validation', function () {
         'blank reason' => [['notes' => '   '], 'notes'],
         'reason too long' => [['notes' => str_repeat('x', 501)], 'notes'],
         'empty items' => [['items' => []], 'items'],
-        'item not in the operation' => [['items' => [['item_number' => 2]]], 'items.0.item_number'],
-        'repeated item' => [['items' => [['item_number' => 1, 'quantity' => 1], ['item_number' => 1, 'quantity' => 1]]], 'items.1.item_number'],
-        'zero quantity' => [['items' => [['item_number' => 1, 'quantity' => 0]]], 'items.0.quantity'],
-        'unknown item field' => [['items' => [['item_number' => 1, 'location_id' => 1]]], 'items.0'],
+        'item not in the operation' => [['items' => [['item_number' => 20]]], 'items.0.item_number'],
+        'repeated item' => [['items' => [['item_number' => 10, 'quantity' => 1], ['item_number' => 10, 'quantity' => 1]]], 'items.1.item_number'],
+        'zero quantity' => [['items' => [['item_number' => 10, 'quantity' => 0]]], 'items.0.quantity'],
+        'unknown item field' => [['items' => [['item_number' => 10, 'location_id' => 1]]], 'items.0'],
     ]);
 
     it('responds 404 for an operation that does not exist', function () {

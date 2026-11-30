@@ -31,7 +31,7 @@ La [lista](/primeros-pasos/listas) muestra un movimiento por fila, en el orden d
 
 | Columna | Contenido |
 | - | - |
-| **Posición** | La posición de la operación a la que pertenece el movimiento |
+| **Posición** | La posición de la operación a la que pertenece el movimiento, de diez en diez (`0010`, `0020`) |
 | **Código** y **Texto** | El código de movimiento, con enlace a su explicación en la [referencia de movimientos](/referencia/movimientos), y su texto |
 | **Dirección** | **Entrada** o **Salida** |
 | **SKU**, **Nombre** y **Ubicación** | Qué artículo se movió y dónde |

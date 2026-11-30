@@ -126,8 +126,8 @@ describe('posting without thresholds', function () {
             ->and(collect($response->json('data.operations.0.movements'))->map(fn (array $line): array => [
                 $line['item_number'], $line['sku'], $line['movement_code'], $line['delta'], $line['balance_after'],
             ])->all())->toBe([
-                [1, 'TOR-M8', 551, -30, 470],
-                [2, 'TUE-M8', 551, -5, 195],
+                [10, 'TOR-M8', 551, -30, 470],
+                [20, 'TUE-M8', 551, -5, 195],
             ])
             ->and(adjustmentOnHand($this->bolt, $this->a))->toBe(470)
             ->and(DB::table('audit_logs')->where('action', 'stock_adjustment.created')->where('auditable_id', $response->json('data.id'))->value('operation_id'))->toBe($response->json('data.operations.0.id'))
@@ -194,7 +194,7 @@ describe('approval thresholds', function () {
             ->assertJsonPath('data.items.*.status', ['posted', 'posted', 'pending'])
             ->assertJsonPath('data.items.*.approval_threshold', [null, 50, 2])
             ->assertJsonPath('data.items.2.operation_id', null)
-            ->assertJsonPath('data.operations.0.movements.*.item_number', [1, 2]);
+            ->assertJsonPath('data.operations.0.movements.*.item_number', [10, 20]);
 
         expect($response->json('data.operations'))->toHaveCount(1)
             ->and(adjustmentOnHand($this->bolt, $this->a))->toBe(400)
@@ -248,7 +248,7 @@ describe('business rules', function () {
         adjustmentPost('in', 'found', [[$this->bolt, $this->a, 1], [$this->bolt, $system, 5]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'SYSTEM_LOCATION_NOT_ALLOWED')
-            ->assertJsonPath('context.item', 2)
+            ->assertJsonPath('context.item', 20)
             ->assertJsonPath('context.system_role', $role->value);
 
         expect(StockAdjustment::query()->count())->toBe(0)->and(adjustmentOperations())->toBe(0);

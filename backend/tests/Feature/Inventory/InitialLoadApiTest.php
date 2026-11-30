@@ -90,8 +90,8 @@ describe('posting', function () {
         expect(collect($response->json('data.movements'))->map(fn (array $line): array => [
             $line['item_number'], $line['sku'], $line['location_code'], $line['movement_code'], $line['delta'], $line['balance_after'],
         ])->all())->toBe([
-            [1, 'TOR-M8', 'A-01-01', 561, 500, 500],
-            [2, 'TUE-M8', 'B-01-01', 561, 200, 200],
+            [10, 'TOR-M8', 'A-01-01', 561, 500, 500],
+            [20, 'TUE-M8', 'B-01-01', 561, 200, 200],
         ])
             ->and(initialLoadOnHand($this->bolt, $this->a))->toBe(500)
             ->and(initialLoadOnHand($this->nut, $this->b))->toBe(200)
@@ -159,7 +159,7 @@ describe('business rules', function () {
         initialLoadPost([[$this->bolt, $this->a, 1], [$this->bolt, $system, 5]])
             ->assertUnprocessable()
             ->assertJsonPath('code', 'SYSTEM_LOCATION_NOT_ALLOWED')
-            ->assertJsonPath('context.item', 2)
+            ->assertJsonPath('context.item', 20)
             ->assertJsonPath('context.system_role', $role->value);
 
         expect(InventoryOperation::query()->count())->toBe(0);

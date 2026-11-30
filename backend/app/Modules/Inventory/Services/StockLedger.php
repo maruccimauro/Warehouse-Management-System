@@ -64,6 +64,27 @@ final class StockLedger
     /** Mayor posición que admite stock_movements.item_number (SMALLINT). */
     public const MAX_ITEM_NUMBER = 32767;
 
+    /**
+     * Las posiciones se numeran de diez en diez (0010, 0020, 0030) y así se
+     * guardan, como las posiciones de los pedidos y las entregas de SAP: se
+     * puede insertar una entre dos sin renumerar, y el número que muestran la
+     * pantalla, los mensajes, los listados y la reversión es siempre el mismo
+     * (D1 del 30/11/2026, regla de diseño de pantallas, punto 5).
+     */
+    public const ITEM_STEP = 10;
+
+    /** Número de la posición en el lugar $index (desde 0) del documento. */
+    public static function itemNumber(int $index): int
+    {
+        return ($index + 1) * self::ITEM_STEP;
+    }
+
+    /** La posición como la muestran la pantalla y los mensajes: 0010. */
+    public static function formatItemNumber(int $item): string
+    {
+        return str_pad((string) $item, 4, '0', STR_PAD_LEFT);
+    }
+
     /** Profundidad de escritura del motor: habilita Stock, StockMovement, StockReservation y StockBlock. */
     private static int $applying = 0;
 
@@ -819,9 +840,10 @@ final class StockLedger
         ]);
 
         // Sin posición indicada, cada línea es una posición en el orden del
-        // borrador; se numera antes de reordenar las líneas de una reversión.
+        // borrador, de diez en diez; se numera antes de reordenar las líneas de
+        // una reversión.
         $lines = array_map(
-            fn (MovementLine $line, int $index): array => [$line, $line->itemNumber ?? $index + 1],
+            fn (MovementLine $line, int $index): array => [$line, $line->itemNumber ?? self::itemNumber($index)],
             $draft->lines,
             array_keys($draft->lines),
         );

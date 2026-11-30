@@ -16,7 +16,7 @@ Opcional, de hasta 500 caracteres. Explica la transferencia y se ve en [Visualiz
 
 ## Posiciones {#posiciones}
 
-Cada fila de la tabla es una posición, numerada en la columna **Pos.** **Agregar posición** suma una fila al final y **Quitar** borra la de su fila. Un documento admite hasta 100 posiciones. Las filas vacías no se contabilizan: al grabar se quitan y las demás se numeran de nuevo.
+Cada fila de la tabla es una posición, numerada de diez en diez en la columna **Pos.** (`0010`, `0020`, `0030`): así se guarda y así la nombran los mensajes, las listas y la reversión. **Agregar posición** suma una fila al final y **Quitar** borra la de su fila. Un documento admite hasta 100 posiciones. Las filas vacías no se contabilizan: al grabar se quitan y las demás se numeran de nuevo.
 
 Un mismo artículo en una misma ubicación de origen va en una sola posición: si se repite, el sistema lo informa con [`VALIDATION_FAILED`](/referencia/mensajes#validation-failed) y el número de la posición.
 
@@ -44,7 +44,7 @@ Las unidades a mover, en la unidad base del artículo: un número entero mayor q
 
 **Cancelar** en el resumen vuelve al documento sin registrar nada.
 
-Si una posición no se puede contabilizar, el mensaje empieza con su número (**Posición 2: …**), la fila queda marcada y el foco va a su campo; no se registra ninguna posición. Corrija la fila y vuelva a grabar. Una cantidad mayor que el disponible se informa con [`INSUFFICIENT_STOCK`](/referencia/mensajes#insufficient-stock) o, si la diferencia está reservada, con [`RESERVED_STOCK_NOT_AVAILABLE`](/referencia/mensajes#reserved-stock-not-available). Una ubicación de origen o de destino bloqueada, en conteo o inactiva se informa con [`LOCATION_BLOCKED`](/referencia/mensajes#location-blocked); ese mensaje y los de capacidad y artículo bloqueado nombran la ubicación o el artículo en lugar de la posición.
+Si una posición no se puede contabilizar, el mensaje empieza con su número (**Posición 0020: …**), la fila queda marcada y el foco va a su campo; no se registra ninguna posición. Corrija la fila y vuelva a grabar. Una cantidad mayor que el disponible se informa con [`INSUFFICIENT_STOCK`](/referencia/mensajes#insufficient-stock) o, si la diferencia está reservada, con [`RESERVED_STOCK_NOT_AVAILABLE`](/referencia/mensajes#reserved-stock-not-available). Una ubicación de origen o de destino bloqueada, en conteo o inactiva se informa con [`LOCATION_BLOCKED`](/referencia/mensajes#location-blocked); ese mensaje y los de capacidad y artículo bloqueado nombran la ubicación o el artículo en lugar de la posición.
 
 ## Si se corta la conexión {#sin-respuesta}
 

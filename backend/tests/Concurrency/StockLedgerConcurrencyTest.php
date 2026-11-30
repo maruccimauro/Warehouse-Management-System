@@ -238,7 +238,7 @@ it('lets only one of several simultaneous decisions on the same adjustment item 
     $payloads = [];
 
     for ($i = 0; $i < 6; $i++) {
-        $payloads[] = ['user' => $approver->id, 'adjustment' => $adjustment->id, 'item' => 1, 'decision' => $i % 3 === 0 ? 'reject' : 'approve'];
+        $payloads[] = ['user' => $approver->id, 'adjustment' => $adjustment->id, 'item' => 10, 'decision' => $i % 3 === 0 ? 'reject' : 'approve'];
     }
 
     $results = ConcurrentRun::scenario('decide-adjustment', $payloads);

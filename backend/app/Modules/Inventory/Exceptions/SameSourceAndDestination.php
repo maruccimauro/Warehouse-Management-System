@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Exceptions;
 
 use App\Modules\Inventory\Exceptions\Concerns\TranslatesText;
+use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\Warehouse\Models\Location;
 use App\Shared\Exceptions\DomainException;
 
@@ -18,7 +19,7 @@ final class SameSourceAndDestination extends DomainException
     public function __construct(int $item, Location $location)
     {
         parent::__construct(
-            detail: self::text('inventory.same_source_and_destination.detail', ['item' => $item, 'location' => $location->code]),
+            detail: self::text('inventory.same_source_and_destination.detail', ['item' => StockLedger::formatItemNumber($item), 'location' => $location->code]),
             context: ['item' => $item, 'location_id' => $location->id],
         );
     }

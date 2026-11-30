@@ -6,6 +6,7 @@ import { findLocation, normalizeCode, type Location } from '@/features/warehouse
 import { ApiError } from '@/shared/api/ApiError';
 import { isOutcomeUnknown, UnconfirmedSubmissionChanged } from '@/shared/api/idempotency';
 import { problemMessage } from '@/shared/errors/problemMessage';
+import { formatItemNumber, indexOfItem, itemNumberAt } from './itemNumbers';
 
 // Documento de stock con posiciones (E3.17 y E3.18): LT10, MB120 y MB1C comparten la tabla de
 // filas editables (decisión A3 del 30/11/2026), la validación previa al envío, la marca de la
@@ -66,10 +67,11 @@ export function useStockDocument<L extends string>(locationFields: readonly L[])
       }, 0);
     }
 
-    // Algunos textos del servidor ya nombran la posición ("La posición 2 transfiere…").
-    const named = text.toLowerCase().includes(`posición ${String(index + 1)}`);
+    // Algunos textos del servidor ya nombran la posición ("La posición 0020 transfiere…").
+    const item = formatItemNumber(itemNumberAt(index));
+    const named = text.toLowerCase().includes(`posición ${item}`);
 
-    return new StatusMessageError({ type: 'E', text: named ? text : t('messages.itemPrefix', { item: index + 1, text }), id });
+    return new StatusMessageError({ type: 'E', text: named ? text : t('messages.itemPrefix', { item, text }), id });
   };
 
   // Posiciones a contabilizar: las filas vacías no cuentan y se quitan antes de numerar, para
@@ -274,10 +276,10 @@ export function postingError<L extends string>(
     return error;
   }
 
-  const item = error.context?.['item'];
+  const index = indexOfItem(error.context?.['item']);
 
-  if (typeof item === 'number' && Number.isInteger(item) && item >= 1) {
-    return itemError(item - 1, problemMessage(error), error.code);
+  if (index !== undefined) {
+    return itemError(index, problemMessage(error), error.code);
   }
 
   return error;

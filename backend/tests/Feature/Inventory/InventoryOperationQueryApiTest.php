@@ -82,7 +82,7 @@ describe('list', function () {
     });
 
     it('filters by warehouse, type, number, user and reversed operation', function () {
-        $reversal = app(ReverseOperation::class)($this->transfer, [new ReversalItem(1, 2)], 'Error de conteo', $this->admin->id);
+        $reversal = app(ReverseOperation::class)($this->transfer, [new ReversalItem(10, 2)], 'Error de conteo', $this->admin->id);
         $this->actingAs(userWithAccess(null)->givePermissionTo(Permission::WarehousesViewAll->value));
 
         $number = http_build_query(['filter' => ['number' => [['option' => 'EQ', 'low' => (string) $this->load->number]]]]);
@@ -119,8 +119,8 @@ describe('list', function () {
 
 describe('show', function () {
     it('shows each line with its original, reversed and net quantity and the reversals', function () {
-        $first = app(ReverseOperation::class)($this->transfer, [new ReversalItem(1, 2)], 'Error de conteo', $this->admin->id);
-        $second = app(ReverseOperation::class)($this->transfer, [new ReversalItem(2)], 'Error de conteo', $this->admin->id);
+        $first = app(ReverseOperation::class)($this->transfer, [new ReversalItem(10, 2)], 'Error de conteo', $this->admin->id);
+        $second = app(ReverseOperation::class)($this->transfer, [new ReversalItem(20)], 'Error de conteo', $this->admin->id);
 
         $response = $this->getJson("/api/v1/inventory/operations/{$this->transfer->id}")
             ->assertOk()
@@ -145,15 +145,15 @@ describe('show', function () {
         // Salida antes que entrada en cada posición: 6 transferidas y 2
         // revertidas en la primera, 4 y 4 en la segunda.
         expect($lines)->toBe([
-            [1, 'A-01-01', -6, 2, 4],
-            [1, 'B-01-01', 6, 2, 4],
-            [2, 'A-01-01', -4, 4, 0],
-            [2, 'B-01-01', 4, 4, 0],
+            [10, 'A-01-01', -6, 2, 4],
+            [10, 'B-01-01', 6, 2, 4],
+            [20, 'A-01-01', -4, 4, 0],
+            [20, 'B-01-01', 4, 4, 0],
         ]);
     });
 
     it('shows the operation a reversal reverses, and that a reversal is not reversed from the ledger', function () {
-        $reversal = app(ReverseOperation::class)($this->transfer, [new ReversalItem(1, 2)], 'Error de conteo', $this->admin->id);
+        $reversal = app(ReverseOperation::class)($this->transfer, [new ReversalItem(10, 2)], 'Error de conteo', $this->admin->id);
 
         $this->getJson("/api/v1/inventory/operations/{$reversal->id}")
             ->assertOk()

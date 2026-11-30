@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Exceptions;
 
 use App\Modules\Inventory\Exceptions\Concerns\TranslatesText;
+use App\Modules\Inventory\Services\StockLedger;
 use App\Shared\Exceptions\DomainException;
 use Throwable;
 
@@ -23,7 +24,7 @@ final class ReversalExceedsRemaining extends DomainException
         parent::__construct(
             detail: $item === null
                 ? self::text('inventory.reversal_exceeds_remaining.detail')
-                : self::text('inventory.reversal_exceeds_remaining.item_detail', ['item' => $item, 'remaining' => (int) $remaining, 'requested' => (int) $requested]),
+                : self::text('inventory.reversal_exceeds_remaining.item_detail', ['item' => StockLedger::formatItemNumber($item), 'remaining' => (int) $remaining, 'requested' => (int) $requested]),
             context: $item === null ? [] : ['item' => $item, 'quantity_remaining' => $remaining, 'requested' => $requested],
             previous: $previous,
         );

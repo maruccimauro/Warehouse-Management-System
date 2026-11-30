@@ -20,7 +20,7 @@ function movement(overrides: Record<string, unknown> = {}) {
     performed_by_username: 'JPEREZ',
     warehouse_id: 1,
     warehouse_code: 'CENTRAL',
-    item_number: 1,
+    item_number: 10,
     product_id: 3,
     sku: 'TOR-M8',
     product_name: 'Tornillo M8',
@@ -121,7 +121,7 @@ describe('MB51: lista de movimientos', () => {
     const row = (await screen.findByRole('gridcell', { name: 'B-01-01' })).closest('tr');
 
     expect(row).not.toBeNull();
-    for (const value of ['CENTRAL', '4900000009', 'Transferencia, entrada', 'TOR-M8', 'Tornillo M8', '6', 'UN', 'JPEREZ']) {
+    for (const value of ['CENTRAL', '4900000009', '0010', 'Transferencia, entrada', 'TOR-M8', 'Tornillo M8', '6', 'UN', 'JPEREZ']) {
       expect(within(row as HTMLElement).getAllByRole('gridcell', { name: value }).length).toBeGreaterThan(0);
     }
     // El código enlaza a su explicación en la referencia de movimientos.
