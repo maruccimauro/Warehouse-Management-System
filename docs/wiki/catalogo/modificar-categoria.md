@@ -1,6 +1,6 @@
-# Modificar categoría (ZW72)
+# Modificar categoría (MM102)
 
-La transacción `ZW72` cambia el nombre de una categoría o la categoría de la que depende. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM102` cambia el nombre de una categoría o la categoría de la que depende. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
 
 ## Pantalla inicial {#inicial}
 

@@ -17,7 +17,7 @@ const unitSource: GridSource<Unit> = { kind: 'server', queryKey: [...unitsQueryK
 const byCode: GridSort = { columnId: 'code', desc: false };
 const exportName = 'unidades';
 
-// ZW08: unidades de medida (E2.23). Lista y ficha como ZW01. El código no cambia después del
+// MM110: unidades de medida (E2.23). Lista y ficha como LS100. El código no cambia después del
 // alta: las cantidades de los artículos que la usan como unidad base están expresadas en ella.
 export function UnitsTransaction() {
   const [screen, setScreen] = useState<Screen>({ kind: 'list' });

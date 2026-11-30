@@ -100,6 +100,16 @@ describe('favorites', function () {
             ->assertExactJson(['data' => ['LS03N', 'SU3']]);
     });
 
+    it('accepts own codes and dash variants of an existing transaction (ADR-016)', function () {
+        $this->actingAs($this->user)
+            ->putJson('/api/v1/me/favorites', ['favorites' => ['MB100', 'SU01-1', 'SU01-50']])
+            ->assertOk()
+            ->assertExactJson(['data' => ['MB100', 'SU01-1', 'SU01-50']]);
+
+        expect(DB::table('user_favorites')->where('user_id', $this->user->id)->orderBy('position')->pluck('transaction_code')->all())
+            ->toBe(['MB100', 'SU01-1', 'SU01-50']);
+    });
+
     it('clears the favorites with an empty list', function () {
         $this->actingAs($this->user)->putJson('/api/v1/me/favorites', ['favorites' => ['SU3']])->assertOk();
 
@@ -116,6 +126,8 @@ describe('favorites', function () {
     })->with([
         'duplicated' => [['SU3', 'SU3'], 'favorites.0'],
         'lowercase' => [['su3'], 'favorites.0'],
+        'hyphen without a number' => [['SU01-'], 'favorites.0'],
+        'hyphen with three digits' => [['SU01-100'], 'favorites.0'],
         'not a list' => [['a' => 'SU3'], 'favorites'],
     ]);
 

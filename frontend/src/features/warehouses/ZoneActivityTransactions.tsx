@@ -17,8 +17,8 @@ import { useVisibleWarehouses, useZones } from './warehouseQueries';
 import { normalizeCode, type Zone } from './warehousesApi';
 import { ZoneDetail } from './ZonesTransaction';
 
-// ZW21, ZW22 y ZW23: crear, modificar y visualizar una zona, cada acción con su transacción
-// (ADR-016), además de la gestión con lista y ficha de ZW02. Usan la misma ficha que ZW02.
+// LS111, LS112 y LS113: crear, modificar y visualizar una zona, cada acción con su transacción
+// (ADR-016), además de la gestión con lista y ficha de LS110. Usan la misma ficha que LS110.
 // La pantalla inicial pide el depósito y, salvo al crear, la zona; crear abre la ficha del
 // depósito elegido y el código repetido se informa al grabar (VALUE_ALREADY_EXISTS).
 

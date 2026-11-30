@@ -1,6 +1,6 @@
-# Crear usuario (ZW91)
+# Crear usuario (SU01-1)
 
-La transacción `ZW91` da de alta un usuario. Exige el permiso [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
+La transacción `SU01-1` da de alta un usuario. Exige el permiso [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
 
 ## Ficha {#ficha}
 

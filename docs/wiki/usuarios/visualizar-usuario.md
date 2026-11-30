@@ -1,6 +1,6 @@
-# Visualizar usuario (ZW93)
+# Visualizar usuario (SU01-50)
 
-La transacción `ZW93` muestra los datos, el estado, los roles y los depósitos de un usuario sin modificarlos. Exige el permiso [`users.view`](/referencia/permisos#users-view) o [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
+La transacción `SU01-50` muestra los datos, el estado, los roles y los depósitos de un usuario sin modificarlos. Exige el permiso [`users.view`](/referencia/permisos#users-view) o [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
 
 ## Pantalla inicial {#inicial}
 

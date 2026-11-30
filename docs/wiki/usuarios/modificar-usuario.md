@@ -1,6 +1,6 @@
-# Modificar usuario (ZW92)
+# Modificar usuario (SU01-2)
 
-La transacción `ZW92` cambia los datos, el estado, los roles, los depósitos y la contraseña de un usuario. Exige el permiso [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
+La transacción `SU01-2` cambia los datos, el estado, los roles, los depósitos y la contraseña de un usuario. Exige el permiso [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Usuarios**.
 
 Solo se modifica a un usuario cuyos permisos tiene también quien hace el cambio: de otro modo, el sistema rechaza la grabación con [`FORBIDDEN`](/referencia/mensajes#forbidden).
 

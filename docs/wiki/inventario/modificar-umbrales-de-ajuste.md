@@ -1,6 +1,6 @@
-# Modificar umbrales de ajuste (ZW36)
+# Modificar umbrales de ajuste (MB112)
 
-La transacción `ZW36` cambia los umbrales de aprobación de ajustes de un artículo en un depósito. Exige el permiso [`inventory.thresholds.manage`](/referencia/permisos#inventory-thresholds-manage) y está en el menú en **Logística ▸ Inventario**. Para ver o cambiar varios artículos de un depósito, use [Gestionar umbrales de ajuste](./umbrales-de-ajuste).
+La transacción `MB112` cambia los umbrales de aprobación de ajustes de un artículo en un depósito. Exige el permiso [`inventory.thresholds.manage`](/referencia/permisos#inventory-thresholds-manage) y está en el menú en **Logística ▸ Inventario**. Para ver o cambiar varios artículos de un depósito, use [Gestionar umbrales de ajuste](./umbrales-de-ajuste).
 
 ## Pantalla inicial {#inicial}
 

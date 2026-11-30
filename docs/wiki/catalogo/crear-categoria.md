@@ -1,6 +1,6 @@
-# Crear categoría (ZW71)
+# Crear categoría (MM101)
 
-La transacción `ZW71` da de alta una categoría del catálogo. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**. La lista de todas las categorías está en [Gestionar categorías](./categorias).
+La transacción `MM101` da de alta una categoría del catálogo. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**. La lista de todas las categorías está en [Gestionar categorías](./categorias).
 
 ## Crear una categoría {#crear}
 

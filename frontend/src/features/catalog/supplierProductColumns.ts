@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { GridColumn } from '@/shared/ui/grid/gridTypes';
 import type { ProductSupplier } from './catalogApi';
 
-// Columnas de los productos de un proveedor, compartidas con ZW06. La API ordena solo por
+// Columnas de los productos de un proveedor, compartidas con XK100. La API ordena solo por
 // producto y no filtra: la grilla no ofrece filtros ni otro orden.
 export function useSupplierProductColumns(): GridColumn<ProductSupplier>[] {
   const { t } = useTranslation('suppliers');

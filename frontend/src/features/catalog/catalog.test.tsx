@@ -86,7 +86,7 @@ describe('MM01 a MM03: artículos', () => {
 
     renderRoute('/t/MM01');
     await fill('SKU', 'tor-m8-40');
-    // Los datos del artículo en un depósito tienen sus transacciones (ZW04 y ZW35).
+    // Los datos del artículo en un depósito tienen sus transacciones (MB100 y MB110).
     expect(screen.queryByRole('textbox', { name: 'Depósito' })).not.toBeInTheDocument();
     await userEvent.keyboard('{F8}');
 
@@ -243,9 +243,9 @@ describe('XK01 a XK03: proveedores', () => {
   });
 });
 
-describe('ZW06: artículos del proveedor', () => {
+describe('XK100: artículos del proveedor', () => {
   async function openNewLink() {
-    renderRoute('/t/ZW06');
+    renderRoute('/t/XK100');
     await fill('Proveedor', '0000000003');
     await userEvent.keyboard('{F8}');
     await userEvent.click(await screen.findByRole('button', { name: 'Vincular artículo' }));
@@ -293,8 +293,8 @@ describe('ZW06: artículos del proveedor', () => {
   });
 });
 
-describe('ZW61 a ZW63: transacciones individuales del artículo del proveedor', () => {
-  it('ZW62 informa SUPPLIER_PRODUCT_NOT_FOUND si el artículo no está vinculado', async () => {
+describe('XK101 a XK103: transacciones individuales del artículo del proveedor', () => {
+  it('XK102 informa SUPPLIER_PRODUCT_NOT_FOUND si el artículo no está vinculado', async () => {
     stubApi({
       ...catalogHandlers,
       'GET /api/v1/suppliers': () => page([acme]),
@@ -302,7 +302,7 @@ describe('ZW61 a ZW63: transacciones individuales del artículo del proveedor', 
       'GET /api/v1/products/7/suppliers': () => jsonResponse(200, { data: [] }),
     });
 
-    renderRoute('/t/ZW62');
+    renderRoute('/t/XK102');
     await fill('Proveedor', '3');
     await fill('Artículo', 'tor-m6-30');
     await userEvent.keyboard('{F8}');
@@ -314,7 +314,7 @@ describe('ZW61 a ZW63: transacciones individuales del artículo del proveedor', 
     );
   });
 
-  it('ZW63 muestra el vínculo en solo lectura, sin modificar ni quitar', async () => {
+  it('XK103 muestra el vínculo en solo lectura, sin modificar ni quitar', async () => {
     stubApi({
       ...catalogHandlers,
       'GET /api/v1/suppliers': () => page([acme]),
@@ -323,7 +323,7 @@ describe('ZW61 a ZW63: transacciones individuales del artículo del proveedor', 
         jsonResponse(200, { data: [{ product_id: 7, supplier_id: 3, supplier_sku: 'A-100', lead_time_days: 5 }] }),
     });
 
-    renderRoute('/t/ZW63');
+    renderRoute('/t/XK103');
     await fill('Proveedor', '0000000003');
     await fill('Artículo', 'tor-m6-30');
     await userEvent.keyboard('{F8}');
@@ -334,14 +334,14 @@ describe('ZW61 a ZW63: transacciones individuales del artículo del proveedor', 
   });
 });
 
-describe('ZW07 y ZW71 a ZW73: categorías', () => {
-  it('ZW07 lista las categorías con su ruta y crea una subcategoría', async () => {
+describe('MM100 y MM101 a MM103: categorías', () => {
+  it('MM100 lista las categorías con su ruta y crea una subcategoría', async () => {
     const api = stubApi({
       ...catalogHandlers,
       'POST /api/v1/categories': () => jsonResponse(201, { data: { id: 3, parent_id: 2, name: 'Bulones' } }),
     });
 
-    renderRoute('/t/ZW07');
+    renderRoute('/t/MM100');
 
     expect(await screen.findByRole('gridcell', { name: 'Ferretería / Tornillería' }, { timeout: 5000 })).toBeInTheDocument();
 
@@ -356,14 +356,14 @@ describe('ZW07 y ZW71 a ZW73: categorías', () => {
     expect(api.requestsTo('POST', '/api/v1/categories')[0]?.body).toEqual({ name: 'Bulones', parent_id: 2 });
   });
 
-  it('ZW72 informa el ciclo del backend con su código y deja la ficha abierta', async () => {
+  it('MM102 informa el ciclo del backend con su código y deja la ficha abierta', async () => {
     stubApi({
       ...catalogHandlers,
       'PATCH /api/v1/categories/1': () =>
         problemResponse(422, 'CATEGORY_HIERARCHY_CYCLE', { detail: 'La categoría Ferretería no puede depender de Tornillería.' }),
     });
 
-    renderRoute('/t/ZW72');
+    renderRoute('/t/MM102');
     await fill('Categoría', 'ferretería');
     await userEvent.keyboard('{F8}');
 
@@ -377,10 +377,10 @@ describe('ZW07 y ZW71 a ZW73: categorías', () => {
     expect(screen.getByRole('textbox', { name: 'Nombre' })).toHaveValue('Ferretería');
   });
 
-  it('ZW73 muestra la categoría en solo lectura y sin modificar', async () => {
+  it('MM103 muestra la categoría en solo lectura y sin modificar', async () => {
     stubApi(catalogHandlers);
 
-    renderRoute('/t/ZW73');
+    renderRoute('/t/MM103');
     await fill('Categoría', 'Ferretería / Tornillería');
     await userEvent.keyboard('{F8}');
 
@@ -390,14 +390,14 @@ describe('ZW07 y ZW71 a ZW73: categorías', () => {
   });
 });
 
-describe('ZW08 y ZW81 a ZW83: unidades de medida', () => {
-  it('ZW81 crea una unidad con el código en mayúsculas y deja la ficha vacía', async () => {
+describe('MM110 y MM111 a MM113: unidades de medida', () => {
+  it('MM111 crea una unidad con el código en mayúsculas y deja la ficha vacía', async () => {
     const api = stubApi({
       ...catalogHandlers,
       'POST /api/v1/units': () => jsonResponse(201, { data: { id: 3, code: 'KG', name: 'Kilogramo' } }),
     });
 
-    renderRoute('/t/ZW81');
+    renderRoute('/t/MM111');
     await fill('Unidad', 'kg');
     await fill('Nombre', 'Kilogramo');
     await userEvent.keyboard('{Control>}s{/Control}');
@@ -411,13 +411,13 @@ describe('ZW08 y ZW81 a ZW83: unidades de medida', () => {
     });
   });
 
-  it('ZW82 cambia solo el nombre: el código queda en solo lectura', async () => {
+  it('MM112 cambia solo el nombre: el código queda en solo lectura', async () => {
     const api = stubApi({
       ...catalogHandlers,
       'PATCH /api/v1/units/1': () => jsonResponse(200, { data: { id: 1, code: 'UN', name: 'Unidades' } }),
     });
 
-    renderRoute('/t/ZW82');
+    renderRoute('/t/MM112');
     await fill('Unidad', 'un');
     await userEvent.keyboard('{F8}');
 

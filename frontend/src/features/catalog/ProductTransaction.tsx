@@ -33,7 +33,7 @@ import { InfoNotice } from '@/shared/ui/InfoNotice';
 // MM01, MM02 y MM03: crear, modificar y visualizar un artículo del catálogo (E2.13). La misma
 // pantalla en tres modos, como LS01N a LS03N: inicial con el SKU (F8) y la ficha con los datos
 // generales, que son globales. Los datos del artículo en un depósito tienen sus transacciones,
-// con otro responsable: el stock mínimo (ZW04) y los umbrales de ajuste (ZW35). Al grabar
+// con otro responsable: el stock mínimo (MB100) y los umbrales de ajuste (MB110). Al grabar
 // vuelve a la pantalla inicial con lo ingresado.
 export function ProductTransaction({ activity }: { activity: ProductActivity }) {
   const flow = useInitialScreenFlow((next: ProductTarget): ProductEntry => ({ sku: next.sku }));

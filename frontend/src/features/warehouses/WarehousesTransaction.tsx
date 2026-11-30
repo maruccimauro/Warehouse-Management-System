@@ -26,7 +26,7 @@ const byCode: GridSort = { columnId: 'code', desc: false };
 
 type Screen = { kind: 'list' } | { kind: 'detail'; mode: 'create' | 'display' | 'change'; warehouse?: Warehouse };
 
-// ZW01: depósitos (E2.12, D5). Lista en la grilla y, con doble clic, la ficha en modo
+// LS100: depósitos (E2.12, D5). Lista en la grilla y, con doble clic, la ficha en modo
 // visualizar, con Modificar y Crear en la barra de aplicación. Activar y desactivar son
 // acciones con confirmación: desactivar un depósito detiene su operación (REG-015).
 export function WarehousesTransaction() {

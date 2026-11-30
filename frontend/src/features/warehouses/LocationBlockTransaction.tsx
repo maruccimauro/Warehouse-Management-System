@@ -12,7 +12,7 @@ import { LocationInitialScreen, type LocationTarget } from './LocationInitialScr
 import { blockLocation, blockReasonMaxLength, locationsQueryKey, unblockLocation, type Location } from './warehousesApi';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 
-// ZW05: bloqueo y desbloqueo de ubicaciones (E2.12, D2). Permiso propio (locations.block),
+// LS120: bloqueo y desbloqueo de ubicaciones (E2.12, D2). Permiso propio (locations.block),
 // separado del mantenimiento: el supervisor bloquea sin poder modificar la ficha. Bloquear
 // exige un motivo y solo parte de una ubicación activa; desbloquear la devuelve a activa.
 export function LocationBlockTransaction() {

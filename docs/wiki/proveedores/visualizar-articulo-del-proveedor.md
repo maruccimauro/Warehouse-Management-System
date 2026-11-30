@@ -1,6 +1,6 @@
-# Visualizar artículo del proveedor (ZW63)
+# Visualizar artículo del proveedor (XK103)
 
-La transacción `ZW63` muestra el vínculo de un artículo con un proveedor sin modificarlo. Cualquier usuario con sesión la puede abrir y está en el menú en **Compras ▸ Proveedores**.
+La transacción `XK103` muestra el vínculo de un artículo con un proveedor sin modificarlo. Cualquier usuario con sesión la puede abrir y está en el menú en **Compras ▸ Proveedores**.
 
 ## Pantalla inicial {#inicial}
 

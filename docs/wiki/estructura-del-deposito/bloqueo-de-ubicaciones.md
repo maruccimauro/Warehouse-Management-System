@@ -1,6 +1,6 @@
-# Bloquear o desbloquear ubicación (ZW05)
+# Bloquear o desbloquear ubicación (LS120)
 
-La transacción `ZW05` bloquea una ubicación con un motivo o la desbloquea. Exige el permiso [`locations.block`](/referencia/permisos#locations-block), que tienen el supervisor y el administrador, y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS120` bloquea una ubicación con un motivo o la desbloquea. Exige el permiso [`locations.block`](/referencia/permisos#locations-block), que tienen el supervisor y el administrador, y está en el menú en **Logística ▸ Estructura del depósito**.
 
 Una ubicación **bloqueada** no admite operaciones hasta que se desbloquea, por ejemplo mientras se repara una estantería. Ver [estados de la ubicación](/referencia/estados#location).
 

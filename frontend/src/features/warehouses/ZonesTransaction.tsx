@@ -28,7 +28,7 @@ type Screen =
   | { kind: 'list'; warehouse: WarehouseSummary }
   | { kind: 'detail'; warehouse: WarehouseSummary; mode: 'create' | 'display' | 'change'; zone?: Zone };
 
-// ZW02: zonas de un depósito (E2.12, D5). Pantalla inicial con el depósito (F8), la lista de
+// LS110: zonas de un depósito (E2.12, D5). Pantalla inicial con el depósito (F8), la lista de
 // zonas y la ficha. Las zonas de sistema (recepción, empaque y despacho) las crea el depósito:
 // se ven y cambian de nombre, pero no de tipo (DM-19).
 export function ZonesTransaction() {

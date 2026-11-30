@@ -21,7 +21,7 @@ class UpdateOwnFavoritesRequest extends FormRequest
     {
         return [
             'favorites' => ['present', 'array', 'list', 'max:'.self::MAX_FAVORITES],
-            'favorites.*' => ['required', 'string', 'distinct', 'regex:/^[A-Z][A-Z0-9_]{1,19}$/'],
+            'favorites.*' => ['required', 'string', 'distinct', 'regex:/^(?:[A-Z][A-Z0-9_]{1,19}|[A-Z][A-Z0-9_]{1,16}-\d{1,2})$/'],
         ];
     }
 

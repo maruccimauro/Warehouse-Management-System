@@ -1,10 +1,10 @@
-# Gestionar zonas (ZW02)
+# Gestionar zonas (LS110)
 
-La transacción `ZW02` mantiene las zonas de un depósito. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS110` mantiene las zonas de un depósito. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
 
 Una **zona** es un área del depósito con una función, por ejemplo almacenamiento o cuarentena. Cada ubicación pertenece a una zona.
 
-Cada acción tiene además su transacción propia: [Crear zona](./crear-zona) (`ZW21`), [Modificar zona](./modificar-zona) (`ZW22`) y [Visualizar zona](./visualizar-zona) (`ZW23`).
+Cada acción tiene además su transacción propia: [Crear zona](./crear-zona) (`LS111`), [Modificar zona](./modificar-zona) (`LS112`) y [Visualizar zona](./visualizar-zona) (`LS113`).
 
 ## Elegir el depósito {#seleccion}
 

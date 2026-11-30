@@ -1,6 +1,6 @@
-# Visualizar umbrales de ajuste (ZW37)
+# Visualizar umbrales de ajuste (MB113)
 
-La transacción `ZW37` muestra los umbrales de aprobación de ajustes de un artículo en un depósito sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Inventario**.
+La transacción `MB113` muestra los umbrales de aprobación de ajustes de un artículo en un depósito sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Inventario**.
 
 ## Pantalla inicial {#inicial}
 

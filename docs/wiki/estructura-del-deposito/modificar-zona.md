@@ -1,6 +1,6 @@
-# Modificar zona (ZW22)
+# Modificar zona (LS112)
 
-La transacción `ZW22` cambia el nombre y el tipo de una zona. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS112` cambia el nombre y el tipo de una zona. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
 
 ## Pantalla inicial {#inicial}
 

@@ -198,7 +198,7 @@ export async function fetchAllUnits(signal?: AbortSignal): Promise<Unit[]> {
   return page.items;
 }
 
-// Mantenimiento de categorías y unidades (ZW07 y ZW08, E2.23) con catalog.manage. La
+// Mantenimiento de categorías y unidades (MM100 y MM110, E2.23) con catalog.manage. La
 // profundidad y los ciclos del árbol los valida el backend (CATEGORY_HIERARCHY_TOO_DEEP y
 // CATEGORY_HIERARCHY_CYCLE); el código de la unidad no cambia después del alta.
 export const categoryNameMaxLength = 120;

@@ -19,7 +19,8 @@ export interface UserSettings {
 }
 
 // Mismo formato que el campo de comando y que el CHECK de user_favorites.
-export const transactionCodePattern = /^[A-Z][A-Z0-9_]{1,19}$/;
+// Un código de SAP o propio (MB100), o una variante con guion de uno existente (SU01-1).
+export const transactionCodePattern = /^(?:[A-Z][A-Z0-9_]{1,19}|[A-Z][A-Z0-9_]{1,16}-\d{1,2})$/;
 export const maxFavorites = 50;
 
 const parametersResponse = z.object({ data: parametersSchema }).transform((response) => response.data);

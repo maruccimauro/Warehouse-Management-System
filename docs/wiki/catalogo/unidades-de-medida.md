@@ -1,10 +1,10 @@
-# Gestionar unidades de medida (ZW08)
+# Gestionar unidades de medida (MM110)
 
-La transacción `ZW08` da de alta las unidades de medida y modifica su nombre. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM110` da de alta las unidades de medida y modifica su nombre. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
 
 Una **unidad de medida** es la unidad en que se cuentan las cantidades de un artículo, por ejemplo `UN` (unidad) o `KG` (kilogramo). Cada artículo tiene una **unidad base**, que se elige al crearlo. Las unidades no se eliminan.
 
-Cada acción tiene además su transacción propia: [Crear unidad de medida](./crear-unidad-de-medida) (`ZW81`), [Modificar unidad de medida](./modificar-unidad-de-medida) (`ZW82`) y [Visualizar unidad de medida](./visualizar-unidad-de-medida) (`ZW83`).
+Cada acción tiene además su transacción propia: [Crear unidad de medida](./crear-unidad-de-medida) (`MM111`), [Modificar unidad de medida](./modificar-unidad-de-medida) (`MM112`) y [Visualizar unidad de medida](./visualizar-unidad-de-medida) (`MM113`).
 
 ## Lista de unidades de medida {#lista}
 

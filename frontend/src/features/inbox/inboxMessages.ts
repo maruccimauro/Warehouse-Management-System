@@ -13,12 +13,12 @@ interface InboxMessageType {
 }
 
 export const inboxMessageTypes: Readonly<Record<string, InboxMessageType>> = {
-  // Asignación de un rol crítico (E3.28): abre la visualización del usuario (ZW93).
+  // Asignación de un rol crítico (E3.28): abre la visualización del usuario (SU01-50).
   'user.critical_role_assigned': {
     link: (message) => {
       const username = parameterText(message, 'username');
 
-      return username === '' ? undefined : userLink('ZW93', username);
+      return username === '' ? undefined : userLink('SU01-50', username);
     },
   },
 };

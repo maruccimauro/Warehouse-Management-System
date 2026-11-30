@@ -1,10 +1,10 @@
-# Gestionar categorías (ZW07)
+# Gestionar categorías (MM100)
 
-La transacción `ZW07` da de alta las categorías del catálogo y modifica su nombre y su lugar en la jerarquía. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM100` da de alta las categorías del catálogo y modifica su nombre y su lugar en la jerarquía. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
 
 Una **categoría** agrupa artículos afines. Las categorías forman una jerarquía de hasta 5 niveles: cada una puede depender de una **categoría superior**, y se identifica por su **ruta** desde el primer nivel, por ejemplo **Ferretería / Tornillería**. Las categorías no se eliminan.
 
-Cada acción tiene además su transacción propia: [Crear categoría](./crear-categoria) (`ZW71`), [Modificar categoría](./modificar-categoria) (`ZW72`) y [Visualizar categoría](./visualizar-categoria) (`ZW73`).
+Cada acción tiene además su transacción propia: [Crear categoría](./crear-categoria) (`MM101`), [Modificar categoría](./modificar-categoria) (`MM102`) y [Visualizar categoría](./visualizar-categoria) (`MM103`).
 
 ## Lista de categorías {#lista}
 

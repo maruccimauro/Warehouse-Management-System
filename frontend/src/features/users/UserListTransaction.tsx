@@ -25,7 +25,7 @@ const byUsername: GridSort = { columnId: 'username', desc: false };
 
 // SUIM Lista de usuarios (E2.14): pantalla de selección con usuario y nombre (valores, rangos,
 // patrón con * y exclusiones), rol, depósito asignado y estado; con F8, la grilla en modo
-// servidor. Doble clic abre la visualización (ZW93).
+// servidor. Doble clic abre la visualización (SU01-50).
 export function UserListTransaction() {
   const { t } = useTranslation('users');
   const { show } = useStatusBar();
@@ -126,7 +126,7 @@ export function UserResult({ filters, onBack, label }: { filters: Record<string,
       exportName={exportName}
       onMessage={show}
       onRowActivate={(row: User) => {
-        void navigate(userLink('ZW93', row.username));
+        void navigate(userLink('SU01-50', row.username));
       }}
       initialSort={byUsername}
     />

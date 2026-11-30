@@ -1,6 +1,6 @@
-# Crear artículo del proveedor (ZW61)
+# Crear artículo del proveedor (XK101)
 
-La transacción `ZW61` vincula un artículo del catálogo a un proveedor, con el código con que el proveedor lo identifica y su plazo de entrega. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
+La transacción `XK101` vincula un artículo del catálogo a un proveedor, con el código con que el proveedor lo identifica y su plazo de entrega. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
 
 ## Pantalla inicial {#inicial}
 

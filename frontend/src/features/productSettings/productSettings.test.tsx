@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, stubApi, testUser, userResponse } from '@/test/fakeApi';
 import { renderRoute } from '@/test/renderRoute';
 
-// Datos del artículo en un depósito (DM-21): stock mínimo (ZW04, ZW42 y ZW43) y umbrales de
-// aprobación de ajustes (ZW35, ZW36 y ZW37), separados del maestro del catálogo.
+// Datos del artículo en un depósito (DM-21): stock mínimo (MB100, MB102 y MB103) y umbrales de
+// aprobación de ajustes (MB110, MB112 y MB113), separados del maestro del catálogo.
 
 const central = { id: 1, code: 'CENTRAL', name: 'Depósito central' };
 const norte = { id: 2, code: 'NORTE', name: 'Depósito norte' };
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ZW04: gestionar stock mínimo', () => {
+describe('MB100: gestionar stock mínimo', () => {
   it('lista los artículos del depósito, abre la ficha y graba solo el stock mínimo', async () => {
     const api = stubApi({
       'GET /api/v1/auth/me': () => userResponse(supervisor),
@@ -96,7 +96,7 @@ describe('ZW04: gestionar stock mínimo', () => {
       'PUT /api/v1/products/7/warehouse-settings/1/min-stock': () => jsonResponse(200, { data: setting({ min_stock: 25 }) }),
     });
 
-    renderRoute('/t/ZW04');
+    renderRoute('/t/MB100');
     await fill('Depósito', 'central');
     await fill('SKU', 'tor*');
     await userEvent.keyboard('{F8}');
@@ -126,7 +126,7 @@ describe('ZW04: gestionar stock mínimo', () => {
       'GET /api/v1/warehouses': warehouses,
     });
 
-    renderRoute('/t/ZW04');
+    renderRoute('/t/MB100');
     await fill('Depósito', 'norte');
     await userEvent.keyboard('{F8}');
 
@@ -136,14 +136,14 @@ describe('ZW04: gestionar stock mínimo', () => {
   });
 });
 
-describe('ZW04: F4 del depósito', () => {
+describe('MB100: F4 del depósito', () => {
   it('ofrece todos los depósitos visibles con la columna Opera y rechaza el que no opera', async () => {
     stubApi({
       'GET /api/v1/auth/me': () => userResponse(supervisor),
       'GET /api/v1/warehouses': warehouses,
     });
 
-    renderRoute('/t/ZW04');
+    renderRoute('/t/MB100');
 
     const field = await screen.findByRole('textbox', { name: 'Depósito' }, { timeout: 5000 });
 
@@ -168,7 +168,7 @@ describe('ZW04: F4 del depósito', () => {
   });
 });
 
-describe('ZW36: modificar umbrales de ajuste', () => {
+describe('MB112: modificar umbrales de ajuste', () => {
   it('lee los umbrales del depósito, graba vacío como sin umbral y vuelve a la pantalla inicial', async () => {
     const api = stubApi({
       'GET /api/v1/auth/me': () => userResponse(controller),
@@ -180,7 +180,7 @@ describe('ZW36: modificar umbrales de ajuste', () => {
         jsonResponse(200, { data: setting({ warehouse_id: 2, adjustment_out_approval_threshold: 5 }) }),
     });
 
-    renderRoute('/t/ZW36');
+    renderRoute('/t/MB112');
     await fill('Depósito', 'norte');
     await fill('Artículo', 'tor-m6-30');
     await userEvent.keyboard('{F8}');
@@ -208,7 +208,7 @@ describe('ZW36: modificar umbrales de ajuste', () => {
       'GET /api/v1/warehouses': warehouses,
     });
 
-    renderRoute('/t/ZW36');
+    renderRoute('/t/MB112');
     await fill('Depósito', 'norte');
     await userEvent.keyboard('{F8}');
 
@@ -224,7 +224,7 @@ describe('ZW36: modificar umbrales de ajuste', () => {
       'GET /api/v1/products/7/warehouse-settings': () => jsonResponse(200, { data: [] }),
     });
 
-    renderRoute('/t/ZW36');
+    renderRoute('/t/MB112');
     await fill('Depósito', 'central');
     await fill('Artículo', 'tor-m6-30');
     await userEvent.keyboard('{F8}');
@@ -243,7 +243,7 @@ describe('ZW36: modificar umbrales de ajuste', () => {
       'GET /api/v1/products': () => page([]),
     });
 
-    renderRoute('/t/ZW37');
+    renderRoute('/t/MB113');
     await fill('Depósito', 'central');
     await fill('Artículo', 'nada');
     await userEvent.keyboard('{F8}');

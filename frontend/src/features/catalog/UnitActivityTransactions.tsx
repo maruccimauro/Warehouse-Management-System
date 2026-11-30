@@ -13,8 +13,8 @@ import { UnitField } from './CatalogFields';
 import { useUnits } from './catalogQueries';
 import { UnitDetail } from './UnitsTransaction';
 
-// ZW81, ZW82 y ZW83: crear, modificar y visualizar una unidad de medida, cada acción con su
-// transacción (ADR-016), además de la gestión de ZW08, con la misma ficha. Crear abre la ficha
+// MM111, MM112 y MM113: crear, modificar y visualizar una unidad de medida, cada acción con su
+// transacción (ADR-016), además de la gestión de MM110, con la misma ficha. Crear abre la ficha
 // directamente; el código repetido se informa al grabar (VALUE_ALREADY_EXISTS).
 
 export function CreateUnitTransaction() {

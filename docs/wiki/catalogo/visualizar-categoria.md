@@ -1,6 +1,6 @@
-# Visualizar categoría (ZW73)
+# Visualizar categoría (MM103)
 
-La transacción `ZW73` muestra los datos de una categoría sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM103` muestra los datos de una categoría sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Catálogo**.
 
 ## Pantalla inicial {#inicial}
 

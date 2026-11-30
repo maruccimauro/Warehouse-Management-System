@@ -20,7 +20,7 @@ type CategoryRow = Category & { path: string; parentPath: string };
 const byPath: GridSort = { columnId: 'path', desc: false };
 const exportName = 'categorias';
 
-// ZW07: categorías del catálogo (E2.23). Lista con la ruta de cada categoría desde la raíz y,
+// MM100: categorías del catálogo (E2.23). Lista con la ruta de cada categoría desde la raíz y,
 // con doble clic, la ficha en modo visualizar, con Modificar y Crear en la barra de aplicación.
 // Las categorías son pocas: la lista se lee entera y la grilla ordena y filtra en el cliente,
 // porque la ruta la arma la pantalla. Profundidad y ciclos los valida el backend (REG-016).

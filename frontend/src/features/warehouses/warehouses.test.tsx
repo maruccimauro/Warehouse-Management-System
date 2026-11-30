@@ -156,7 +156,7 @@ describe('LX03: lista de ubicaciones', () => {
   });
 });
 
-describe('ZW05 y LS02N: pantalla inicial y bloqueo', () => {
+describe('LS120 y LS02N: pantalla inicial y bloqueo', () => {
   it('bloquea una ubicación activa con motivo', async () => {
     const api = stubApi({
       'GET /api/v1/auth/me': () => userResponse(supervisor),
@@ -165,7 +165,7 @@ describe('ZW05 y LS02N: pantalla inicial y bloqueo', () => {
       'POST /api/v1/locations/5/block': () => jsonResponse(200, { data: location({ status: 'blocked', status_reason: 'Estante dañado' }) }),
     });
 
-    renderRoute('/t/ZW05');
+    renderRoute('/t/LS120');
     await fill('Depósito', 'central');
     await fill('Ubicación', 'a-01-01');
     await userEvent.keyboard('{F8}');
@@ -219,18 +219,18 @@ describe('ZW05 y LS02N: pantalla inicial y bloqueo', () => {
   });
 });
 
-describe('ZW11 a ZW23: transacciones individuales de depósitos y zonas', () => {
+describe('LS101 a LS113: transacciones individuales de depósitos y zonas', () => {
   const manager = testUser({ permissions: ['warehouses.manage', 'locations.manage'], warehouses: [central] });
   const centralDetail = { ...central, address: null, is_active: true };
 
-  it('ZW12 modifica un depósito desde su pantalla inicial y vuelve a ella al grabar', async () => {
+  it('LS102 modifica un depósito desde su pantalla inicial y vuelve a ella al grabar', async () => {
     const api = stubApi({
       'GET /api/v1/auth/me': () => userResponse(manager),
       'GET /api/v1/warehouses': () => page([centralDetail]),
       'PATCH /api/v1/warehouses/1': () => jsonResponse(200, { data: { ...centralDetail, name: 'Central norte' } }),
     });
 
-    renderRoute('/t/ZW12');
+    renderRoute('/t/LS102');
     await fill('Depósito', 'central');
     await userEvent.keyboard('{F8}');
 
@@ -252,13 +252,13 @@ describe('ZW11 a ZW23: transacciones individuales de depósitos y zonas', () => 
     expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
   });
 
-  it('ZW13 muestra el depósito en solo lectura, sin modificar ni cambiar el estado', async () => {
+  it('LS103 muestra el depósito en solo lectura, sin modificar ni cambiar el estado', async () => {
     stubApi({
       'GET /api/v1/auth/me': () => userResponse(manager),
       'GET /api/v1/warehouses': () => page([centralDetail]),
     });
 
-    renderRoute('/t/ZW13');
+    renderRoute('/t/LS103');
     await fill('Depósito', 'central');
     await userEvent.keyboard('{F8}');
 
@@ -267,13 +267,13 @@ describe('ZW11 a ZW23: transacciones individuales de depósitos y zonas', () => 
     expect(screen.queryByRole('button', { name: 'Desactivar' })).not.toBeInTheDocument();
   });
 
-  it('ZW22 abre la zona del depósito elegido', async () => {
+  it('LS112 abre la zona del depósito elegido', async () => {
     stubApi({
       'GET /api/v1/auth/me': () => userResponse(manager),
       'GET /api/v1/warehouses/1/zones': () => page(zones),
     });
 
-    renderRoute('/t/ZW22');
+    renderRoute('/t/LS112');
     await fill('Depósito', 'central');
     await fill('Zona', 'alm');
     await userEvent.keyboard('{F8}');

@@ -1,6 +1,6 @@
-# Modificar artículo del proveedor (ZW62)
+# Modificar artículo del proveedor (XK102)
 
-La transacción `ZW62` cambia el código del proveedor y el plazo de entrega de un artículo vinculado, o quita el vínculo. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
+La transacción `XK102` cambia el código del proveedor y el plazo de entrega de un artículo vinculado, o quita el vínculo. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
 
 ## Pantalla inicial {#inicial}
 

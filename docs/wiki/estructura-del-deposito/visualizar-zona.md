@@ -1,6 +1,6 @@
-# Visualizar zona (ZW23)
+# Visualizar zona (LS113)
 
-La transacción `ZW23` muestra los datos de una zona sin modificarlos. Cualquier usuario con sesión la puede abrir, para los depósitos que puede consultar, y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS113` muestra los datos de una zona sin modificarlos. Cualquier usuario con sesión la puede abrir, para los depósitos que puede consultar, y está en el menú en **Logística ▸ Estructura del depósito**.
 
 ## Pantalla inicial {#inicial}
 

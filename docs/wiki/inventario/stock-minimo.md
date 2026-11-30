@@ -1,10 +1,10 @@
-# Gestionar stock mínimo (ZW04)
+# Gestionar stock mínimo (MB100)
 
-La transacción `ZW04` mantiene el stock mínimo de los artículos en un depósito. Exige el permiso [`catalog.min_stock.manage`](/referencia/permisos#catalog-min-stock-manage), que tienen el supervisor y el administrador, y está en el menú en **Logística ▸ Inventario**.
+La transacción `MB100` mantiene el stock mínimo de los artículos en un depósito. Exige el permiso [`catalog.min_stock.manage`](/referencia/permisos#catalog-min-stock-manage), que tienen el supervisor y el administrador, y está en el menú en **Logística ▸ Inventario**.
 
 El **stock mínimo** es la cantidad de un artículo que se quiere tener siempre en un depósito. Es propio de cada depósito: un mismo artículo puede necesitar 500 unidades en un depósito central y 50 en uno chico. Lo mantiene quien opera el depósito, en los depósitos que tiene asignados.
 
-Cada acción tiene además su transacción propia: [Modificar stock mínimo](./modificar-stock-minimo) (`ZW42`) y [Visualizar stock mínimo](./visualizar-stock-minimo) (`ZW43`). No hay una transacción para crear: todo artículo del catálogo tiene stock mínimo `0` en cada depósito hasta que se le carga otro valor.
+Cada acción tiene además su transacción propia: [Modificar stock mínimo](./modificar-stock-minimo) (`MB102`) y [Visualizar stock mínimo](./visualizar-stock-minimo) (`MB103`). No hay una transacción para crear: todo artículo del catálogo tiene stock mínimo `0` en cada depósito hasta que se le carga otro valor.
 
 ## Elegir el depósito {#seleccion}
 

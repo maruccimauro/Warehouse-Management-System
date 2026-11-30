@@ -4,7 +4,7 @@ La transacción `SU01` crea, modifica y visualiza usuarios desde una sola pantal
 
 Un **usuario** es la cuenta con la que una persona ingresa al sistema. Tiene un código, sus datos, una contraseña, los roles que definen qué puede hacer y los depósitos en los que opera. Los usuarios no se eliminan: se desactivan.
 
-Cada acción tiene además su transacción propia: [Crear usuario](./crear-usuario) (`ZW91`), [Modificar usuario](./modificar-usuario) (`ZW92`) y [Visualizar usuario](./visualizar-usuario) (`ZW93`). La [Lista de usuarios](./lista-de-usuarios) (`SUIM`) muestra varios a la vez.
+Cada acción tiene además su transacción propia: [Crear usuario](./crear-usuario) (`SU01-1`), [Modificar usuario](./modificar-usuario) (`SU01-2`) y [Visualizar usuario](./visualizar-usuario) (`SU01-50`). La [Lista de usuarios](./lista-de-usuarios) (`SUIM`) muestra varios a la vez.
 
 ## Pantalla inicial {#inicial}
 

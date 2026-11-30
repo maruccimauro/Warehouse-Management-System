@@ -57,7 +57,7 @@ export function ManageUsersTransaction() {
   );
 }
 
-// ZW91 Crear usuario: la ficha vacía con el código editable. Cada grabación vuelve a una ficha
+// SU01-1 Crear usuario: la ficha vacía con el código editable. Cada grabación vuelve a una ficha
 // vacía para el alta siguiente; el código repetido se informa al grabar (VALUE_ALREADY_EXISTS).
 export function CreateUserTransaction() {
   const [round, setRound] = useState(0);
@@ -68,7 +68,7 @@ export function CreateUserTransaction() {
   return <UserDetail key={round} mode="create" user={undefined} standalone onModeChange={next} onBack={next} />;
 }
 
-// ZW92 Modificar usuario y ZW93 Visualizar usuario: pantalla inicial con el usuario y la ficha.
+// SU01-2 Modificar usuario y SU01-50 Visualizar usuario: pantalla inicial con el usuario y la ficha.
 export function ChangeUserTransaction() {
   return <UserActivity activity="change" />;
 }

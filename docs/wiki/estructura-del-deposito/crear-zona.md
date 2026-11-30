@@ -1,6 +1,6 @@
-# Crear zona (ZW21)
+# Crear zona (LS111)
 
-La transacción `ZW21` da de alta una zona en un depósito. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS111` da de alta una zona en un depósito. Exige el permiso [`locations.manage`](/referencia/permisos#locations-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
 
 ## Pantalla inicial {#inicial}
 

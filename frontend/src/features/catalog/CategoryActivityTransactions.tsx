@@ -13,9 +13,9 @@ import { CategoryField } from './CatalogFields';
 import { categoryPaths, savedCategoryPath, useCategories } from './catalogQueries';
 import { CategoryDetail } from './CategoriesTransaction';
 
-// ZW71, ZW72 y ZW73: crear, modificar y visualizar una categoría, cada acción con su
-// transacción (ADR-016), además de la gestión de ZW07, con la misma ficha. Crear abre la
-// ficha directamente, como ZW11. Modificar y visualizar piden la categoría por su ruta desde la
+// MM101, MM102 y MM103: crear, modificar y visualizar una categoría, cada acción con su
+// transacción (ADR-016), además de la gestión de MM100, con la misma ficha. Crear abre la
+// ficha directamente, como LS101. Modificar y visualizar piden la categoría por su ruta desde la
 // raíz, que la identifica aunque otra rama tenga una del mismo nombre.
 
 export function CreateCategoryTransaction() {

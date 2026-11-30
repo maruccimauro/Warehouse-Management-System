@@ -1,10 +1,10 @@
-# Gestionar depósitos (ZW01)
+# Gestionar depósitos (LS100)
 
-La transacción `ZW01` da de alta los depósitos, modifica sus datos y los activa o desactiva. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS100` da de alta los depósitos, modifica sus datos y los activa o desactiva. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
 
 Un **depósito** es un establecimiento físico con su propio stock, sus zonas y sus ubicaciones.
 
-Cada acción tiene además su transacción propia: [Crear depósito](./crear-deposito) (`ZW11`), [Modificar depósito](./modificar-deposito) (`ZW12`) y [Visualizar depósito](./visualizar-deposito) (`ZW13`).
+Cada acción tiene además su transacción propia: [Crear depósito](./crear-deposito) (`LS101`), [Modificar depósito](./modificar-deposito) (`LS102`) y [Visualizar depósito](./visualizar-deposito) (`LS103`).
 
 ## Lista de depósitos {#lista}
 

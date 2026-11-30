@@ -14,9 +14,9 @@ import { useVisibleWarehouses } from './warehouseQueries';
 import { WarehouseDetail } from './WarehousesTransaction';
 import { normalizeCode, type Warehouse } from './warehousesApi';
 
-// ZW11, ZW12 y ZW13: crear, modificar y visualizar un depósito, cada acción con su
-// transacción (ADR-016), además de la gestión con lista y ficha de ZW01. Usan la misma ficha
-// que ZW01. Crear abre la ficha directamente, como XK01: el código repetido se informa al
+// LS101, LS102 y LS103: crear, modificar y visualizar un depósito, cada acción con su
+// transacción (ADR-016), además de la gestión con lista y ficha de LS100. Usan la misma ficha
+// que LS100. Crear abre la ficha directamente, como XK01: el código repetido se informa al
 // grabar (VALUE_ALREADY_EXISTS).
 
 export function CreateWarehouseTransaction() {

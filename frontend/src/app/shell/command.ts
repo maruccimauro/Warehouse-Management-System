@@ -1,3 +1,5 @@
+import { transactionCodePattern } from '@/features/preferences/preferencesApi';
+
 // Sintaxis del campo de comando de SAP GUI (ADR-016):
 //   MIGO    abre la transacción en esta ventana
 //   /nMIGO  sale de la transacción actual y abre MIGO en esta ventana
@@ -11,7 +13,8 @@ export type Command =
   | { kind: 'open'; code: string; newWindow: boolean }
   | { kind: 'invalid'; input: string };
 
-const transactionCode = /^[A-Z][A-Z0-9_]{1,19}$/;
+// Mismo formato que los favoritos guardados (ADR-016).
+const transactionCode = transactionCodePattern;
 
 export function parseCommand(input: string): Command {
   const normalized = input.trim().toUpperCase();

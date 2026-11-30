@@ -1,6 +1,6 @@
-# Modificar unidad de medida (ZW82)
+# Modificar unidad de medida (MM112)
 
-La transacción `ZW82` cambia el nombre de una unidad de medida. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM112` cambia el nombre de una unidad de medida. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
 
 ## Pantalla inicial {#inicial}
 

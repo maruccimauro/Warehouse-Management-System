@@ -43,9 +43,9 @@ import {
 
 // Datos de un artículo en un depósito (DM-21), separados del maestro global del catálogo
 // (MM01 a MM03) porque tienen otro responsable (.claude/rules/responsabilidades-por-transaccion.md):
-//   ZW04, ZW42 y ZW43: gestionar, modificar y visualizar el stock mínimo. Lo mantiene el
+//   MB100, MB102 y MB103: gestionar, modificar y visualizar el stock mínimo. Lo mantiene el
 //     supervisor en los depósitos donde opera (catalog.min_stock.manage).
-//   ZW35, ZW36 y ZW37: gestionar, modificar y visualizar los umbrales de aprobación de ajustes.
+//   MB110, MB112 y MB113: gestionar, modificar y visualizar los umbrales de aprobación de ajustes.
 //     Son un control central (inventory.thresholds.manage), separado de quien ajusta, que
 //     mantiene el administrador o el gerente de operaciones en los depósitos donde opera.
 // No hay Crear: un artículo sin fila en el depósito ya tiene sus valores por defecto (stock
@@ -106,7 +106,7 @@ type ManagementScreen =
   | { kind: 'list'; warehouse: WarehouseSummary; filters: Record<string, ListFilterValue> }
   | { kind: 'detail'; warehouse: WarehouseSummary; filters: Record<string, ListFilterValue>; mode: Mode; row: WarehouseProductSetting };
 
-// Gestión (ZW04, ZW35): pantalla de selección con el depósito y el SKU (F8), la lista de los
+// Gestión (MB100, MB110): pantalla de selección con el depósito y el SKU (F8), la lista de los
 // artículos con su valor en el depósito y la ficha, en visualizar con Modificar en la barra.
 function SettingManagement({ kind }: { kind: SettingKind }) {
   const { t } = useTranslation('productSettings');
@@ -280,7 +280,7 @@ interface SettingEntry {
   product: string;
 }
 
-// Modificar y visualizar (ZW42 y ZW43, ZW36 y ZW37): pantalla inicial con el depósito y el
+// Modificar y visualizar (MB102 y MB103, MB112 y MB113): pantalla inicial con el depósito y el
 // artículo (F8) y la ficha; grabar o F3 vuelven a la pantalla inicial.
 function SettingActivity({ kind, activity }: { kind: SettingKind; activity: Mode }) {
   const flow = useInitialScreenFlow((next: SettingTarget): SettingEntry => ({ warehouse: next.warehouse.code, product: next.row.sku }));

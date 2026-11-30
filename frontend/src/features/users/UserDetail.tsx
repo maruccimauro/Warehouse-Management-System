@@ -90,7 +90,7 @@ interface UserDetailProps {
   onBack: () => void;
 }
 
-// Ficha del usuario (SU01, ZW91 a ZW93): datos, estado, roles, depósitos y contraseña inicial,
+// Ficha del usuario (SU01, SU01-1 a SU01-50): datos, estado, roles, depósitos y contraseña inicial,
 // grabados en una sola petición (DM-23). Al modificar, la contraseña se restablece en su propia
 // sección y se graba con la ficha (D16.1 de E3): cierra las sesiones del usuario (REG-020) y
 // el usuario debe cambiarla en su próximo ingreso (REG-021). Los mensajes del servidor (LAST_ADMINISTRATOR,

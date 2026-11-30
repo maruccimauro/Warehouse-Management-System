@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, problemResponse, stubApi, testUser, userResponse } from '@/test/fakeApi';
 import { renderRoute } from '@/test/renderRoute';
 
-// Pruebas de componente de E2.14 sobre el armazón completo: SU01, ZW91 a ZW93, SUIM y PFCG.
+// Pruebas de componente de E2.14 sobre el armazón completo: SU01, SU01-1 a SU01-50, SUIM y PFCG.
 
 const central = { id: 1, code: 'CENTRAL', name: 'Depósito central', address: null, is_active: true };
 const north = { id: 2, code: 'NORTE', name: 'Depósito norte', address: null, is_active: true };
@@ -75,14 +75,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('ZW91: crear usuario', () => {
+describe('SU01-1: crear usuario', () => {
   it('crea un usuario con código, contraseña inicial, roles y depósitos', async () => {
     const api = stubApi({
       ...baseHandlers,
       'POST /api/v1/users': () => jsonResponse(201, { data: user({ id: 9, username: 'APEREZ', password_change_required: true }) }),
     });
 
-    renderRoute('/t/ZW91');
+    renderRoute('/t/SU01-1');
     await fill('Usuario', 'aperez');
     await fill('Nombre', 'Ana Pérez');
     await fill('Email', 'aperez@wms.test');
@@ -109,7 +109,7 @@ describe('ZW91: crear usuario', () => {
   it('no graba si las contraseñas no coinciden', async () => {
     const api = stubApi(baseHandlers);
 
-    renderRoute('/t/ZW91');
+    renderRoute('/t/SU01-1');
     await fill('Usuario', 'aperez');
     await fill('Nombre', 'Ana Pérez');
     await fill('Email', 'aperez@wms.test');
@@ -163,7 +163,7 @@ describe('SU01: gestionar usuarios', () => {
   });
 });
 
-describe('ZW92: modificar usuario', () => {
+describe('SU01-2: modificar usuario', () => {
   it('restablece la contraseña en su sección y la graba con la ficha', async () => {
     const api = stubApi({
       ...baseHandlers,
@@ -171,7 +171,7 @@ describe('ZW92: modificar usuario', () => {
       'PATCH /api/v1/users/5': () => jsonResponse(200, { data: user({ password_change_required: true }) }),
     });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'jperez');
     await userEvent.keyboard('{F8}');
 
@@ -219,7 +219,7 @@ describe('ZW92: modificar usuario', () => {
       'PATCH /api/v1/users/5': () => jsonResponse(200, { data: user({ name: 'Juan P. Pérez' }) }),
     });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'jperez');
     await userEvent.keyboard('{F8}');
     await fill('Nombre', 'Juan P. Pérez');
@@ -236,7 +236,7 @@ describe('ZW92: modificar usuario', () => {
       'GET /api/v1/users': (request) => (request.query.get('filter[username][0][low]') === 'JPEREZ' ? page([user()]) : page([])),
     });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'asa21');
     await userEvent.keyboard('{F8}');
 
@@ -252,7 +252,7 @@ describe('ZW92: modificar usuario', () => {
   it('borra el error de la transacción al abrir otra desde el árbol', async () => {
     stubApi({ ...baseHandlers, 'GET /api/v1/users': () => page([]) });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'asa21');
     await userEvent.keyboard('{F8}');
 
@@ -271,7 +271,7 @@ describe('ZW92: modificar usuario', () => {
       'PATCH /api/v1/users/5': () => problemResponse(409, 'LAST_ADMINISTRATOR', { detail: 'Debe quedar al menos un administrador activo.' }),
     });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'jperez');
     await userEvent.keyboard('{F8}');
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Estado' }), 'inactive');
@@ -339,7 +339,7 @@ describe('PFCG: visualizar rol', () => {
 
 describe('E3.28: confirmación de roles críticos', () => {
   async function openChange(api: ReturnType<typeof stubApi>) {
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'jperez');
     await userEvent.keyboard('{F8}');
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Administrador' }));
@@ -403,7 +403,7 @@ describe('E3.28: confirmación de roles críticos', () => {
       'PATCH /api/v1/users/5': () => jsonResponse(200, { data: user({ roles: ['administrator'], name: 'Juan P. Pérez' }) }),
     });
 
-    renderRoute('/t/ZW92');
+    renderRoute('/t/SU01-2');
     await fill('Usuario', 'jperez');
     await userEvent.keyboard('{F8}');
     await fill('Nombre', 'Juan P. Pérez');

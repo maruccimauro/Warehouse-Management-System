@@ -16,24 +16,24 @@ export const wikiBasePath = '/docs/';
 
 const su3Page = 'datos-de-usuario/parametros-de-usuario';
 const sbwpPage = 'primeros-pasos/bandeja-de-entrada';
-const zw01Page = 'estructura-del-deposito/depositos';
-const zw02Page = 'estructura-del-deposito/zonas';
+const ls100Page = 'estructura-del-deposito/depositos';
+const ls110Page = 'estructura-del-deposito/zonas';
 const ls01nPage = 'estructura-del-deposito/crear-ubicacion';
 const ls02nPage = 'estructura-del-deposito/modificar-ubicacion';
 const ls03nPage = 'estructura-del-deposito/visualizar-ubicacion';
 const ls10Page = 'estructura-del-deposito/crear-multiples-ubicaciones';
 const lx03Page = 'estructura-del-deposito/lista-de-ubicaciones';
-const zw05Page = 'estructura-del-deposito/bloqueo-de-ubicaciones';
+const ls120Page = 'estructura-del-deposito/bloqueo-de-ubicaciones';
 const mmbePage = 'inventario/lista-de-stock';
 const mb51Page = 'inventario/lista-de-movimientos';
 const mb03Page = 'inventario/visualizar-operacion';
 const lt10Page = 'inventario/transferir-stock';
-const zw04Page = 'inventario/stock-minimo';
-const zw42Page = 'inventario/modificar-stock-minimo';
-const zw43Page = 'inventario/visualizar-stock-minimo';
-const zw35Page = 'inventario/umbrales-de-ajuste';
-const zw36Page = 'inventario/modificar-umbrales-de-ajuste';
-const zw37Page = 'inventario/visualizar-umbrales-de-ajuste';
+const mb100Page = 'inventario/stock-minimo';
+const mb102Page = 'inventario/modificar-stock-minimo';
+const mb103Page = 'inventario/visualizar-stock-minimo';
+const mb110Page = 'inventario/umbrales-de-ajuste';
+const mb112Page = 'inventario/modificar-umbrales-de-ajuste';
+const mb113Page = 'inventario/visualizar-umbrales-de-ajuste';
 const mm01Page = 'catalogo/crear-catalogo';
 const mm02Page = 'catalogo/modificar-catalogo';
 const mm03Page = 'catalogo/visualizar-catalogo';
@@ -41,28 +41,28 @@ const mm60Page = 'catalogo/lista-del-catalogo';
 const xk01Page = 'proveedores/crear-proveedor';
 const xk02Page = 'proveedores/modificar-proveedor';
 const xk03Page = 'proveedores/visualizar-proveedor';
-const zw06Page = 'proveedores/catalogo-del-proveedor';
-const zw11Page = 'estructura-del-deposito/crear-deposito';
-const zw12Page = 'estructura-del-deposito/modificar-deposito';
-const zw13Page = 'estructura-del-deposito/visualizar-deposito';
-const zw21Page = 'estructura-del-deposito/crear-zona';
-const zw22Page = 'estructura-del-deposito/modificar-zona';
-const zw23Page = 'estructura-del-deposito/visualizar-zona';
-const zw61Page = 'proveedores/crear-articulo-del-proveedor';
-const zw62Page = 'proveedores/modificar-articulo-del-proveedor';
-const zw63Page = 'proveedores/visualizar-articulo-del-proveedor';
-const zw07Page = 'catalogo/categorias';
-const zw71Page = 'catalogo/crear-categoria';
-const zw72Page = 'catalogo/modificar-categoria';
-const zw73Page = 'catalogo/visualizar-categoria';
-const zw08Page = 'catalogo/unidades-de-medida';
-const zw81Page = 'catalogo/crear-unidad-de-medida';
-const zw82Page = 'catalogo/modificar-unidad-de-medida';
-const zw83Page = 'catalogo/visualizar-unidad-de-medida';
+const xk100Page = 'proveedores/catalogo-del-proveedor';
+const ls101Page = 'estructura-del-deposito/crear-deposito';
+const ls102Page = 'estructura-del-deposito/modificar-deposito';
+const ls103Page = 'estructura-del-deposito/visualizar-deposito';
+const ls111Page = 'estructura-del-deposito/crear-zona';
+const ls112Page = 'estructura-del-deposito/modificar-zona';
+const ls113Page = 'estructura-del-deposito/visualizar-zona';
+const xk101Page = 'proveedores/crear-articulo-del-proveedor';
+const xk102Page = 'proveedores/modificar-articulo-del-proveedor';
+const xk103Page = 'proveedores/visualizar-articulo-del-proveedor';
+const mm100Page = 'catalogo/categorias';
+const mm101Page = 'catalogo/crear-categoria';
+const mm102Page = 'catalogo/modificar-categoria';
+const mm103Page = 'catalogo/visualizar-categoria';
+const mm110Page = 'catalogo/unidades-de-medida';
+const mm111Page = 'catalogo/crear-unidad-de-medida';
+const mm112Page = 'catalogo/modificar-unidad-de-medida';
+const mm113Page = 'catalogo/visualizar-unidad-de-medida';
 const su01Page = 'usuarios/usuarios';
-const zw91Page = 'usuarios/crear-usuario';
-const zw92Page = 'usuarios/modificar-usuario';
-const zw93Page = 'usuarios/visualizar-usuario';
+const su01CreatePage = 'usuarios/crear-usuario';
+const su01ChangePage = 'usuarios/modificar-usuario';
+const su01DisplayPage = 'usuarios/visualizar-usuario';
 const suimPage = 'usuarios/lista-de-usuarios';
 const pfcgPage = 'roles/visualizar-rol';
 
@@ -90,7 +90,7 @@ const productFields = [
 const minStockFields = ['warehouse', 'product', 'minStock'] as const;
 const thresholdFields = ['warehouse', 'product', 'adjustmentInThreshold', 'adjustmentOutThreshold'] as const;
 const supplierFields = ['number', 'taxId', 'name', 'status', 'email', 'phone'] as const;
-// Campos de la ficha de usuario (E2.14), incluidos desde un fragmento en SU01 y ZW91 a ZW93.
+// Campos de la ficha de usuario (E2.14), incluidos desde un fragmento en SU01 y SU01-1 a SU01-50.
 const userFields = ['username', 'name', 'email', 'status', 'passwordStatus', 'password', 'passwordRepeat', 'roles', 'warehouses'] as const;
 
 function fieldLinks<const Code extends string, const Field extends string>(code: Code, page: string, fields: readonly Field[]) {
@@ -215,24 +215,24 @@ const fixedLinks = {
   'transaction.SU3': su3Page,
   'field.SU3.locale': `${su3Page}#locale`,
   'field.SU3.lgn': `${su3Page}#lgn`,
-  'transaction.ZW01': zw01Page,
-  'transaction.ZW02': zw02Page,
+  'transaction.LS100': ls100Page,
+  'transaction.LS110': ls110Page,
   'transaction.LS01N': ls01nPage,
   'transaction.LS02N': ls02nPage,
   'transaction.LS03N': ls03nPage,
   'transaction.LS10': ls10Page,
   'transaction.LX03': lx03Page,
-  'transaction.ZW05': zw05Page,
+  'transaction.LS120': ls120Page,
   'transaction.MMBE': mmbePage,
   'transaction.MB51': mb51Page,
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
-  'transaction.ZW04': zw04Page,
-  'transaction.ZW42': zw42Page,
-  'transaction.ZW43': zw43Page,
-  'transaction.ZW35': zw35Page,
-  'transaction.ZW36': zw36Page,
-  'transaction.ZW37': zw37Page,
+  'transaction.MB100': mb100Page,
+  'transaction.MB102': mb102Page,
+  'transaction.MB103': mb103Page,
+  'transaction.MB110': mb110Page,
+  'transaction.MB112': mb112Page,
+  'transaction.MB113': mb113Page,
   'transaction.MM01': mm01Page,
   'transaction.MM02': mm02Page,
   'transaction.MM03': mm03Page,
@@ -240,32 +240,32 @@ const fixedLinks = {
   'transaction.XK01': xk01Page,
   'transaction.XK02': xk02Page,
   'transaction.XK03': xk03Page,
-  'transaction.ZW06': zw06Page,
-  'transaction.ZW11': zw11Page,
-  'transaction.ZW12': zw12Page,
-  'transaction.ZW13': zw13Page,
-  'transaction.ZW21': zw21Page,
-  'transaction.ZW22': zw22Page,
-  'transaction.ZW23': zw23Page,
-  'transaction.ZW61': zw61Page,
-  'transaction.ZW62': zw62Page,
-  'transaction.ZW63': zw63Page,
-  'transaction.ZW07': zw07Page,
-  'transaction.ZW71': zw71Page,
-  'transaction.ZW72': zw72Page,
-  'transaction.ZW73': zw73Page,
-  'transaction.ZW08': zw08Page,
-  'transaction.ZW81': zw81Page,
-  'transaction.ZW82': zw82Page,
-  'transaction.ZW83': zw83Page,
+  'transaction.XK100': xk100Page,
+  'transaction.LS101': ls101Page,
+  'transaction.LS102': ls102Page,
+  'transaction.LS103': ls103Page,
+  'transaction.LS111': ls111Page,
+  'transaction.LS112': ls112Page,
+  'transaction.LS113': ls113Page,
+  'transaction.XK101': xk101Page,
+  'transaction.XK102': xk102Page,
+  'transaction.XK103': xk103Page,
+  'transaction.MM100': mm100Page,
+  'transaction.MM101': mm101Page,
+  'transaction.MM102': mm102Page,
+  'transaction.MM103': mm103Page,
+  'transaction.MM110': mm110Page,
+  'transaction.MM111': mm111Page,
+  'transaction.MM112': mm112Page,
+  'transaction.MM113': mm113Page,
   'transaction.SU01': su01Page,
-  'transaction.ZW91': zw91Page,
-  'transaction.ZW92': zw92Page,
-  'transaction.ZW93': zw93Page,
+  'transaction.SU01-1': su01CreatePage,
+  'transaction.SU01-2': su01ChangePage,
+  'transaction.SU01-50': su01DisplayPage,
   'transaction.SUIM': suimPage,
   'transaction.PFCG': pfcgPage,
-  ...fieldLinks('ZW01', zw01Page, ['code', 'name', 'address']),
-  ...fieldLinks('ZW02', zw02Page, ['warehouse', 'code', 'name', 'type']),
+  ...fieldLinks('LS100', ls100Page, ['code', 'name', 'address']),
+  ...fieldLinks('LS110', ls110Page, ['warehouse', 'code', 'name', 'type']),
   ...fieldLinks('LS01N', ls01nPage, locationFields),
   ...fieldLinks('LS02N', ls02nPage, locationFields),
   ...fieldLinks('LS03N', ls03nPage, locationFields),
@@ -283,17 +283,17 @@ const fixedLinks = {
     'maxUnits',
   ]),
   ...fieldLinks('LX03', lx03Page, ['warehouse', 'code']),
-  ...fieldLinks('ZW05', zw05Page, ['warehouse', 'code', 'reason']),
+  ...fieldLinks('LS120', ls120Page, ['warehouse', 'code', 'reason']),
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
   ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
   ...fieldLinks('MB03', mb03Page, ['operation']),
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
-  ...fieldLinks('ZW04', zw04Page, ['sku', ...minStockFields]),
-  ...fieldLinks('ZW42', zw42Page, minStockFields),
-  ...fieldLinks('ZW43', zw43Page, minStockFields),
-  ...fieldLinks('ZW35', zw35Page, ['sku', ...thresholdFields]),
-  ...fieldLinks('ZW36', zw36Page, thresholdFields),
-  ...fieldLinks('ZW37', zw37Page, thresholdFields),
+  ...fieldLinks('MB100', mb100Page, ['sku', ...minStockFields]),
+  ...fieldLinks('MB102', mb102Page, minStockFields),
+  ...fieldLinks('MB103', mb103Page, minStockFields),
+  ...fieldLinks('MB110', mb110Page, ['sku', ...thresholdFields]),
+  ...fieldLinks('MB112', mb112Page, thresholdFields),
+  ...fieldLinks('MB113', mb113Page, thresholdFields),
   ...fieldLinks('MM01', mm01Page, productFields),
   ...fieldLinks('MM02', mm02Page, productFields),
   ...fieldLinks('MM03', mm03Page, productFields),
@@ -301,28 +301,28 @@ const fixedLinks = {
   ...fieldLinks('XK01', xk01Page, supplierFields),
   ...fieldLinks('XK02', xk02Page, ['supplier', ...supplierFields]),
   ...fieldLinks('XK03', xk03Page, ['supplier', ...supplierFields]),
-  ...fieldLinks('ZW06', zw06Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
-  ...fieldLinks('ZW11', zw11Page, ['code', 'name', 'address']),
-  ...fieldLinks('ZW12', zw12Page, ['warehouse', 'code', 'name', 'address']),
-  ...fieldLinks('ZW13', zw13Page, ['warehouse', 'code', 'name', 'address']),
-  ...fieldLinks('ZW21', zw21Page, ['warehouse', 'code', 'name', 'type']),
-  ...fieldLinks('ZW22', zw22Page, ['warehouse', 'zone', 'code', 'name', 'type']),
-  ...fieldLinks('ZW23', zw23Page, ['warehouse', 'zone', 'code', 'name', 'type']),
-  ...fieldLinks('ZW61', zw61Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
-  ...fieldLinks('ZW62', zw62Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
-  ...fieldLinks('ZW63', zw63Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
-  ...fieldLinks('ZW07', zw07Page, ['name', 'parent']),
-  ...fieldLinks('ZW71', zw71Page, ['name', 'parent']),
-  ...fieldLinks('ZW72', zw72Page, ['category', 'name', 'parent']),
-  ...fieldLinks('ZW73', zw73Page, ['category', 'name', 'parent']),
-  ...fieldLinks('ZW08', zw08Page, ['code', 'name']),
-  ...fieldLinks('ZW81', zw81Page, ['code', 'name']),
-  ...fieldLinks('ZW82', zw82Page, ['unit', 'code', 'name']),
-  ...fieldLinks('ZW83', zw83Page, ['unit', 'code', 'name']),
+  ...fieldLinks('XK100', xk100Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
+  ...fieldLinks('LS101', ls101Page, ['code', 'name', 'address']),
+  ...fieldLinks('LS102', ls102Page, ['warehouse', 'code', 'name', 'address']),
+  ...fieldLinks('LS103', ls103Page, ['warehouse', 'code', 'name', 'address']),
+  ...fieldLinks('LS111', ls111Page, ['warehouse', 'code', 'name', 'type']),
+  ...fieldLinks('LS112', ls112Page, ['warehouse', 'zone', 'code', 'name', 'type']),
+  ...fieldLinks('LS113', ls113Page, ['warehouse', 'zone', 'code', 'name', 'type']),
+  ...fieldLinks('XK101', xk101Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
+  ...fieldLinks('XK102', xk102Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
+  ...fieldLinks('XK103', xk103Page, ['supplier', 'product', 'supplierSku', 'leadTimeDays']),
+  ...fieldLinks('MM100', mm100Page, ['name', 'parent']),
+  ...fieldLinks('MM101', mm101Page, ['name', 'parent']),
+  ...fieldLinks('MM102', mm102Page, ['category', 'name', 'parent']),
+  ...fieldLinks('MM103', mm103Page, ['category', 'name', 'parent']),
+  ...fieldLinks('MM110', mm110Page, ['code', 'name']),
+  ...fieldLinks('MM111', mm111Page, ['code', 'name']),
+  ...fieldLinks('MM112', mm112Page, ['unit', 'code', 'name']),
+  ...fieldLinks('MM113', mm113Page, ['unit', 'code', 'name']),
   ...fieldLinks('SU01', su01Page, ['user', ...userFields]),
-  ...fieldLinks('ZW91', zw91Page, userFields),
-  ...fieldLinks('ZW92', zw92Page, ['user', ...userFields]),
-  ...fieldLinks('ZW93', zw93Page, ['user', ...userFields]),
+  ...fieldLinks('SU01-1', su01CreatePage, userFields),
+  ...fieldLinks('SU01-2', su01ChangePage, ['user', ...userFields]),
+  ...fieldLinks('SU01-50', su01DisplayPage, ['user', ...userFields]),
   ...fieldLinks('SUIM', suimPage, ['username', 'name', 'role', 'warehouse', 'status']),
   ...fieldLinks('PFCG', pfcgPage, ['role']),
 } as const;

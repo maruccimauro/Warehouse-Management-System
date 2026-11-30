@@ -1,6 +1,6 @@
-# Crear depósito (ZW11)
+# Crear depósito (LS101)
 
-La transacción `ZW11` da de alta un depósito. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**. La lista de todos los depósitos está en [Gestionar depósitos](./depositos).
+La transacción `LS101` da de alta un depósito. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**. La lista de todos los depósitos está en [Gestionar depósitos](./depositos).
 
 ## Crear un depósito {#crear}
 

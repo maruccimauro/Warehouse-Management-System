@@ -1,6 +1,6 @@
-# Visualizar depósito (ZW13)
+# Visualizar depósito (LS103)
 
-La transacción `ZW13` muestra los datos de un depósito sin modificarlos. Cualquier usuario con sesión la puede abrir, para los depósitos que puede consultar, y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS103` muestra los datos de un depósito sin modificarlos. Cualquier usuario con sesión la puede abrir, para los depósitos que puede consultar, y está en el menú en **Logística ▸ Estructura del depósito**.
 
 ## Pantalla inicial {#inicial}
 

@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Usuarios (SU01, ZW91 a ZW93 y SUIM): consulta con users.view; alta, edición,
+ * Usuarios (SU01, SU01-1 a SU01-50 y SUIM): consulta con users.view; alta, edición,
  * activación, roles, depósitos y reseteo de contraseña con users.manage. No
  * se borran: los documentos los referencian.
  */

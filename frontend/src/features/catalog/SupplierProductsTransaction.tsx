@@ -35,9 +35,9 @@ type Screen =
   | { kind: 'list'; supplier: Supplier }
   | { kind: 'detail'; supplier: Supplier; mode: 'create' | 'display' | 'change'; link?: ProductSupplier };
 
-// ZW06: productos del proveedor (E2.13, D5). Pantalla inicial con el proveedor (F8), la lista de
+// XK100: productos del proveedor (E2.13, D5). Pantalla inicial con el proveedor (F8), la lista de
 // productos vinculados y la ficha del vínculo, con el código que usa el proveedor y el plazo de
-// entrega. Cada acción se graba en el momento, como en ZW02; el vínculo habilita el producto en
+// entrega. Cada acción se graba en el momento, como en LS110; el vínculo habilita el producto en
 // las órdenes de compra a ese proveedor.
 export function SupplierProductsTransaction() {
   const [screen, setScreen] = useState<Screen>({ kind: 'selection' });

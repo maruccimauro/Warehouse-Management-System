@@ -1,6 +1,6 @@
-# Visualizar stock mínimo (ZW43)
+# Visualizar stock mínimo (MB103)
 
-La transacción `ZW43` muestra el stock mínimo de un artículo en un depósito sin modificarlo. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Inventario**.
+La transacción `MB103` muestra el stock mínimo de un artículo en un depósito sin modificarlo. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Inventario**.
 
 ## Pantalla inicial {#inicial}
 

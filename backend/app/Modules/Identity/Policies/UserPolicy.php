@@ -10,8 +10,8 @@ use App\Modules\Identity\Services\UserAssignments;
 use Illuminate\Auth\Access\Response;
 
 /**
- * Usuarios y roles: consulta con users.view (ZW93, SUIM, PFCG, E2.14 D3) y
- * administración con users.manage (SU01, ZW91, ZW92). users.manage también
+ * Usuarios y roles: consulta con users.view (SU01-50, SUIM, PFCG, E2.14 D3) y
+ * administración con users.manage (SU01, SU01-1, SU01-2). users.manage también
  * consulta, porque modificar exige leer la ficha.
  *
  * Contra la escalada de privilegios (REG-023, D4), como S_USER_GRP y

@@ -1,6 +1,6 @@
-# Modificar depósito (ZW12)
+# Modificar depósito (LS102)
 
-La transacción `ZW12` cambia los datos de un depósito y lo activa o desactiva. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
+La transacción `LS102` cambia los datos de un depósito y lo activa o desactiva. Exige el permiso [`warehouses.manage`](/referencia/permisos#warehouses-manage) y está en el menú en **Logística ▸ Estructura del depósito**.
 
 ## Pantalla inicial {#inicial}
 

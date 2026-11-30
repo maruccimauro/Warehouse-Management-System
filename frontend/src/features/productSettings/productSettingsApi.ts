@@ -5,8 +5,8 @@ import { listPageSchema, listPath, type ListPage, type ListParams } from '@/shar
 
 // Datos de los artículos en un depósito (DM-21), con dos responsables
 // (.claude/rules/responsabilidades-por-transaccion.md): el stock mínimo lo mantiene el
-// supervisor del depósito (catalog.min_stock.manage, ZW04) y los umbrales de aprobación de
-// ajustes son un control central (inventory.thresholds.manage, ZW35). Un artículo sin fila en
+// supervisor del depósito (catalog.min_stock.manage, MB100) y los umbrales de aprobación de
+// ajustes son un control central (inventory.thresholds.manage, MB110). Un artículo sin fila en
 // el depósito tiene los valores por defecto: stock mínimo 0 y sin umbrales.
 
 export const warehouseProductSettingSchema = z.object({

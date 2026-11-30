@@ -1,6 +1,6 @@
-# Visualizar unidad de medida (ZW83)
+# Visualizar unidad de medida (MM113)
 
-La transacción `ZW83` muestra los datos de una unidad de medida sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Catálogo**.
+La transacción `MM113` muestra los datos de una unidad de medida sin modificarlos. Cualquier usuario con sesión la puede abrir y está en el menú en **Logística ▸ Catálogo**.
 
 ## Pantalla inicial {#inicial}
 

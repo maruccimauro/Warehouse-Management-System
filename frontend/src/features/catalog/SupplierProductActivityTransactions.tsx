@@ -20,10 +20,10 @@ import {
 import { ProductField, SupplierField } from './CatalogFields';
 import { LinkDetail } from './SupplierProductsTransaction';
 
-// ZW61, ZW62 y ZW63: crear, modificar y visualizar el vínculo de un artículo con un proveedor,
-// cada acción con su transacción (ADR-016), además de la gestión con lista y ficha de ZW06.
-// Usan la misma ficha que ZW06. Crear pide solo el proveedor: la ficha pide el artículo y, al
-// grabar, verifica que exista y que no esté vinculado, como en ZW06.
+// XK101, XK102 y XK103: crear, modificar y visualizar el vínculo de un artículo con un proveedor,
+// cada acción con su transacción (ADR-016), además de la gestión con lista y ficha de XK100.
+// Usan la misma ficha que XK100. Crear pide solo el proveedor: la ficha pide el artículo y, al
+// grabar, verifica que exista y que no esté vinculado, como en XK100.
 
 interface LinkTarget {
   supplier: Supplier;

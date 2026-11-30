@@ -1,10 +1,10 @@
-# Gestionar catálogo del proveedor (ZW06)
+# Gestionar catálogo del proveedor (XK100)
 
-La transacción `ZW06` mantiene los artículos que provee cada proveedor. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
+La transacción `XK100` mantiene los artículos que provee cada proveedor. Exige el permiso [`suppliers.manage`](/referencia/permisos#suppliers-manage) y está en el menú en **Compras ▸ Proveedores**.
 
 El **vínculo** entre un artículo y un proveedor indica que ese proveedor lo vende. Una orden de compra a un proveedor solo admite artículos vinculados a él. El vínculo guarda además el código con que el proveedor identifica el artículo y su plazo de entrega.
 
-Cada acción tiene además su transacción propia: [Crear artículo del proveedor](./crear-articulo-del-proveedor) (`ZW61`), [Modificar artículo del proveedor](./modificar-articulo-del-proveedor) (`ZW62`) y [Visualizar artículo del proveedor](./visualizar-articulo-del-proveedor) (`ZW63`).
+Cada acción tiene además su transacción propia: [Crear artículo del proveedor](./crear-articulo-del-proveedor) (`XK101`), [Modificar artículo del proveedor](./modificar-articulo-del-proveedor) (`XK102`) y [Visualizar artículo del proveedor](./visualizar-articulo-del-proveedor) (`XK103`).
 
 ## Elegir el proveedor {#seleccion}
 

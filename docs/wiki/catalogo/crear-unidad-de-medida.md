@@ -1,6 +1,6 @@
-# Crear unidad de medida (ZW81)
+# Crear unidad de medida (MM111)
 
-La transacción `ZW81` da de alta una unidad de medida. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**. La lista de todas las unidades está en [Gestionar unidades de medida](./unidades-de-medida).
+La transacción `MM111` da de alta una unidad de medida. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**. La lista de todas las unidades está en [Gestionar unidades de medida](./unidades-de-medida).
 
 ## Crear una unidad de medida {#crear}
 

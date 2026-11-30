@@ -1,6 +1,6 @@
-# Modificar stock mínimo (ZW42)
+# Modificar stock mínimo (MB102)
 
-La transacción `ZW42` cambia el stock mínimo de un artículo en un depósito. Exige el permiso [`catalog.min_stock.manage`](/referencia/permisos#catalog-min-stock-manage) y está en el menú en **Logística ▸ Inventario**. Para ver o cambiar varios artículos de un depósito, use [Gestionar stock mínimo](./stock-minimo).
+La transacción `MB102` cambia el stock mínimo de un artículo en un depósito. Exige el permiso [`catalog.min_stock.manage`](/referencia/permisos#catalog-min-stock-manage) y está en el menú en **Logística ▸ Inventario**. Para ver o cambiar varios artículos de un depósito, use [Gestionar stock mínimo](./stock-minimo).
 
 ## Pantalla inicial {#inicial}
 

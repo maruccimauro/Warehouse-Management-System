@@ -162,7 +162,7 @@ function SupplierDetail({ activity, supplier, onDone }: SupplierDetailProps) {
   );
 }
 
-// Productos vinculados, de solo lectura en la visualización (D5): se mantienen en ZW06.
+// Productos vinculados, de solo lectura en la visualización (D5): se mantienen en XK100.
 function SupplierProductsReadOnly({ supplier }: { supplier: Supplier }) {
   const { t } = useTranslation('suppliers');
   const { show } = useStatusBar();
