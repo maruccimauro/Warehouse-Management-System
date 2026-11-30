@@ -87,3 +87,19 @@ Puede ingresar al sistema.
 ### Inactivo {#user-inactive}
 
 No puede ingresar ([`USER_INACTIVE`](./mensajes#user-inactive)) y sus sesiones abiertas se cierran al desactivarlo.
+
+## Bloqueo de stock {#stock-block}
+
+| Desde | Hacia | Quién lo hace |
+| - | - | - |
+| Activo | Liberado | Quien tiene [`inventory.block`](./permisos#inventory-block), al desbloquear todo lo pendiente, en una o varias veces |
+
+Un bloqueo nace activo con [Bloquear o desbloquear stock](/inventario/bloquear-o-desbloquear-stock) y queda auditado, igual que cada desbloqueo.
+
+### Activo {#stock-block-active}
+
+Le queda cantidad bloqueada: esa cantidad cuenta en el físico pero no en el disponible, y no se retira, no se transfiere ni se reserva.
+
+### Liberado {#stock-block-released}
+
+Ya se desbloqueó todo: no compromete stock. No vuelve a activarse; para apartar otra vez la mercadería se graba un bloqueo nuevo.

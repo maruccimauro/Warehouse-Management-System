@@ -16,7 +16,7 @@ Un documento que mueve stock se carga en dos pantallas, como MB1C o LT10 en SAP:
 | MB1C Cargar stock inicial | Depósito y zona, obligatorios | Artículo, cantidad y ubicación (el F4 muestra solo la zona elegida) |
 | LT10 Transferir stock | Depósito | Artículo, cantidad, ubicación de origen y de destino |
 | MB120 Ajustar stock | Depósito, dirección y motivo (un motivo por documento) | Artículo, cantidad y ubicación |
-| MB130 Bloquear o desbloquear stock | Depósito y motivo propuesto | Artículo, ubicación, cantidad, motivo y notas |
+| MB130 Bloquear o desbloquear stock | Depósito, acción (bloquear o desbloquear) y, al bloquear, motivo propuesto | Al bloquear: artículo, ubicación, cantidad, motivo y notas. Al desbloquear: los bloqueos activos del depósito, con la cantidad a desbloquear |
 
 Un dato va en uno de tres lugares, según cómo varía en el documento:
 

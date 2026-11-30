@@ -184,6 +184,18 @@ La cantidad a revertir de una posición supera su saldo: lo original menos lo qu
 
 **Qué hacer:** baje la cantidad al saldo que informa el mensaje. [Visualizar operación](/inventario/visualizar-operacion) muestra lo revertido de cada movimiento.
 
+### `STOCK_BLOCK_NOT_ACTIVE` {#stock-block-not-active}
+
+El bloqueo ya está liberado por completo: otro usuario desbloqueó lo que le quedaba. El mensaje indica el bloqueo. No se desbloquea ninguno de los bloqueos del envío.
+
+**Qué hacer:** vuelva a la pantalla inicial con <kbd>F3</kbd> y abra de nuevo los bloqueos activos con <kbd>F8</kbd>; el bloqueo liberado ya no aparece.
+
+### `STOCK_BLOCK_RELEASE_EXCEEDS_REMAINING` {#stock-block-release-exceeds-remaining}
+
+La cantidad a desbloquear supera lo que el bloqueo tiene pendiente. Puede pasar porque otro usuario desbloqueó una parte mientras tanto. El mensaje indica el bloqueo, lo pendiente y lo pedido. No se desbloquea ninguno de los bloqueos del envío.
+
+**Qué hacer:** baje la cantidad a lo pendiente que informa el mensaje.
+
 ## Mensajes de las pantallas {#mensajes-de-pantallas}
 
 La pantalla los emite al verificar lo ingresado, antes de consultar o grabar.
@@ -284,6 +296,12 @@ La operación ya está revertida por completo: ninguna posición tiene saldo par
 Se grabó en [Revertir operación](/inventario/revertir-operacion) sin escribir ninguna cantidad a revertir. No se registra nada.
 
 **Qué hacer:** escriba la cantidad en las posiciones que quiere revertir, o use **Revertir saldo completo** para completar todas con su saldo.
+
+### `NOTHING_TO_UNBLOCK` {#nothing-to-unblock}
+
+Se grabó en [Bloquear o desbloquear stock](/inventario/bloquear-o-desbloquear-stock) con la acción **Desbloquear** sin escribir ninguna cantidad a desbloquear. No se registra nada.
+
+**Qué hacer:** escriba la cantidad en los bloqueos que quiere desbloquear, o use **Desbloquear todo lo pendiente**.
 
 ### `SUPPLIER_PRODUCT_NOT_FOUND` {#supplier-product-not-found}
 

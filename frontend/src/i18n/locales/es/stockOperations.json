@@ -2,7 +2,8 @@
   "sections": {
     "header": "Cabecera",
     "items": "Posiciones",
-    "reversal": "Reversión"
+    "reversal": "Reversión",
+    "blocks": "Bloqueos activos"
   },
   "fields": {
     "warehouse": "Depósito",
@@ -18,7 +19,12 @@
     "fromLocation": "Ubicación de origen",
     "toLocation": "Ubicación de destino",
     "quantity": "Cantidad",
-    "reverseQuantity": "Cantidad a revertir"
+    "reverseQuantity": "Cantidad a revertir",
+    "action": "Acción",
+    "proposedReason": "Motivo propuesto",
+    "blockReason": "Motivo",
+    "blockNotes": "Notas",
+    "releaseQuantity": "Cantidad a desbloquear"
   },
   "items": {
     "limit": "Un documento admite hasta {{max}} posiciones."
@@ -31,7 +37,12 @@
     "quantity": "Cantidad",
     "available": "Disponible en origen",
     "location": "Ubicación",
-    "availableAtLocation": "Disponible en la ubicación"
+    "availableAtLocation": "Disponible en la ubicación",
+    "reason": "Motivo",
+    "notes": "Notas",
+    "block": "Bloqueo",
+    "unblocks": "Se desbloquea",
+    "remainsBlocked": "Queda bloqueado"
   },
   "confirm": {
     "post": "Contabilizar",
@@ -102,5 +113,42 @@
     "summaryRemaining": "Saldo que queda",
     "cancelled": "No se contabilizó la reversión.",
     "failed": "No fue posible contabilizar la reversión."
+  },
+  "block": {
+    "actions": {
+      "block": "Bloquear",
+      "unblock": "Desbloquear"
+    },
+    "reasons": {
+      "quarantine": "Cuarentena",
+      "damage_review": "Revisión de daño",
+      "quality_hold": "Retención de calidad",
+      "other": "Otro"
+    },
+    "selectAction": "Seleccione la acción",
+    "selectReason": "Seleccione el motivo",
+    "toolbar": "Acciones del bloqueo",
+    "hint": "Una fila por cantidad a bloquear, con su motivo; con el motivo Otro, las notas son obligatorias. Para quitar una posición, vacíe artículo, ubicación y cantidad: las filas vacías no se bloquean.",
+    "unblockHint": "Escriba la cantidad a desbloquear en cada bloqueo; un bloqueo sin cantidad no cambia. Desbloquear todo lo pendiente completa cada bloqueo con lo pendiente.",
+    "fillPending": "Desbloquear todo lo pendiente",
+    "noActiveBlocks": "El depósito no tiene bloqueos activos.",
+    "notesRequired": "Con el motivo Otro, las notas explican el bloqueo.",
+    "notesTooLong": "Las notas admiten hasta {{max}} caracteres.",
+    "blockPrefix": "Bloqueo {{block}}: {{text}}",
+    "exceedsPending": "Desbloquea {{quantity}} y el bloqueo tiene {{pending}} pendientes.",
+    "nothingToUnblock": "No se ingresó ninguna cantidad para desbloquear: escriba la cantidad en los bloqueos que quiere desbloquear o use Desbloquear todo lo pendiente.",
+    "confirmTitle": "Bloquear stock",
+    "confirm_one": "Se bloquea {{count}} posición en el depósito {{warehouse}}. El stock bloqueado no se mueve: sale del disponible hasta que se desbloquea.",
+    "confirm_other": "Se bloquean {{count}} posiciones en el depósito {{warehouse}}. El stock bloqueado no se mueve: sale del disponible hasta que se desbloquea.",
+    "unblockConfirmTitle": "Desbloquear stock",
+    "unblockConfirm_one": "Se desbloquea stock de {{count}} bloqueo en el depósito {{warehouse}}: vuelve al disponible.",
+    "unblockConfirm_other": "Se desbloquea stock de {{count}} bloqueos en el depósito {{warehouse}}: vuelve al disponible.",
+    "blocked_one": "Bloqueo {{numbers}} grabado.",
+    "blocked_other": "Bloqueos {{numbers}} grabados.",
+    "unblocked_one": "Se desbloqueó stock del bloqueo {{numbers}}.",
+    "unblocked_other": "Se desbloqueó stock de los bloqueos {{numbers}}.",
+    "cancelled": "No se bloqueó stock.",
+    "unblockCancelled": "No se desbloqueó stock.",
+    "failed": "No fue posible grabar el bloqueo."
   }
 }

@@ -13,18 +13,22 @@ export interface SummaryItem {
   quantity: number;
   // Disponible informativo (en el origen de una salida); el servidor lo vuelve a controlar.
   available?: number;
+  // Textos de las columnas propias de la transacción (extraHeaders), en su orden.
+  extra?: readonly string[];
 }
 
 interface StockSummaryTableProps {
   items: readonly SummaryItem[];
   locationHeaders: readonly string[];
   availableHeader?: string | undefined;
+  // Columnas propias de la transacción, al final (el motivo y las notas de un bloqueo).
+  extraHeaders?: readonly string[];
   unitCode: (product: Product) => string;
 }
 
 // Resumen previo a contabilizar: cada posición con sus ubicaciones y, si corresponde, el
 // disponible, marcado en rojo cuando no alcanza.
-export function StockSummaryTable({ items, locationHeaders, availableHeader, unitCode }: StockSummaryTableProps): ReactNode {
+export function StockSummaryTable({ items, locationHeaders, availableHeader, extraHeaders = [], unitCode }: StockSummaryTableProps): ReactNode {
   const { t } = useTranslation('stockOperations');
 
   return (
@@ -44,6 +48,11 @@ export function StockSummaryTable({ items, locationHeaders, availableHeader, uni
               {availableHeader}
             </th>
           )}
+          {extraHeaders.map((header) => (
+            <th key={header} scope="col" className={cellClass}>
+              {header}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -66,6 +75,11 @@ export function StockSummaryTable({ items, locationHeaders, availableHeader, uni
                 {formatNumber(item.available ?? 0)} {unitCode(item.product)}
               </td>
             )}
+            {(item.extra ?? []).map((text, column) => (
+              <td key={`extra-${String(column)}`} className={cellClass}>
+                {text}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>

@@ -31,6 +31,7 @@ const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
 const mb1cPage = 'inventario/cargar-stock-inicial';
 const mbstPage = 'inventario/revertir-operacion';
+const mb130Page = 'inventario/bloquear-o-desbloquear-stock';
 const mb100Page = 'inventario/stock-minimo';
 const mb102Page = 'inventario/modificar-stock-minimo';
 const mb103Page = 'inventario/visualizar-stock-minimo';
@@ -171,6 +172,10 @@ const documentedMessageCodes = [
   'OPERATION_FULLY_REVERSED',
   'REVERSAL_EXCEEDS_REMAINING',
   'NOTHING_TO_REVERSE',
+  // Bloquear o desbloquear stock (E3.20).
+  'STOCK_BLOCK_NOT_ACTIVE',
+  'STOCK_BLOCK_RELEASE_EXCEEDS_REMAINING',
+  'NOTHING_TO_UNBLOCK',
 ] as const;
 
 // Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
@@ -183,6 +188,7 @@ const documentedStates = {
   product: ['active', 'discontinued', 'blocked'],
   supplier: ['active', 'inactive'],
   user: ['active', 'inactive'],
+  stockBlock: ['active', 'released'],
 } as const;
 
 const documentedPermissions = [
@@ -198,6 +204,7 @@ const documentedPermissions = [
   'inventory.initial_load',
   'inventory.transfer',
   'inventory.reverse',
+  'inventory.block',
   'suppliers.manage',
   'users.view',
   'users.manage',
@@ -241,6 +248,7 @@ const fixedLinks = {
   'transaction.MB120': mb120Page,
   'transaction.MB1C': mb1cPage,
   'transaction.MBST': mbstPage,
+  'transaction.MB130': mb130Page,
   'transaction.MB100': mb100Page,
   'transaction.MB102': mb102Page,
   'transaction.MB103': mb103Page,
@@ -309,6 +317,7 @@ const fixedLinks = {
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'zone', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MBST', mbstPage, ['operation', 'reason', 'reverseQuantity']),
+  ...fieldLinks('MB130', mb130Page, ['warehouse', 'action', 'proposedReason', 'sku', 'location', 'quantity', 'blockReason', 'blockNotes', 'releaseQuantity']),
   ...fieldLinks('MB100', mb100Page, ['sku', ...minStockFields]),
   ...fieldLinks('MB102', mb102Page, minStockFields),
   ...fieldLinks('MB103', mb103Page, minStockFields),
@@ -365,7 +374,7 @@ export const helpLinks: Readonly<Record<HelpKey, string>> = {
   ) as Record<`message.${DocumentedMessageCode}`, string>),
   ...(Object.fromEntries(
     Object.entries(documentedStates).flatMap(([entity, states]) =>
-      states.map((state) => [`state.${entity}.${state}`, `referencia/estados#${entity}-${state}`]),
+      states.map((state) => [`state.${entity}.${state}`, `referencia/estados#${anchor(entity)}-${anchor(state)}`]),
     ),
   ) as Record<DocumentedStateKey, string>),
   ...(Object.fromEntries(

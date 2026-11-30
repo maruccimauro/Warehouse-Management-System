@@ -68,6 +68,10 @@ Mover stock entre ubicaciones de un depósito donde el usuario opera, con [Trans
 
 Ajustar el stock con un motivo en los depósitos donde el usuario opera, con [Ajustar stock](/inventario/ajustar-stock) y los movimientos [551](./movimientos#mov-551), [711](./movimientos#mov-711) y [712](./movimientos#mov-712). Una posición que supera el umbral de aprobación de su artículo espera la aprobación de otro usuario. Lo tienen el Administrador y el Supervisor.
 
+### `inventory.block` {#inventory-block}
+
+Bloquear stock en cuarentena y desbloquearlo en los depósitos donde el usuario opera, con [Bloquear o desbloquear stock](/inventario/bloquear-o-desbloquear-stock). Lo tienen el Administrador y el Supervisor.
+
 ### `inventory.reverse` {#inventory-reverse}
 
 Revertir, por posición y por cantidad, una transferencia, un ajuste o una carga inicial en los depósitos donde el usuario opera, con [Revertir operación](/inventario/revertir-operacion). Lo tienen el Administrador y el Supervisor.

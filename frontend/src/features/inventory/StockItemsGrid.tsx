@@ -18,7 +18,7 @@ type DynamicT = (key: string, options?: Record<string, unknown>) => string;
 
 // Fila de la grilla: la posición del documento con su número, si se puede editar y el artículo
 // leído para mostrar descripción y unidad.
-interface GridItem<L extends string> {
+export interface GridItem<L extends string> {
   row: ItemRow<L>;
   index: number;
   enabled: boolean;
@@ -35,7 +35,12 @@ interface StockItemsGridProps<L extends string> {
   hint: string;
   cellId: (key: number, field: ItemField<L>) => string;
   onChange: (key: number, field: ItemField<L>, value: string) => void;
+  // Columnas propias de la transacción, después de la unidad (el motivo y las notas de cada
+  // posición de un bloqueo). Tienen que ser estables (useMemo).
+  extraColumns?: readonly FieldColumnSpec<GridItem<L>>[];
 }
+
+const noExtraColumns: readonly never[] = [];
 
 // Espera antes de leer el artículo escrito, para no consultar el catálogo en cada tecla.
 const productLookupDelay = 300;
@@ -49,7 +54,16 @@ const exportName = 'posiciones';
 // habilita al completar la anterior. Descripción y UM salen del artículo y no se editan. Cada
 // control se nombra con su columna y su posición, y F1 abre la ayuda de la columna
 // (data-help-field con el nombre del campo de la transacción).
-export function StockItemsGrid<L extends string>({ rows, invalidRow, locationFields, locked, hint, cellId, onChange }: StockItemsGridProps<L>) {
+export function StockItemsGrid<L extends string>({
+  rows,
+  invalidRow,
+  locationFields,
+  locked,
+  hint,
+  cellId,
+  onChange,
+  extraColumns = noExtraColumns,
+}: StockItemsGridProps<L>) {
   const { t } = useTranslation('stockOperations');
   const label = t as unknown as DynamicT;
   const { show } = useStatusBar();
@@ -139,8 +153,9 @@ export function StockItemsGrid<L extends string>({ rows, invalidRow, locationFie
         },
       },
       { field: baseUomField, value: (item) => item.unit, overrides: { header: headerOf('baseUom') } },
+      ...extraColumns,
     ];
-  }, [label, locationFields, cellId, invalidRow, locked, show, onChange]);
+  }, [label, locationFields, cellId, invalidRow, locked, show, onChange, extraColumns]);
   const columns = useFieldColumns(specs);
   const full = rows.length >= maxDocumentItems;
 

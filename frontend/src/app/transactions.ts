@@ -179,6 +179,13 @@ export const transactions: readonly TransactionDefinition[] = [
     component: lazy(() => import('@/features/inventory/AdjustStockTransaction').then((module) => ({ default: module.AdjustStockTransaction }))),
   },
   {
+    code: 'MB130',
+    titleKey: 'titles.MB130',
+    permission: 'inventory.block',
+    helpKey: 'transaction.MB130',
+    component: lazy(() => import('@/features/inventory/BlockStockTransaction').then((module) => ({ default: module.BlockStockTransaction }))),
+  },
+  {
     code: 'MBST',
     titleKey: 'titles.MBST',
     permission: 'inventory.reverse',
@@ -482,6 +489,7 @@ export const menuTree: readonly MenuNode[] = [
           { kind: 'transaction', code: 'MB120' },
           { kind: 'transaction', code: 'MB1C' },
           { kind: 'transaction', code: 'MBST' },
+          { kind: 'transaction', code: 'MB130' },
           { kind: 'transaction', code: 'MB100' },
           { kind: 'transaction', code: 'MB102' },
           { kind: 'transaction', code: 'MB103' },

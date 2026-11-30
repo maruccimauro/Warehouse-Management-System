@@ -173,5 +173,33 @@
   "reverseQuantity": {
     "label": "Cantidad a revertir",
     "column": "Cantidad a revertir"
+  },
+  "block": {
+    "label": "Bloqueo",
+    "column": "Bloqueo"
+  },
+  "blockReason": {
+    "label": "Motivo",
+    "column": "Motivo"
+  },
+  "blockNotes": {
+    "label": "Notas",
+    "column": "Notas"
+  },
+  "released": {
+    "label": "Desbloqueado",
+    "column": "Desbloqueado"
+  },
+  "pending": {
+    "label": "Pendiente",
+    "column": "Pendiente"
+  },
+  "releaseQuantity": {
+    "label": "Cantidad a desbloquear",
+    "column": "Cantidad a desbloquear"
+  },
+  "blockedAt": {
+    "label": "Fecha del bloqueo",
+    "column": "Fecha del bloqueo"
   }
 }

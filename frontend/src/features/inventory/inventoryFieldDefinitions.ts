@@ -26,3 +26,14 @@ export const originalField: FieldDefinition = { id: 'original', type: 'number', 
 export const reversedField: FieldDefinition = { id: 'reversed', type: 'number', summable: true };
 export const netField: FieldDefinition = { id: 'net', type: 'number', summable: true };
 export const reverseQuantityField: FieldDefinition = { id: 'reverseQuantity', type: 'number' };
+
+// Bloqueo de stock (MB130): el número del bloqueo, su motivo (con su texto), sus notas, lo
+// bloqueado (blockedField), lo ya desbloqueado y lo pendiente, que se suman, y la cantidad a
+// desbloquear, que no. La fecha se busca y se muestra con la hora.
+export const blockField: FieldDefinition = { id: 'block' };
+export const blockReasonField: FieldDefinition = { id: 'blockReason' };
+export const blockNotesField: FieldDefinition = { id: 'blockNotes' };
+export const releasedField: FieldDefinition = { id: 'released', type: 'number', summable: true };
+export const pendingField: FieldDefinition = { id: 'pending', type: 'number', summable: true };
+export const releaseQuantityField: FieldDefinition = { id: 'releaseQuantity', type: 'number' };
+export const blockedAtField: FieldDefinition = { id: 'blockedAt', type: 'datetime' };

@@ -8,7 +8,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
-| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos), [Reversión por posición y cantidad](#reversion) |
+| [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos), [Reversión por posición y cantidad](#reversion), [Stock en cuarentena](#stock-en-cuarentena) |
 | [Controles de inventario](#controles-de-inventario) | [Motivos de un ajuste](#motivos-de-ajuste), [Ajustes que esperan aprobación](#ajuste-con-aprobacion), [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
@@ -148,6 +148,16 @@ Una operación registrada por error se corrige con una reversión, que es otra o
 **Mensajes:** [`REVERSAL_EXCEEDS_REMAINING`](./mensajes#reversal-exceeds-remaining), [`OPERATION_NOT_REVERSIBLE`](./mensajes#operation-not-reversible), [`OPERATION_FULLY_REVERSED`](./mensajes#operation-fully-reversed) e [`INSUFFICIENT_STOCK`](./mensajes#insufficient-stock).
 
 **Dónde se ve:** en [Revertir operación](/inventario/revertir-operacion) y en [Visualizar operación](/inventario/visualizar-operacion), que muestra original, revertido y vigente por movimiento.
+
+### Stock en cuarentena {#stock-en-cuarentena}
+
+Un bloqueo de stock aparta una cantidad del disponible de una existencia, con un motivo, sin moverla: la mercadería sigue en su ubicación y cuenta en el físico, pero no se retira, no se transfiere ni se reserva hasta que se desbloquea. Solo se bloquea lo disponible. Con el motivo Otro, las notas son obligatorias. Bloquear y desbloquear no generan movimientos en el libro y no dependen del estado de la ubicación ni del artículo, porque no mueven stock; varios bloqueos o desbloqueos juntos se graban todos o ninguno.
+
+**Por qué:** la mercadería dudosa (humedad, un golpe, un control de calidad pendiente) no se puede despachar ni usar, pero tampoco desapareció; apartarla sin moverla la deja a la vista y fuera del disponible hasta que se decide qué hacer.
+
+**Mensajes:** [`INSUFFICIENT_STOCK`](./mensajes#insufficient-stock), [`RESERVED_STOCK_NOT_AVAILABLE`](./mensajes#reserved-stock-not-available), [`STOCK_BLOCK_NOT_ACTIVE`](./mensajes#stock-block-not-active) y [`STOCK_BLOCK_RELEASE_EXCEEDS_REMAINING`](./mensajes#stock-block-release-exceeds-remaining).
+
+**Dónde se ve:** en [Bloquear o desbloquear stock](/inventario/bloquear-o-desbloquear-stock) y en la columna **Bloqueado** de la [Lista de stock](/inventario/lista-de-stock).
 
 ## Controles de inventario {#controles-de-inventario}
 

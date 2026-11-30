@@ -51,7 +51,7 @@ La [lista](/primeros-pasos/listas) muestra una fila por existencia:
 | **Depósito**, **SKU**, **Nombre**, **Ubicación**, **Zona** | Dónde está y qué artículo es |
 | **Físico** | La cantidad que está en la ubicación |
 | **Reservado** | La parte del físico comprometida para un pedido |
-| **Bloqueado** | La parte del físico en cuarentena, que no se puede usar |
+| **Bloqueado** | La parte del físico en cuarentena, que no se puede usar. Se bloquea y se desbloquea con [Bloquear o desbloquear stock](./bloquear-o-desbloquear-stock) |
 | **Disponible** | Lo que se puede usar: físico menos reservado menos bloqueado |
 | **Unidad base** | La unidad de medida de todas las cantidades de la fila |
 | **Último movimiento** | Fecha y hora del último movimiento de la existencia |

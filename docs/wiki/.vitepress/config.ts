@@ -90,6 +90,7 @@ export default defineConfig({
               { text: 'Ajustar stock (MB120)', link: '/inventario/ajustar-stock' },
               { text: 'Cargar stock inicial (MB1C)', link: '/inventario/cargar-stock-inicial' },
               { text: 'Revertir operación (MBST)', link: '/inventario/revertir-operacion' },
+              { text: 'Bloquear o desbloquear stock (MB130)', link: '/inventario/bloquear-o-desbloquear-stock' },
               { text: 'Gestionar stock mínimo (MB100)', link: '/inventario/stock-minimo' },
               { text: 'Modificar stock mínimo (MB102)', link: '/inventario/modificar-stock-minimo' },
               { text: 'Visualizar stock mínimo (MB103)', link: '/inventario/visualizar-stock-minimo' },
