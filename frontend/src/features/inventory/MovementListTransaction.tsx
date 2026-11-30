@@ -4,23 +4,32 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import { useScreenContext } from '@/app/shell/useScreenContext';
-import { normalizeSku } from '@/features/catalog/catalogApi';
-import { normalizeUsername } from '@/features/users/usersApi';
+import { baseUomField, productNameField, skuField } from '@/features/catalog/catalogFieldDefinitions';
+import { userField } from '@/features/users/userFieldDefinitions';
 import { useDefaultWarehouse } from '@/features/warehouses/useDefaultWarehouse';
-import { VisibleWarehouseField } from '@/features/warehouses/WarehouseField';
-import { normalizeCode } from '@/features/warehouses/warehousesApi';
+import { locationField, warehouseField } from '@/features/warehouses/warehouseFieldDefinitions';
 import type { ListFilterValue, SelectOption } from '@/shared/api/listing';
+import { selectionField, sortableBy, unfiltered, useFieldColumns, useFieldsTranslation, type FieldColumnSpec } from '@/shared/fields/fieldDefinition';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
-import type { GridColumn, GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
+import type { GridSort, GridSource } from '@/shared/ui/grid/gridTypes';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { selectionFilters } from '@/shared/ui/selection/selection';
 import type { SelectionField, SelectionValues } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
+import {
+  balanceAfterField,
+  itemField,
+  movementCodeField,
+  movementNameField,
+  operationField,
+  postedAtField,
+  quantityField,
+} from './inventoryFieldDefinitions';
 import { MovementCode } from './MovementCode';
 import { fetchMovements, ledgerLinkParams, ledgerQueryKey, operationLink, type Movement } from './movementApi';
 
-const newestFirst: GridSort = { columnId: 'created_at', desc: true };
+const newestFirst: GridSort = { columnId: 'postedAt', desc: true };
 
 function single(value: string | null): SelectOption[] {
   return value === null || value === '' ? [] : [{ sign: 'I', option: 'EQ', low: value }];
@@ -30,9 +39,11 @@ function single(value: string | null): SelectOption[] {
 // código de movimiento, usuario y fecha (rango con calendario, D6); el depósito parte del
 // parámetro LGN. Con F8, la grilla en modo cursor sobre el libro (D5): del más reciente al más
 // antiguo, sin total, dentro del alcance de consulta (REG-005). Doble clic o Enter en una línea
-// abre su operación en MB03. MMBE la abre con depósito, SKU y ubicación de una existencia.
+// abre su operación en MB03. MMBE la abre con depósito, SKU y ubicación de una existencia. Los
+// campos y las columnas salen del diccionario: SKU, ubicación y usuario llevan su F4, y la
+// ubicación se filtra por los depósitos de la selección.
 export function MovementListTransaction() {
-  const { t } = useTranslation('ledger');
+  const tFields = useFieldsTranslation();
   const { show } = useStatusBar();
   const defaultWarehouse = useDefaultWarehouse();
   const [searchParams] = useSearchParams();
@@ -41,14 +52,14 @@ export function MovementListTransaction() {
 
   const fields = useMemo(
     (): SelectionField[] => [
-      { kind: 'selectOptions', id: 'warehouse', field: 'warehouse_code', label: t('fields.warehouse'), as: VisibleWarehouseField },
-      { kind: 'selectOptions', id: 'sku', label: t('fields.sku'), normalize: normalizeSku },
-      { kind: 'selectOptions', id: 'location', field: 'location_code', label: t('fields.location'), normalize: normalizeCode },
-      { kind: 'selectOptions', id: 'movementCode', field: 'movement_code', label: t('fields.movementCode'), type: 'integer' },
-      { kind: 'selectOptions', id: 'user', field: 'username', label: t('fields.user'), normalize: normalizeUsername },
-      { kind: 'selectOptions', id: 'date', field: 'created_at', label: t('fields.date'), type: 'date' },
+      selectionField(warehouseField, tFields, { kind: 'selectOptions', filter: 'warehouse_code' }),
+      selectionField(skuField, tFields, { kind: 'selectOptions' }),
+      selectionField(locationField, tFields, { kind: 'selectOptions', filter: 'location_code' }),
+      selectionField(movementCodeField, tFields, { kind: 'selectOptions', filter: 'movement_code', type: 'integer' }),
+      selectionField(userField, tFields, { kind: 'selectOptions', filter: 'username' }),
+      selectionField(postedAtField, tFields, { kind: 'selectOptions', filter: 'created_at', type: 'date' }),
     ],
-    [t],
+    [tFields],
   );
 
   // Abierta desde una existencia (MMBE): los criterios llegan en la URL y reemplazan al LGN.
@@ -105,6 +116,27 @@ function MovementSelection({ selection, onExecute }: { selection: ReturnType<typ
   );
 }
 
+// Los criterios se acotan en la pantalla de selección; el libro ordena solo por fecha.
+const movementColumns: readonly FieldColumnSpec<Movement>[] = [
+  { field: postedAtField, value: (row) => row.created_at, overrides: sortableBy('created_at') },
+  { field: warehouseField, value: (row) => row.warehouse_code, overrides: unfiltered },
+  { field: operationField, value: (row) => row.operation_number, overrides: unfiltered },
+  { field: itemField, value: (row) => row.item_number, overrides: unfiltered },
+  {
+    field: movementCodeField,
+    value: (row) => row.movement_code,
+    overrides: { format: (value) => String(value), cell: (row) => <MovementCode code={row.movement_code} />, filter: false },
+  },
+  { field: movementNameField, value: (row) => row.movement_name, overrides: unfiltered },
+  { field: skuField, value: (row) => row.sku, overrides: unfiltered },
+  { field: productNameField, value: (row) => row.product_name, overrides: unfiltered },
+  { field: locationField, value: (row) => row.location_code, overrides: unfiltered },
+  { field: quantityField, value: (row) => row.delta, overrides: unfiltered },
+  { field: baseUomField, value: (row) => row.base_uom_code, overrides: unfiltered },
+  { field: balanceAfterField, value: (row) => row.balance_after, overrides: unfiltered },
+  { field: userField, value: (row) => row.performed_by_username, overrides: unfiltered },
+];
+
 function MovementResult({ filters, onBack }: { filters: Record<string, ListFilterValue>; onBack: () => void }) {
   const { t } = useTranslation('ledger');
   const { show } = useStatusBar();
@@ -112,39 +144,7 @@ function MovementResult({ filters, onBack }: { filters: Record<string, ListFilte
 
   useTransactionActions({ back: onBack });
 
-  // Los criterios se acotan en la pantalla de selección; el libro ordena solo por fecha.
-  const columns = useMemo(
-    (): GridColumn<Movement>[] => [
-      {
-        id: 'created_at',
-        header: t('fields.createdAt'),
-        value: (row) => row.created_at,
-        type: 'datetime',
-        sortable: true,
-        filter: false,
-      },
-      { id: 'warehouse_code', header: t('fields.warehouse'), value: (row) => row.warehouse_code, filter: false },
-      { id: 'operation_number', header: t('fields.operation'), value: (row) => row.operation_number, filter: false },
-      { id: 'item_number', header: t('fields.item'), value: (row) => row.item_number, type: 'number', filter: false },
-      {
-        id: 'movement_code',
-        header: t('fields.movementCodeShort'),
-        value: (row) => row.movement_code,
-        format: (value) => String(value),
-        cell: (row) => <MovementCode code={row.movement_code} />,
-        filter: false,
-      },
-      { id: 'movement_name', header: t('fields.movementName'), value: (row) => row.movement_name, filter: false },
-      { id: 'sku', header: t('fields.sku'), value: (row) => row.sku, filter: false },
-      { id: 'product_name', header: t('fields.productName'), value: (row) => row.product_name, filter: false },
-      { id: 'location_code', header: t('fields.location'), value: (row) => row.location_code, filter: false },
-      { id: 'delta', header: t('fields.quantity'), value: (row) => row.delta, type: 'number', filter: false },
-      { id: 'base_uom_code', header: t('fields.baseUom'), value: (row) => row.base_uom_code, filter: false },
-      { id: 'balance_after', header: t('fields.balanceAfter'), value: (row) => row.balance_after, type: 'number', filter: false },
-      { id: 'performed_by_username', header: t('fields.user'), value: (row) => row.performed_by_username, filter: false },
-    ],
-    [t],
-  );
+  const columns = useFieldColumns(movementColumns);
 
   const source = useMemo(
     (): GridSource<Movement> => ({

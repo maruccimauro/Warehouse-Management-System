@@ -16,11 +16,11 @@ Un depósito que el usuario no puede consultar no devuelve filas, igual que uno 
 
 ### SKU {#sku}
 
-Restringe los artículos por SKU con un valor, un rango, varios valores o un [patrón](/primeros-pasos/pantallas-de-seleccion#patrones) con `*`: `TOR*` son los artículos que empiezan con `TOR`.
+Restringe los artículos por SKU con un valor, un rango, varios valores o un [patrón](/primeros-pasos/pantallas-de-seleccion#patrones) con `*`: `TOR*` son los artículos que empiezan con `TOR`. La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) busca en el catálogo por SKU, nombre o código de barras.
 
 ### Ubicación {#location}
 
-Restringe las ubicaciones por código, con los mismos criterios que el SKU: `A-01*` son las ubicaciones que empiezan con `A-01` en cada depósito elegido.
+Restringe las ubicaciones por código, con los mismos criterios que el SKU: `A-01*` son las ubicaciones que empiezan con `A-01` en cada depósito elegido. La ayuda de búsqueda (<kbd>F4</kbd>) muestra depósito, zona, ubicación y estado, y ofrece solo las ubicaciones de los depósitos escritos en la selección; sin depósito, las de todos.
 
 ### Código de movimiento {#movement-code}
 
@@ -28,7 +28,7 @@ Restringe por [código de movimiento](/referencia/movimientos), el número de tr
 
 ### Usuario {#user}
 
-Restringe por el código del usuario que registró la operación del movimiento, con un valor, un rango, varios valores o un patrón con `*`.
+Restringe por el código del usuario que registró la operación del movimiento, con un valor, un rango, varios valores o un patrón con `*`. La ayuda de búsqueda (<kbd>F4</kbd>) busca usuarios por código, nombre o email.
 
 ### Fecha {#date}
 

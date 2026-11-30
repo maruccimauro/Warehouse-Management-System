@@ -68,5 +68,37 @@
   "lastMovement": {
     "label": "Último movimiento",
     "column": "Último movimiento"
+  },
+  "postedAt": {
+    "label": "Fecha",
+    "column": "Fecha y hora"
+  },
+  "operation": {
+    "label": "Operación",
+    "column": "Operación"
+  },
+  "item": {
+    "label": "Posición",
+    "column": "Posición"
+  },
+  "movementCode": {
+    "label": "Código de movimiento",
+    "column": "Código"
+  },
+  "movementName": {
+    "label": "Texto",
+    "column": "Texto"
+  },
+  "quantity": {
+    "label": "Cantidad",
+    "column": "Cantidad"
+  },
+  "balanceAfter": {
+    "label": "Saldo",
+    "column": "Saldo"
+  },
+  "user": {
+    "label": "Usuario",
+    "column": "Usuario"
   }
 }

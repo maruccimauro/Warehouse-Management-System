@@ -290,7 +290,9 @@ const fixedLinks = {
   ...fieldLinks('LX03', lx03Page, ['warehouse', 'code']),
   ...fieldLinks('LS120', ls120Page, ['warehouse', 'code', 'reason']),
   ...fieldLinks('MMBE', mmbePage, ['warehouse', 'sku', 'barcode', 'location', 'zone', 'category']),
-  ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
+  ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user']),
+  // La fecha toma el id del diccionario (postedAt); el ancla de la wiki no cambia.
+  'field.MB51.postedAt': `${mb51Page}#date`,
   ...fieldLinks('MB03', mb03Page, ['operation']),
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),

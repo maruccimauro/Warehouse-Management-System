@@ -144,6 +144,28 @@ describe('MB51: lista de movimientos', () => {
     expect(first?.query.has('page')).toBe(false);
   });
 
+  it('el SKU, la ubicación y el usuario tienen F4', async () => {
+    stubApi({
+      ...routes(),
+      'GET /api/v1/products': () => page([]),
+      'GET /api/v1/locations': () => page([]),
+      'GET /api/v1/users': () => page([]),
+    });
+
+    renderRoute('/t/MB51');
+
+    for (const [label, title] of [
+      ['SKU', 'Artículos'],
+      ['Ubicación', 'Ubicaciones'],
+      ['Usuario', 'Usuarios'],
+    ] as const) {
+      (await screen.findByRole('textbox', { name: label })).focus();
+      await userEvent.keyboard('{F4}');
+      expect(await screen.findByRole('dialog', { name: title })).toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+    }
+  });
+
   it('rechaza un código de movimiento que no es un número', async () => {
     stubApi(routes());
 
