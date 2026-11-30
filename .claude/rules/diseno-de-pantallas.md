@@ -16,8 +16,15 @@ Un documento que mueve stock se carga en dos pantallas, como MB1C o LT10 en SAP:
 | MB1C Cargar stock inicial | Depósito y zona, obligatorios | Artículo, cantidad y ubicación (el F4 muestra solo la zona elegida) |
 | LT10 Transferir stock | Depósito | Artículo, cantidad, ubicación de origen y de destino |
 | MB120 Ajustar stock | Depósito, dirección y motivo (un motivo por documento) | Artículo, cantidad y ubicación |
+| MB130 Bloquear o desbloquear stock | Depósito y motivo propuesto | Artículo, ubicación, cantidad, motivo y notas |
 
-Un dato no se repite en cada posición si es igual para todo el documento, ni se pide en la pantalla inicial si cambia por posición. Las transacciones que vengan (MB130, MBST, recepción, despacho, inventario) nacen con este patrón.
+Un dato va en uno de tres lugares, según cómo varía en el documento:
+
+- **Fijo del documento** (igual para todas las posiciones): solo en la pantalla inicial, sin repetirse en las posiciones.
+- **Propio de cada posición**: solo en la grilla, sin pedirse en la pantalla inicial.
+- **Propuesto en la cabecera y modificable por posición** (como el motivo de MB130): la pantalla inicial pide un valor propuesto; cada posición nueva lo toma y se puede cambiar en su fila. Se graba siempre en la posición, completo aunque coincida con el propuesto, para que la posición se lea sola sin combinarla con la cabecera. Cambiar el propuesto no altera las posiciones ya cargadas (decisión del usuario del 30/11/2026).
+
+Las transacciones que vengan (MB130, MBST, recepción, despacho, inventario) nacen con este patrón.
 
 ## 2. Diccionario de campos
 
