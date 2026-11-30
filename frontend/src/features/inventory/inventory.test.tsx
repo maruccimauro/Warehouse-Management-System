@@ -139,6 +139,25 @@ describe('MMBE: lista de stock', () => {
     expect(screen.getByRole('textbox', { name: 'SKU' })).toHaveValue('TOR-M8');
   });
 
+  it('sin depósito en la selección, el F4 de zona ofrece las zonas de todos los depósitos', async () => {
+    stubApi({
+      ...routes(),
+      'GET /api/v1/auth/me': () => userResponse(testUser({ warehouses: [central, north] })),
+      'GET /api/v1/warehouses/1/zones': () => page([{ id: 10, warehouse_id: 1, code: 'ALM', name: 'Almacenaje', type: 'storage', is_system: false }]),
+      'GET /api/v1/warehouses/2/zones': () => page([{ id: 20, warehouse_id: 2, code: 'PICK', name: 'Picking', type: 'picking', is_system: false }]),
+    });
+
+    renderRoute('/t/MMBE');
+
+    (await screen.findByRole('textbox', { name: 'Zona' })).focus();
+    await userEvent.keyboard('{F4}');
+
+    const zones = await screen.findByRole('dialog');
+
+    expect(await within(zones).findByRole('gridcell', { name: 'PICK' })).toBeInTheDocument();
+    expect(await within(zones).findByRole('gridcell', { name: 'ALM' })).toBeInTheDocument();
+  });
+
   it('envía los criterios de artículo, ubicación, zona, código de barras y categoría', async () => {
     const api = stubApi(routes());
 

@@ -59,20 +59,24 @@ function useClearWhenDependencyChanges(props: FieldControlProps, dependencyKey: 
 
 // Depósitos que abarca el criterio de depósito de la pantalla o la fila: los que el usuario
 // opera, que ya vienen con la sesión, más los que solo consulta cuando llega su lista. Así una
-// pantalla operativa no espera la lista de visibles para ofrecer las zonas.
-function useScopedWarehouses(entries: readonly SelectOption[]) {
+// pantalla operativa no espera la lista de visibles para ofrecer las zonas. Sin depósito, un
+// límite de selección abarca todos; un formulario o un parámetro, ninguno (el campo está
+// inhabilitado).
+function useScopedWarehouses(entries: readonly SelectOption[], limit: boolean) {
   const user = useAuthenticatedUser();
   const visible = useVisibleWarehouses();
 
   return useMemo(() => {
-    if (entries.length === 0) {
+    if (entries.length === 0 && !limit) {
       return [];
     }
 
     const byCode = new Map([...(visible.data ?? []), ...user.warehouses].map((warehouse) => [warehouse.code, warehouse]));
 
-    return [...byCode.values()].filter((warehouse) => matchesSelection(warehouse.code, entries)).sort((a, b) => a.code.localeCompare(b.code));
-  }, [entries, visible.data, user.warehouses]);
+    return [...byCode.values()]
+      .filter((warehouse) => entries.length === 0 || matchesSelection(warehouse.code, entries))
+      .sort((a, b) => a.code.localeCompare(b.code));
+  }, [entries, limit, visible.data, user.warehouses]);
 }
 
 type ZoneRow = Zone & { warehouse_code: string };
@@ -82,7 +86,7 @@ function ZoneFieldControl({ includeSystem, ...props }: FieldControlProps & { inc
   const { t: tZones } = useTranslation('zones');
   const { entries, key } = useFieldDependencies(zoneField.dependsOn ?? []);
   const warehouseEntries = entries['warehouse'] ?? noEntries;
-  const warehouses = useScopedWarehouses(warehouseEntries);
+  const warehouses = useScopedWarehouses(warehouseEntries, isLimit(props));
   const results = useQueries({
     queries: warehouses.map((warehouse) => ({
       queryKey: zonesQueryKey(warehouse.id),
