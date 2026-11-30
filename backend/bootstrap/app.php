@@ -37,6 +37,11 @@ return Application::configure(basePath: dirname(__DIR__))
             | Request::HEADER_X_FORWARDED_PORT
             | Request::HEADER_X_FORWARDED_PROTO);
 
+        // Límite general de peticiones (E8 S-03): limitador api de
+        // AppServiceProvider, después de la sesión del grupo api, así que
+        // cuenta por usuario cuando hay sesión.
+        $middleware->throttleApi('api');
+
         // Identificador de petición (X-Request-Id) para correlacionar la auditoría
         // con los logs (ADR-008): primero, para que lo lleve toda respuesta.
         $middleware->prepend(AssignRequestId::class);

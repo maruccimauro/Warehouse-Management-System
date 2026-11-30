@@ -27,7 +27,7 @@ Route::middleware('auth:sanctum')->prefix('/inventory')->name('inventory.')->gro
 
 // Las operaciones que modifican stock o deciden sobre él son idempotentes
 // (ADR-007): el middleware va después de auth:sanctum y exige Idempotency-Key.
-Route::middleware(['auth:sanctum', Idempotency::MIDDLEWARE])->prefix('/inventory')->name('inventory.')->group(function () use ($id) {
+Route::middleware(['auth:sanctum', 'throttle:stock-postings', Idempotency::MIDDLEWARE])->prefix('/inventory')->name('inventory.')->group(function () use ($id) {
     Route::post('/adjustments', [AdjustmentController::class, 'store'])->name('adjustments.store');
     Route::post('/adjustments/{adjustment}/approve', [AdjustmentController::class, 'approve'])->where('adjustment', $id)->name('adjustments.approve');
     Route::post('/adjustments/{adjustment}/reject', [AdjustmentController::class, 'reject'])->where('adjustment', $id)->name('adjustments.reject');

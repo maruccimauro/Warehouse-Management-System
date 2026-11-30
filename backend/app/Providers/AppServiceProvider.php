@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Shared\Database\DatabaseErrorTranslator;
 use App\Shared\Database\PostgresConcurrencyErrorDetector;
 use App\Shared\Exceptions\ProblemDetailsRenderer;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Database\ConcurrencyErrorDetector;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,10 +40,37 @@ class AppServiceProvider extends ServiceProvider
         // database-design.md. Laravel usa precisión 0 por defecto.
         Schema::defaultTimePrecision(null);
 
+        $this->configureRateLimits();
+
         // Proceso hijo de las pruebas de concurrencia (E3.14): solo en testing
         // y solo si el código de pruebas está instalado (autoload-dev).
         if ($this->app->environment('testing') && $this->app->runningInConsole() && class_exists(self::CONCURRENCY_SCENARIO_COMMAND)) {
             $this->commands([self::CONCURRENCY_SCENARIO_COMMAND]);
         }
+    }
+
+    /**
+     * Límites de peticiones (E8 S-03), leídos en cada petición de
+     * config/wms.php: el exceso responde 429 TOO_MANY_REQUESTS con
+     * Retry-After (ADR-010). El de login y el de cambio de contraseña los
+     * define Identity.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('api', function (Request $request): Limit {
+            $user = $request->user();
+
+            return $user === null
+                ? Limit::perMinute((int) config('wms.rate_limits.guest_per_minute'))->by('api:ip:'.$request->ip())
+                : Limit::perMinute((int) config('wms.rate_limits.api_per_minute'))->by('api:user:'.$user->getAuthIdentifier());
+        });
+
+        // Las rutas que la usan exigen sesión (auth:sanctum antes del límite).
+        RateLimiter::for('stock-postings', function (Request $request): Limit {
+            $user = $request->user();
+
+            return Limit::perMinute((int) config('wms.rate_limits.stock_postings_per_minute'))
+                ->by('stock-postings:'.($user === null ? 'ip:'.$request->ip() : 'user:'.$user->getAuthIdentifier()));
+        });
     }
 }

@@ -44,9 +44,9 @@ El usuario consulta el depósito, pero no opera en él: no está entre sus depó
 
 ### `TOO_MANY_REQUESTS` {#too-many-requests}
 
-Se hicieron demasiados intentos en poco tiempo, por ejemplo de ingreso con una contraseña incorrecta.
+Se hicieron demasiadas peticiones en poco tiempo y el sistema las frena por un momento. Pasa con los intentos de ingreso con una contraseña incorrecta, con un uso de la aplicación mucho más intenso que el normal y con muchas contabilizaciones de stock seguidas del mismo usuario, por ejemplo un documento enviado una y otra vez. El límite es por usuario: no afecta a los demás. Lo que se rechazó con este mensaje no se registró.
 
-**Qué hacer:** espere el tiempo indicado antes de volver a intentar.
+**Qué hacer:** espere el tiempo indicado, o un minuto, antes de volver a intentar. Un documento de stock se puede volver a grabar sin cambios: se registra una sola vez.
 
 ### `CSRF_TOKEN_MISMATCH` {#csrf-token-mismatch}
 

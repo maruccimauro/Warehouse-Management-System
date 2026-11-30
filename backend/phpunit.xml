@@ -51,5 +51,9 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="WMS_API_DOCS_ENABLED" value="true"/>
+        <!-- Límites de peticiones holgados: las pruebas que los verifican los bajan con config(). -->
+        <env name="WMS_API_RATE_LIMIT" value="100000"/>
+        <env name="WMS_GUEST_RATE_LIMIT" value="100000"/>
+        <env name="WMS_STOCK_POSTING_RATE_LIMIT" value="100000"/>
     </php>
 </phpunit>

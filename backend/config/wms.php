@@ -34,6 +34,17 @@ return [
         'archived_retention_days' => (int) env('WMS_INBOX_ARCHIVED_RETENTION_DAYS', 90),
     ],
 
+    // Límites de peticiones por minuto (E8 S-03). api: toda la API, por
+    // usuario con sesión o, sin ella, por IP (la real detrás de los proxies de
+    // confianza). stock_postings: además, las operaciones que contabilizan
+    // stock, por usuario. Un documento de 100 posiciones resuelve al grabar
+    // hasta unos 300 códigos, por eso el límite general no baja de 600.
+    'rate_limits' => [
+        'api_per_minute' => (int) env('WMS_API_RATE_LIMIT', 600),
+        'guest_per_minute' => (int) env('WMS_GUEST_RATE_LIMIT', 120),
+        'stock_postings_per_minute' => (int) env('WMS_STOCK_POSTING_RATE_LIMIT', 60),
+    ],
+
     // Interfaz de la documentación OpenAPI en /api/docs (ADR-012). Nunca se
     // registra en producción, aunque la variable esté activa.
     'api_docs' => [
