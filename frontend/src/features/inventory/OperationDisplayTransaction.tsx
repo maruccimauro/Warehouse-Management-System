@@ -1,11 +1,13 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTransactionActions } from '@/app/shell/shellActions';
 import { errorMessage, useStatusBar } from '@/app/shell/statusMessages';
 import { useInitialScreenFlow } from '@/app/shell/useInitialScreenFlow';
+import { useTransactionAccess } from '@/app/shell/useTransactionAccess';
 import { formatDateTime } from '@/shared/format/format';
 import { FormSection } from '@/shared/ui/form/FormSection';
+import { ApplicationToolbar, type ApplicationAction } from '@/shared/ui/ApplicationToolbar';
 import { DataGrid } from '@/shared/ui/grid/DataGrid';
 import type { GridColumn } from '@/shared/ui/grid/gridTypes';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
@@ -15,12 +17,14 @@ import {
   ledgerLinkParams,
   normalizeOperationNumber,
   operationLink,
+  reversalLink,
   operationTypes,
   type Operation,
   type OperationLine,
 } from './movementApi';
 import { MovementCode } from './MovementCode';
 import { OperationInitialScreen } from './OperationInitialScreen';
+import { hasReversibleBalance, reversalPositions } from './reversalPositions';
 import { formatItemNumber } from './itemNumbers';
 
 const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as const;
@@ -103,8 +107,25 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 function OperationDetail({ operation, onBack }: { operation: Operation; onBack: () => void }) {
   const { t } = useTranslation('ledger');
   const { show } = useStatusBar();
+  const navigate = useNavigate();
+  const { allowed } = useTransactionAccess();
 
   useTransactionActions({ back: onBack });
+
+  // Revertir abre MBST con la operación cargada: solo con su permiso y si la operación se
+  // revierte desde el libro y le queda saldo. MB03 solo navega; la reversión es de MBST.
+  const actions: ApplicationAction[] =
+    allowed('MBST') !== undefined && operation.reversible_from_ledger && hasReversibleBalance(reversalPositions(operation))
+      ? [
+          {
+            id: 'reverse',
+            label: t('operation.reverse'),
+            onClick: () => {
+              void navigate(reversalLink(operation.number));
+            },
+          },
+        ]
+      : [];
 
   const typeLabel = (operationTypes as readonly string[]).includes(operation.type)
     ? t(`operationTypes.${operation.type as (typeof operationTypes)[number]}`)
@@ -144,6 +165,7 @@ function OperationDetail({ operation, onBack }: { operation: Operation; onBack: 
 
   return (
     <div className="grid max-w-6xl gap-3">
+      <ApplicationToolbar label={t('operation.toolbar')} actions={actions} />
       <FormSection title={t('operation.header')}>
         <dl className="grid grid-cols-[minmax(8rem,12rem)_1fr] gap-x-4 gap-y-1.5">
           <Row label={t('fields.operation')}>{operation.number}</Row>

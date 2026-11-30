@@ -10,7 +10,7 @@ La transacción tiene dos pantallas: la **pantalla inicial**, con el número de 
 
 ### Operación {#operation}
 
-El número de la operación a revertir, con o sin los ceros a la izquierda. Ingréselo y presione <kbd>F8</kbd>.
+El número de la operación a revertir, con o sin los ceros a la izquierda. Ingréselo y presione <kbd>F8</kbd>. También se llega desde [Visualizar operación](./visualizar-operacion#revertir), con el botón **Revertir**, que abre esta transacción con la operación ya cargada.
 
 La pantalla de trabajo no se abre si:
 

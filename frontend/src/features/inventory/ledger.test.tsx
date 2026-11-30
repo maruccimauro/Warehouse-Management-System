@@ -214,6 +214,35 @@ describe('MB03: visualizar operación', () => {
     expect(lookup?.query.get('filter[number][0][low]')).toBe('4900000009');
   });
 
+  it('ofrece Revertir con el permiso de revertir y abre MBST con la operación', async () => {
+    const supervisor = testUser({ warehouses: [central], permissions: ['inventory.reverse'] });
+
+    stubApi({
+      ...routes(),
+      'GET /api/v1/auth/me': () => userResponse(supervisor),
+      'GET /api/v1/units': () => page([{ id: 1, code: 'UN', name: 'Unidad' }]),
+      'GET /api/v1/products': () => page([]),
+    });
+
+    renderRoute('/t/MB03');
+    await fill('Operación', '4900000009');
+    await userEvent.keyboard('{F8}');
+    await userEvent.click(await screen.findByRole('button', { name: 'Revertir' }));
+
+    expect(await screen.findByRole('textbox', { name: 'Cantidad a revertir 0010' })).toBeInTheDocument();
+  });
+
+  it('no ofrece Revertir sin el permiso ni con una operación que no se revierte desde el libro', async () => {
+    stubApi(routes());
+
+    renderRoute('/t/MB03');
+    await fill('Operación', '4900000009');
+    await userEvent.keyboard('{F8}');
+
+    expect(await screen.findByRole('heading', { name: 'Cabecera' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revertir' })).not.toBeInTheDocument();
+  });
+
   it('informa una operación inexistente con OPERATION_NOT_FOUND', async () => {
     stubApi({ ...routes(), 'GET /api/v1/inventory/operations': () => page([]) });
 

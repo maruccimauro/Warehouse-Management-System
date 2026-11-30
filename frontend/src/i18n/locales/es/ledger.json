@@ -59,6 +59,8 @@
     "noReversals": "La operación no tiene reversiones.",
     "reversalRow": "{{number}}, {{date}}, {{user}}",
     "notFound": "La operación {{number}} no existe.",
-    "loadFailed": "No se pudo leer la operación."
+    "loadFailed": "No se pudo leer la operación.",
+    "reverse": "Revertir",
+    "toolbar": "Acciones de la operación"
   }
 }

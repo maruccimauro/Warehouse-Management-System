@@ -47,3 +47,7 @@ La lista se carga completa: **Total** suma **Original**, **Revertido** o **Neto*
 ## Reversiones {#reversiones}
 
 Las operaciones que revirtieron a esta, con su número, fecha y usuario. Cada número abre su operación. Una operación sin reversiones lo indica con **La operación no tiene reversiones.**
+
+## Revertir {#revertir}
+
+El botón **Revertir** de la barra de la pantalla abre [Revertir operación](./revertir-operacion) con esta operación ya cargada. Aparece solo si el usuario tiene el permiso [`inventory.reverse`](/referencia/permisos#inventory-reverse) y la operación se puede revertir: es una transferencia, un ajuste o una carga inicial, y le queda saldo en alguna posición.

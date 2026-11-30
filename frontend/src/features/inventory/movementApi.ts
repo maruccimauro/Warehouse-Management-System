@@ -156,6 +156,11 @@ export function normalizeOperationNumber(text: string): string {
 // abre MB51 en el artículo y la ubicación de una existencia.
 export const ledgerLinkParams = { operation: 'operation', warehouse: 'warehouse', sku: 'sku', location: 'location' } as const;
 
+// MB03 abre MBST con la operación cargada.
+export function reversalLink(number: string): string {
+  return `/t/MBST?${new URLSearchParams({ [ledgerLinkParams.operation]: number }).toString()}`;
+}
+
 export function operationLink(number: string): string {
   return `/t/MB03?${new URLSearchParams({ [ledgerLinkParams.operation]: number }).toString()}`;
 }
