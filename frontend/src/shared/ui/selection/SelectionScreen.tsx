@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FieldScopeProvider } from '@/shared/fields/FieldScope';
 import type { GridMessage } from '../grid/gridTypes';
 import { Icon } from '../icons';
 import { MultipleSelectionDialog } from './MultipleSelectionDialog';
@@ -31,15 +32,18 @@ export function SelectionScreen({ selection, title, onMessage }: SelectionScreen
           {title}
         </h2>
       )}
-      <div className="grid gap-1.5 px-3 py-2">
-        {selection.fields.map((field) =>
-          field.kind === 'parameter' ? (
-            <ParameterRow key={field.id} field={field} selection={selection} onMessage={onMessage} />
-          ) : (
-            <SelectOptionsRow key={field.id} field={field} selection={selection} onMessage={onMessage} />
-          ),
-        )}
-      </div>
+      {/* Los campos dependientes del diccionario leen los valores de sus hermanos. */}
+      <FieldScopeProvider values={selection.values}>
+        <div className="grid gap-1.5 px-3 py-2">
+          {selection.fields.map((field) =>
+            field.kind === 'parameter' ? (
+              <ParameterRow key={field.id} field={field} selection={selection} onMessage={onMessage} />
+            ) : (
+              <SelectOptionsRow key={field.id} field={field} selection={selection} onMessage={onMessage} />
+            ),
+          )}
+        </div>
+      </FieldScopeProvider>
     </search>
   );
 }

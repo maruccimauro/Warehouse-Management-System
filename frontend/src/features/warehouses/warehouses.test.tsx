@@ -125,6 +125,32 @@ describe('LS10: crear múltiples ubicaciones', () => {
     );
     expect(api.requestsTo('POST', '/api/v1/warehouses/1/locations/bulk')).toHaveLength(0);
   });
+
+  it('la zona depende del depósito: sin depósito está inhabilitada y al cambiarlo se vacía si deja de existir', async () => {
+    const norte = { id: 2, code: 'NORTE', name: 'Depósito norte' };
+
+    stubApi({
+      'GET /api/v1/auth/me': () => userResponse(testUser({ permissions: ['locations.manage'], warehouses: [central, norte] })),
+      'GET /api/v1/warehouses/1/zones': () => page(zones),
+      'GET /api/v1/warehouses/2/zones': () =>
+        page([{ id: 20, warehouse_id: 2, code: 'PICK', name: 'Picking', type: 'picking', is_system: false }]),
+    });
+
+    renderRoute('/t/LS10');
+
+    expect(await screen.findByRole('textbox', { name: 'Zona' })).toBeDisabled();
+
+    await fill('Depósito', 'central');
+    await fill('Zona', 'alm');
+
+    expect(screen.getByRole('textbox', { name: 'Zona' })).toHaveValue('ALM');
+
+    await fill('Depósito', 'norte');
+
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Zona' })).toHaveValue('');
+    });
+  });
 });
 
 describe('LX03: lista de ubicaciones', () => {

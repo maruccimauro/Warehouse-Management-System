@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useStatusBar } from '@/app/shell/statusMessages';
 import type { Product } from '@/features/catalog/catalogApi';
 import { ProductField } from '@/features/catalog/CatalogFields';
-import { LocationField } from '@/features/warehouses/LocationFields';
+import { LocationField } from '@/features/warehouses/warehouseFields';
 import { formatNumber } from '@/shared/format/format';
 import { Button } from '@/shared/ui/Button';
 import { maxDocumentItems } from './stockPostingApi';

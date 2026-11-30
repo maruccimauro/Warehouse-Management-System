@@ -31,7 +31,7 @@ Depósito donde se crean las ubicaciones, entre los asignados al usuario. Se com
 
 ### Zona {#zone}
 
-Zona del depósito que recibe las ubicaciones. Se ofrecen solo las zonas propias: las de sistema no admiten ubicaciones dadas de alta a mano.
+Zona del depósito que recibe las ubicaciones. Se ofrecen solo las zonas propias del **Depósito** elegido: las de sistema no admiten ubicaciones dadas de alta a mano. El campo está inhabilitado mientras el **Depósito** está vacío y se vacía si se cambia el depósito por uno que no tiene esa zona (ver [campos que dependen de otros](/primeros-pasos/ayuda-de-busqueda#campos-dependientes)).
 
 ## Plantilla {#plantilla}
 

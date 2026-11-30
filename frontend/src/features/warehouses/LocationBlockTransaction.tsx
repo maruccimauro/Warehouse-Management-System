@@ -9,7 +9,7 @@ import { ApplicationToolbar, type ApplicationAction } from '@/shared/ui/Applicat
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { required } from '@/shared/ui/form/fieldRules';
 import { LocationInitialScreen, type LocationTarget } from './LocationInitialScreen';
-import { blockLocation, blockReasonMaxLength, locationsQueryKey, unblockLocation, type Location } from './warehousesApi';
+import { blockLocation, blockReasonMaxLength, locationSearchQueryKey, locationsQueryKey, unblockLocation, type Location } from './warehousesApi';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 
 // LS120: bloqueo y desbloqueo de ubicaciones (E2.12, D2). Permiso propio (locations.block),
@@ -60,7 +60,11 @@ function BlockDetail({ target, location, onDone }: BlockDetailProps) {
   const canBlock = location.status === 'active';
   const canUnblock = location.status === 'blocked';
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: locationsQueryKey(target.warehouse.id) });
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: locationsQueryKey(target.warehouse.id) }),
+      queryClient.invalidateQueries({ queryKey: locationSearchQueryKey }),
+    ]);
 
   const { Form, Section, Field, save } = useTransactionForm({
     schema: blockSchema,

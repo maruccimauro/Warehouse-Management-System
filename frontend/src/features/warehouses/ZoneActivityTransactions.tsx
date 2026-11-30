@@ -8,9 +8,9 @@ import { useAuthenticatedUser } from '@/features/auth/useAuthenticatedUser';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue } from '@/shared/ui/selection/selection';
-import type { SelectionField, SelectionInputProps } from '@/shared/ui/selection/selectionTypes';
+import type { SelectionField } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
-import { WarehouseScopeProvider, ZoneField } from './LocationFields';
+import { ZoneField } from './warehouseFields';
 import { useDefaultWarehouse } from './useDefaultWarehouse';
 import { VisibleWarehouseField, WarehouseField } from './WarehouseField';
 import { useVisibleWarehouses, useZones } from './warehouseQueries';
@@ -92,7 +92,7 @@ function ZoneInitialScreen({ activity, initial, onContinue }: ZoneInitialScreenP
 
     return activity === 'create'
       ? [warehouseField]
-      : [warehouseField, { kind: 'parameter', id: 'zone', label: t('fields.code'), as: ZoneInput, required: true }];
+      : [warehouseField, { kind: 'parameter', id: 'zone', label: t('fields.code'), as: ZoneField, required: true }];
   }, [t, consult, activity]);
 
   const selection = useSelectionScreen(fields, {
@@ -127,17 +127,10 @@ function ZoneInitialScreen({ activity, initial, onContinue }: ZoneInitialScreenP
   });
 
   return (
-    <WarehouseScopeProvider scope={{ warehouseId: warehouse?.id, zones: zones.data ?? [], zonesLoading: zones.isFetching }}>
-      <div className="grid gap-3">
-        <SelectionScreen selection={selection} title={t(`initial.${activity}`)} onMessage={show} />
-        <InfoNotice>{t(activity === 'create' ? 'initial.createHint' : 'initial.hint')}</InfoNotice>
-      </div>
-    </WarehouseScopeProvider>
+    <div className="grid gap-3">
+      <SelectionScreen selection={selection} title={t(`initial.${activity}`)} onMessage={show} />
+      <InfoNotice>{t(activity === 'create' ? 'initial.createHint' : 'initial.hint')}</InfoNotice>
+    </div>
   );
 }
 
-// Zona con F4 local del depósito elegido, con tabla de verificación: F8 no continúa con una
-// zona que no existe.
-function ZoneInput(props: SelectionInputProps) {
-  return <ZoneField {...props} />;
-}

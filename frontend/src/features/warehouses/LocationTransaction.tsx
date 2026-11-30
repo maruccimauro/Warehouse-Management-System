@@ -6,10 +6,11 @@ import { useInitialScreenFlow, type MaintenanceActivity } from '@/app/shell/useI
 import { useTransactionForm } from '@/app/shell/useTransactionForm';
 import { HelpLink } from '@/shared/help/HelpLink';
 import { optionalPositiveInteger, required, textRule } from '@/shared/ui/form/fieldRules';
-import { WarehouseScopeProvider, ZoneField } from './LocationFields';
+import { FieldScopeProvider } from '@/shared/fields/FieldScope';
+import { UserZoneField, ZoneField } from './warehouseFields';
 import { useZones } from './warehouseQueries';
 import { LocationInitialScreen, type LocationTarget } from './LocationInitialScreen';
-import { createLocation, locationsQueryKey, updateLocation, type LocationInput, normalizeCode } from './warehousesApi';
+import { createLocation, locationSearchQueryKey, locationsQueryKey, updateLocation, type LocationInput, normalizeCode } from './warehousesApi';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 
 // LS01N, LS02N y LS03N: crear, modificar y visualizar una ubicación (E2.12). La misma
@@ -64,10 +65,8 @@ function LocationDetail({ activity, target, onDone }: LocationDetailProps) {
   const { location } = target;
   const system = location?.is_system === true;
   const allZones = zones.data ?? [];
-  // Al crear o modificar se ofrecen solo las zonas propias: las de sistema no admiten
-  // ubicaciones dadas de alta a mano (DM-19). Una ubicación de sistema muestra la suya.
-  const offeredZones = activity === 'display' || system ? allZones : allZones.filter((zone) => !zone.is_system);
   const zoneOf = (id: number | undefined) => allZones.find((zone) => zone.id === id);
+  const scope = useMemo(() => ({ warehouse: target.warehouse.code }), [target.warehouse.code]);
 
   const defaultValues = useMemo(
     () => ({
@@ -94,7 +93,8 @@ function LocationDetail({ activity, target, onDone }: LocationDetailProps) {
   }
 
   return (
-    <WarehouseScopeProvider scope={{ warehouseId: target.warehouse.id, zones: offeredZones }}>
+    // La ficha no tiene campo Depósito: el F4 de la zona lo toma del depósito elegido.
+    <FieldScopeProvider values={scope}>
       <LocationForm
         key={zoneCode ?? 'no-zone'}
         activity={activity}
@@ -104,6 +104,7 @@ function LocationDetail({ activity, target, onDone }: LocationDetailProps) {
         onSaved={() => {
           // La lista se actualiza en segundo plano: el mensaje y la vuelta no la esperan.
           void queryClient.invalidateQueries({ queryKey: locationsQueryKey(target.warehouse.id) });
+          void queryClient.invalidateQueries({ queryKey: locationSearchQueryKey });
           onDone();
         }}
         onBack={onDone}
@@ -122,7 +123,7 @@ function LocationDetail({ activity, target, onDone }: LocationDetailProps) {
           )}
         </section>
       )}
-    </WarehouseScopeProvider>
+    </FieldScopeProvider>
   );
 }
 
@@ -189,7 +190,9 @@ function LocationForm({ activity, target, defaultValues, statusEditable, onSaved
       <Form>
         <Section name="general">
           <Field name="code" readOnly className="w-48" />
-          <Field name="zone" as={ZoneField} required readOnly={system} />
+          {/* Al crear o modificar se ofrecen solo las zonas propias: las de sistema no admiten
+              ubicaciones dadas de alta a mano (DM-19). Una ubicación de sistema muestra la suya. */}
+          <Field name="zone" as={activity === 'display' || system ? ZoneField : UserZoneField} required readOnly={system} />
           {statusEditable && <Field name="status" options={statusOptions} />}
         </Section>
         <Section name="coordinates">

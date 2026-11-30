@@ -7,9 +7,7 @@ import { SaveCancelled, useTransactionForm } from '@/app/shell/useTransactionFor
 import { useAuthenticatedUser } from '@/features/auth/useAuthenticatedUser';
 import type { Product } from '@/features/catalog/catalogApi';
 import { useUnits } from '@/features/catalog/catalogQueries';
-import { WarehouseScopeProvider } from '@/features/warehouses/LocationFields';
 import { useDefaultWarehouse } from '@/features/warehouses/useDefaultWarehouse';
-import { useZones } from '@/features/warehouses/warehouseQueries';
 import { WarehouseField } from '@/features/warehouses/WarehouseField';
 import { normalizeCode } from '@/features/warehouses/warehousesApi';
 import { useIdempotentDocument } from '@/shared/api/idempotency';
@@ -52,7 +50,7 @@ export function InitialLoadTransaction() {
 
   const defaultValues = useMemo((): HeaderValues => ({ warehouse: defaultWarehouse ?? '', notes: '' }), [defaultWarehouse]);
 
-  const { Form, Section, Field, values } = useTransactionForm({
+  const { Form, Section, Field } = useTransactionForm({
     schema,
     defaultValues,
     namespace: 'stockOperations',
@@ -105,13 +103,11 @@ export function InitialLoadTransaction() {
     },
   });
 
-  const warehouse = user.warehouses.find((candidate) => candidate.code === normalizeCode(values.warehouse));
-  const zones = useZones(warehouse?.id);
   const locked = submission.unconfirmed;
   const summary = confirmation.summary;
 
   return (
-    <WarehouseScopeProvider scope={{ warehouseId: warehouse?.id, zones: zones.data ?? [], zonesLoading: zones.isFetching }}>
+    <>
       <div className="grid gap-3">
         <InfoNotice>{t('initialLoad.notice')}</InfoNotice>
         <Form>
@@ -142,6 +138,6 @@ export function InitialLoadTransaction() {
       >
         {summary !== undefined && <StockSummaryTable items={summary.items} locationHeaders={[t('summary.location')]} unitCode={unitCode} />}
       </ConfirmDialog>
-    </WarehouseScopeProvider>
+    </>
   );
 }

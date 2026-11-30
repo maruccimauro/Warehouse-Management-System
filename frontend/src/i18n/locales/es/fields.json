@@ -1,0 +1,32 @@
+{
+  "warehouse": {
+    "label": "Depósito",
+    "column": "Depósito"
+  },
+  "zone": {
+    "label": "Zona",
+    "column": "Zona"
+  },
+  "location": {
+    "label": "Ubicación",
+    "column": "Ubicación"
+  },
+  "locationStatus": {
+    "label": "Estado",
+    "column": "Estado",
+    "values": {
+      "active": "Activa",
+      "blocked": "Bloqueada",
+      "counting": "En conteo",
+      "inactive": "Inactiva"
+    }
+  },
+  "zoneName": {
+    "label": "Nombre de la zona",
+    "column": "Nombre"
+  },
+  "zoneType": {
+    "label": "Tipo de zona",
+    "column": "Tipo"
+  }
+}

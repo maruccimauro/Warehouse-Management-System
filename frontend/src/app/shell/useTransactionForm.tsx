@@ -4,6 +4,8 @@ import type { Namespace } from 'i18next';
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/shared/api/ApiError';
+import { FieldScopeProvider } from '@/shared/fields/FieldScope';
+import type { FieldScopeValues } from '@/shared/fields/fieldScopeContext';
 import { FieldErrorIndicator } from '@/shared/ui/form/FieldErrorIndicator';
 import { FormFieldLayout } from '@/shared/ui/form/FormFieldLayout';
 import { FormSection } from '@/shared/ui/form/FormSection';
@@ -278,18 +280,24 @@ export function useTransactionForm<TSchema extends FormSchema>(
   // volvería a montar los campos y el foco se perdería al escribir.
   const components = useMemo(() => {
     function Form({ children }: { children: ReactNode }) {
+      // Los campos dependientes del diccionario leen los valores de sus hermanos (la zona, el
+      // depósito) por el nombre del campo.
+      const scope = useSelector(form.store, (state) => state.values) as FieldScopeValues;
+
       return (
-        <form
-          className="grid max-w-4xl gap-4"
-          noValidate
-          // Enter confirma el campo y no graba, como en SAP: se graba con Ctrl+S. Además
-          // cancela los envíos de los formularios de los popups F4 que se abren adentro.
-          onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
-            event.preventDefault();
-          }}
-        >
-          {children}
-        </form>
+        <FieldScopeProvider values={scope}>
+          <form
+            className="grid max-w-4xl gap-4"
+            noValidate
+            // Enter confirma el campo y no graba, como en SAP: se graba con Ctrl+S. Además
+            // cancela los envíos de los formularios de los popups F4 que se abren adentro.
+            onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
+              event.preventDefault();
+            }}
+          >
+            {children}
+          </form>
+        </FieldScopeProvider>
       );
     }
 

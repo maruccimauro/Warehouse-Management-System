@@ -30,6 +30,25 @@ Si los valores posibles todavía se están leyendo (por ejemplo, las zonas del d
 
 En los campos con miles de valores posibles, como **Ubicación**, la ayuda no carga la lista entera: busca en el servidor lo que contiene el texto de la restricción y muestra los resultados por páginas. En esos campos el valor no se verifica al salir del campo, sino al continuar, cuando la pantalla lee el registro.
 
+La ayuda de **Ubicación** muestra siempre las columnas **Depósito**, **Zona**, **Ubicación** y **Estado**.
+
+## Campos que dependen de otros {#campos-dependientes}
+
+Algunos campos dependen del valor de otro campo de la misma pantalla o de la misma fila:
+
+| Campo | Depende de | Qué ofrece la ayuda |
+| - | - | - |
+| **Zona** | **Depósito** | Las zonas de los depósitos elegidos |
+| **Ubicación** | **Depósito** y **Zona** | Las ubicaciones de esos depósitos y, si hay zona, solo de esa zona |
+
+En un formulario o en un campo de un solo valor:
+
+- Mientras el **Depósito** está vacío, el campo que depende de él está inhabilitado.
+- La ayuda y la verificación usan el depósito escrito: con el depósito `CENTRAL`, la **Zona** ofrece y acepta solo las zonas de `CENTRAL`.
+- Si cambia el **Depósito** y lo cargado ya no existe en el depósito nuevo, el campo se vacía. Una **Ubicación** se vacía siempre que cambia el depósito o la zona.
+
+En una [pantalla de selección](./pantallas-de-seleccion), el **Depósito** puede tener varios valores o un rango: la ayuda ofrece lo de todos los depósitos que abarca. Si el **Depósito** está vacío, ofrece lo de todos los depósitos que el usuario puede consultar.
+
 ## Campo Depósito {#deposito}
 
 El campo **Depósito** de las pantallas que operan o modifican datos acepta solo los depósitos asignados al usuario, pero <kbd>F4</kbd> ofrece todos los que puede consultar, con la columna **Opera** (**Sí** o **No**) para ver de un vistazo dónde opera. Elegir o escribir un depósito en el que no opera marca el campo y se informa con [`WAREHOUSE_NOT_ASSIGNED`](/referencia/mensajes#warehouse-not-assigned); la pantalla no continúa hasta corregirlo. El parámetro [`LGN`](../datos-de-usuario/parametros-de-usuario#lgn) ofrece solo los depósitos asignados. En las consultas, como [Visualizar ubicación](/estructura-del-deposito/visualizar-ubicacion) o la [Lista de ubicaciones](/estructura-del-deposito/lista-de-ubicaciones), ofrece todos los que el usuario puede consultar. Las pantallas lo completan con el parámetro de usuario [`LGN`](../datos-de-usuario/parametros-de-usuario#lgn), si ese depósito sigue entre los asignados.

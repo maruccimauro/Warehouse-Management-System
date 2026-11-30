@@ -10,14 +10,13 @@ import { HelpLink } from '@/shared/help/HelpLink';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { formatNumber } from '@/shared/format/format';
 import { aisleRule, gridNumberRule, optionalPositiveInteger, required } from '@/shared/ui/form/fieldRules';
-import { WarehouseScopeProvider, ZoneField } from './LocationFields';
-import { useZones } from './warehouseQueries';
+import { UserZoneField } from './warehouseFields';
 import { useDefaultWarehouse } from './useDefaultWarehouse';
 import { WarehouseField } from './WarehouseField';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 import {
   generateLocations,
-  locationsQueryKey,
+  locationSearchQueryKey, locationsQueryKey,
   maxGeneratedLocations,
   maxGridNumber,
   templateSize,
@@ -214,26 +213,24 @@ export function GenerateLocationsTransaction() {
       const generated = await generateLocations(warehouse.id, { ...template, zone_id: zone.id });
 
       void queryClient.invalidateQueries({ queryKey: locationsQueryKey(warehouse.id) });
+      void queryClient.invalidateQueries({ queryKey: locationSearchQueryKey });
 
       return t('generate.done', { count: generated, zone: zone.code });
     },
   });
 
-  const warehouse = user.warehouses.find((candidate) => candidate.code === normalizeCode(values.warehouse));
-  const zones = useZones(warehouse?.id);
-  const userZones = useMemo(() => (zones.data ?? []).filter((zone) => !zone.is_system), [zones.data]);
 
   const template = templateOf(templateSchema, values);
   const count = template === undefined ? undefined : templateSize(template);
   const preview = template === undefined ? undefined : firstAndLast(template);
 
   return (
-    <WarehouseScopeProvider scope={{ warehouseId: warehouse?.id, zones: userZones, zonesLoading: zones.isFetching }}>
+    <>
       <div className="grid gap-3">
         <Form>
           <Section name="target">
             <Field name="warehouse" as={WarehouseField} required />
-            <Field name="zone" as={ZoneField} required />
+            <Field name="zone" as={UserZoneField} required />
           </Section>
           <Section name="template">
             <RangeRow label={t('generate.aisles')}>
@@ -291,7 +288,7 @@ export function GenerateLocationsTransaction() {
           closeConfirm(false);
         }}
       />
-    </WarehouseScopeProvider>
+    </>
   );
 }
 

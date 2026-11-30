@@ -10,7 +10,7 @@ Depósito de la ubicación. Se elige con la [ayuda de búsqueda](/primeros-pasos
 
 Código de la ubicación dentro del depósito, por ejemplo `A-01-01`. Se escribe en mayúsculas o se convierte al confirmar. Usa letras y números, separados por un guion o un guion bajo. El código no cambia después del alta: para corregirlo, se crea la ubicación nueva y se desactiva la anterior.
 
-Para modificar o visualizar, <kbd>F4</kbd> busca las ubicaciones del depósito: escriba parte del código en la restricción y la lista muestra las que lo contienen.
+Para modificar o visualizar, <kbd>F4</kbd> busca las ubicaciones del depósito: escriba parte del código en la restricción y la lista muestra las que lo contienen. El campo está inhabilitado mientras el **Depósito** está vacío y se vacía si el depósito cambia (ver [campos que dependen de otros](/primeros-pasos/ayuda-de-busqueda#campos-dependientes)).
 
 ## Datos de la ubicación {#datos}
 

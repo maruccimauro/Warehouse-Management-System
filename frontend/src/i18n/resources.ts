@@ -2,6 +2,7 @@ import esAuth from './locales/es/auth.json';
 import esCategories from './locales/es/categories.json';
 import esCommon from './locales/es/common.json';
 import esErrors from './locales/es/errors.json';
+import esFields from './locales/es/fields.json';
 import esForm from './locales/es/form.json';
 import esGrid from './locales/es/grid.json';
 import esHome from './locales/es/home.json';
@@ -33,6 +34,7 @@ export const resources = {
     categories: esCategories,
     common: esCommon,
     errors: esErrors,
+    fields: esFields,
     form: esForm,
     grid: esGrid,
     home: esHome,

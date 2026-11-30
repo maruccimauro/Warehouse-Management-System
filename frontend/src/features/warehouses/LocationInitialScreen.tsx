@@ -8,13 +8,13 @@ import type { WarehouseSummary } from '@/features/auth/authApi';
 import { useAuthenticatedUser } from '@/features/auth/useAuthenticatedUser';
 import { SelectionScreen } from '@/shared/ui/selection/SelectionScreen';
 import { parameterValue } from '@/shared/ui/selection/selection';
-import type { SelectionField, SelectionInputProps } from '@/shared/ui/selection/selectionTypes';
+import type { SelectionField } from '@/shared/ui/selection/selectionTypes';
 import { useSelectionScreen } from '@/shared/ui/selection/useSelectionScreen';
-import { LocationField, WarehouseScopeProvider } from './LocationFields';
+import { LocationField } from './warehouseFields';
 import { locationLinkParams } from './locationLinks';
 import { useDefaultWarehouse } from './useDefaultWarehouse';
 import { VisibleWarehouseField, WarehouseField } from './WarehouseField';
-import { useVisibleWarehouses, useZones } from './warehouseQueries';
+import { useVisibleWarehouses } from './warehouseQueries';
 import { findLocation, normalizeCode, type Location } from './warehousesApi';
 import { InfoNotice } from '@/shared/ui/InfoNotice';
 
@@ -53,7 +53,7 @@ export function LocationInitialScreen({ activity, onContinue, initial }: Locatio
       { kind: 'parameter', id: 'warehouse', label: t('fields.warehouse'), as: consult ? VisibleWarehouseField : WarehouseField, required: true },
       activity === 'create'
         ? { kind: 'parameter', id: 'code', label: t('fields.code'), normalize: normalizeCode, required: true }
-        : { kind: 'parameter', id: 'code', label: t('fields.code'), as: LocationInput, required: true },
+        : { kind: 'parameter', id: 'code', label: t('fields.code'), as: LocationField, required: true },
     ],
     [t, consult, activity],
   );
@@ -67,9 +67,6 @@ export function LocationInitialScreen({ activity, onContinue, initial }: Locatio
     code: initial?.location ?? linked.location ?? '',
   });
 
-  const warehouseCode = normalizeCode(parameterValue(selection.values, 'warehouse'));
-  const warehouse = warehouses.find((candidate) => candidate.code === warehouseCode);
-  const zones = useZones(warehouse?.id);
   const running = useRef(false);
 
   const execute = async () => {
@@ -133,17 +130,9 @@ export function LocationInitialScreen({ activity, onContinue, initial }: Locatio
   }, [linkPending, ready]);
 
   return (
-    <WarehouseScopeProvider scope={{ warehouseId: warehouse?.id, zones: zones.data ?? [] }}>
-      <div className="grid gap-3">
-        <SelectionScreen selection={selection} title={t(`initial.${activity}`)} onMessage={show} />
-        <InfoNotice>{t('initial.hint')}</InfoNotice>
-      </div>
-    </WarehouseScopeProvider>
+    <div className="grid gap-3">
+      <SelectionScreen selection={selection} title={t(`initial.${activity}`)} onMessage={show} />
+      <InfoNotice>{t('initial.hint')}</InfoNotice>
+    </div>
   );
-}
-
-// Ubicación con F4 de servidor como entrada de la pantalla de selección: sin tabla de
-// verificación, porque F8 lee el registro e informa si no existe.
-function LocationInput(props: SelectionInputProps) {
-  return <LocationField {...props} />;
 }

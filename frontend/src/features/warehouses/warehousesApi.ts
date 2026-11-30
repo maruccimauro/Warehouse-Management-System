@@ -56,13 +56,22 @@ export const locationSchema = z.object({
   is_system: z.boolean(),
 });
 
+// Fila de la búsqueda general de ubicaciones (GET /locations): trae los códigos de su
+// depósito y su zona, columnas fijas del F4 de ubicación.
+export const locationSearchSchema = locationSchema.extend({
+  warehouse_code: z.string(),
+  zone_code: z.string(),
+});
+
 export type Warehouse = z.infer<typeof warehouseSchema>;
 export type Zone = z.infer<typeof zoneSchema>;
 export type Location = z.infer<typeof locationSchema>;
+export type LocationSearchRow = z.infer<typeof locationSearchSchema>;
 
 const warehousePage = listPageSchema(warehouseSchema);
 const zonePage = listPageSchema(zoneSchema);
 const locationPage = listPageSchema(locationSchema);
+const locationSearchPage = listPageSchema(locationSearchSchema);
 const warehouseResponse = z.object({ data: warehouseSchema }).transform((response) => response.data);
 const zoneResponse = z.object({ data: zoneSchema }).transform((response) => response.data);
 const locationResponse = z.object({ data: locationSchema }).transform((response) => response.data);
@@ -135,6 +144,14 @@ export function updateZone(id: number, input: Partial<ZoneInput>): Promise<Zone>
 export function fetchLocations(warehouseId: number, params: ListParams, signal?: AbortSignal): Promise<ListPage<Location>> {
   return api.request('GET', listPath(`/warehouses/${String(warehouseId)}/locations`, params), { schema: locationPage, signal });
 }
+
+// Ubicaciones de todos los depósitos visibles, filtradas por depósito y zona (códigos con
+// criterio de selección): el F4 de ubicación sigue a los depósitos y zonas de la pantalla.
+export function searchLocations(params: ListParams, signal?: AbortSignal): Promise<ListPage<LocationSearchRow>> {
+  return api.request('GET', listPath('/locations', params), { schema: locationSearchPage, signal });
+}
+
+export const locationSearchQueryKey = ['locations', 'search'] as const;
 
 // Lee una ubicación por código, como la pantalla inicial de modificar o visualizar.
 export async function findLocation(warehouseId: number, code: string, signal?: AbortSignal): Promise<Location | undefined> {
