@@ -8,7 +8,7 @@ import { ApiError } from '@/shared/api/ApiError';
 import { ShellActionsProvider } from './ShellActionsProvider';
 import { useShellActions } from './shellActions';
 import { StatusBarProvider } from './StatusBarProvider';
-import { useStatusBar } from './statusMessages';
+import { StatusMessageError, useStatusBar } from './statusMessages';
 import { UnsavedChangesContext } from './unsavedChanges';
 import { useTransactionForm, type TransactionFieldControlProps } from './useTransactionForm';
 
@@ -56,9 +56,10 @@ function WarehouseInput({ id, value, onChange, onBlur, 'aria-describedby': descr
 interface HarnessProps {
   onSave: (values: z.output<typeof schema>) => Promise<void>;
   readOnly?: boolean;
+  onExecute?: (values: z.output<typeof schema>, input: Values) => Promise<void>;
 }
 
-function Screen({ onSave, readOnly = false }: HarnessProps) {
+function Screen({ onSave, readOnly = false, onExecute }: HarnessProps) {
   const [showName, setShowName] = useState(true);
   const { Form, Section, Field, values } = useTransactionForm({
     schema,
@@ -66,6 +67,7 @@ function Screen({ onSave, readOnly = false }: HarnessProps) {
     namespace,
     onSave,
     readOnly,
+    onExecute,
     serverFields: { code: 'sku' },
     savedMessage: 'Grabado.',
     saveFailedMessage: 'No se grabó.',
@@ -124,6 +126,9 @@ function ShellControls() {
       <button type="button" disabled={!available.save} onClick={() => run('save')}>
         Grabar
       </button>
+      <button type="button" disabled={!available.execute} onClick={() => run('execute')}>
+        Ejecutar
+      </button>
       <p role="status" aria-label="Barra de estado">{message === undefined ? '' : `${message.type} ${message.text}`}</p>
     </>
   );
@@ -144,6 +149,40 @@ function statusBar() {
 async function save() {
   await userEvent.click(screen.getByRole('button', { name: 'Grabar' }));
 }
+
+describe('useTransactionForm (pantalla inicial de un documento)', () => {
+  it('F8 valida y llama a onExecute con los valores del esquema y los ingresados, sin Grabar ni mensaje S', async () => {
+    const onExecute = vi.fn(() => Promise.resolve());
+
+    render(<Shell onSave={vi.fn()} onExecute={onExecute} setDirty={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'Grabar' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ejecutar' }));
+    expect(onExecute).not.toHaveBeenCalled();
+    expect(statusBar()).toHaveTextContent('E SKU: Ingrese el SKU.');
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'SKU' }), 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Ejecutar' }));
+
+    await waitFor(() => {
+      expect(onExecute).toHaveBeenCalledWith({ sku: 'ABC', name: '', warehouse: '' }, { sku: 'abc', name: '', warehouse: '' });
+    });
+    expect(statusBar()).not.toHaveTextContent('Grabado.');
+  });
+
+  it('informa en la barra de estado el rechazo de onExecute', async () => {
+    const onExecute = vi.fn(() => Promise.reject(new StatusMessageError({ type: 'E', text: 'No opera en el depósito.', id: 'WAREHOUSE_NOT_ASSIGNED' })));
+
+    render(<Shell onSave={vi.fn()} onExecute={onExecute} setDirty={vi.fn()} />);
+    await userEvent.type(screen.getByRole('textbox', { name: 'SKU' }), 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Ejecutar' }));
+
+    await waitFor(() => {
+      expect(statusBar()).toHaveTextContent('E No opera en el depósito.');
+    });
+  });
+});
 
 describe('useTransactionForm (bloques de formulario)', () => {
   it('etiqueta por convención, sección, obligatorio y ayuda; el campo no se vuelve a montar al escribir', async () => {

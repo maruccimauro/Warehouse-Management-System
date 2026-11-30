@@ -111,6 +111,10 @@ export interface TransactionFormOptions<TSchema extends FormSchema> {
   // Acción que envía el formulario: grabar (Ctrl+S) o ejecutar (F8), para los programas que
   // procesan lo ingresado en lugar de grabar una ficha (la generación de ubicaciones).
   submitWith?: 'save' | 'execute';
+  // Pantalla inicial de un documento (lo fijo de todas sus posiciones): F8 valida los campos
+  // con el esquema y llama a onExecute, que pasa a la pantalla de trabajo. No graba ni muestra
+  // un mensaje S, y la pantalla no ofrece Grabar.
+  onExecute?: ((values: z.output<TSchema>, input: z.input<TSchema>) => Promise<void> | void) | undefined;
   // F3 propio: volver de la ficha a la lista o a la pantalla inicial de la transacción.
   onBack?: (() => void) | undefined;
   // Cambios sin grabar fuera de los campos del formulario (las posiciones de un documento),
@@ -196,6 +200,18 @@ export function useTransactionForm<TSchema extends FormSchema>(
         return;
       }
 
+      const onExecute = latest.current.onExecute;
+
+      if (onExecute !== undefined) {
+        try {
+          await onExecute(parsed.data, value as z.input<TSchema>);
+        } catch (error) {
+          show(errorMessage(error, saveFailedMessage));
+        }
+
+        return;
+      }
+
       try {
         const saved = await onSave(parsed.data);
         // Lo grabado pasa a ser el valor por defecto: sin cambios pendientes.
@@ -270,9 +286,11 @@ export function useTransactionForm<TSchema extends FormSchema>(
         void save();
       };
 
+  const executes = submitWith === 'execute' || options.onExecute !== undefined;
+
   useTransactionActions({
-    save: submitWith === 'save' ? submit : undefined,
-    execute: submitWith === 'execute' ? submit : undefined,
+    save: executes ? undefined : submit,
+    execute: executes ? submit : undefined,
     back: options.onBack,
   });
 
