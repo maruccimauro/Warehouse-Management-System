@@ -103,3 +103,10 @@ export async function type(name: string, text: string) {
   await userEvent.type(field, text);
   await userEvent.tab();
 }
+
+// F8 en la pantalla inicial del documento: pasa a la pantalla de trabajo con sus posiciones.
+export async function startDocument() {
+  await screen.findByRole('textbox', { name: 'Depósito' });
+  await userEvent.keyboard('{F8}');
+  await screen.findByRole('grid', { name: 'Posiciones' });
+}

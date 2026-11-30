@@ -19,12 +19,15 @@ import { stocksQueryKey } from './stockApi';
 import { StockItemsGrid } from './StockItemsGrid';
 import { StockSummaryTable, type SummaryItem } from './StockSummaryTable';
 import { fetchStocksOf, notesMaxLength, stockPairKey, transferStock, type TransferInput } from './stockPostingApi';
+import { useDocumentScreens } from './useDocumentScreens';
 import { postingError, useStockDocument, useSummaryConfirmation } from './useStockDocument';
 
 // LT10: transferencia de stock entre ubicaciones de un depósito (E3.17), como LT10 y MIGO 311
 // de SAP: un documento con varias posiciones (decisión A3 del 30/11/2026), Grabar muestra el
 // resumen y Contabilizar lo registra (A1 y A2). El documento es todo o nada: una posición que
-// no se puede mover rechaza todas, y el error nombra la posición y la marca en la tabla (A5).
+// no se puede mover rechaza todas, y el error nombra la posición y la marca en la grilla (A5).
+// Pantalla inicial con el depósito (F8) y pantalla de trabajo con notas y posiciones, como
+// LT10 y MB1C de SAP (regla de diseño de pantallas, punto 1).
 
 const locationFields = ['fromLocation', 'toLocation'] as const;
 const serverLocationFields = { from_location_id: 'fromLocation', to_location_id: 'toLocation' } as const;
@@ -50,24 +53,46 @@ export function TransferStockTransaction() {
   const confirmation = useSummaryConfirmation<Summary>();
   const unitCode = (product: Product) => units.data?.find((unit) => unit.id === product.base_uom_id)?.code ?? '';
 
-  const defaultValues = useMemo((): HeaderValues => ({ warehouse: defaultWarehouse ?? '', notes: '' }), [defaultWarehouse]);
+  const initialValues = useMemo((): HeaderValues => ({ warehouse: defaultWarehouse ?? '', notes: '' }), [defaultWarehouse]);
+  const screens = useDocumentScreens(initialValues);
+  const locked = submission.unconfirmed;
+
+  // Depósito del documento, entre los que el usuario opera.
+  const operatedWarehouse = (code: string) => {
+    const warehouseCode = normalizeCode(code);
+    const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
+
+    if (warehouse === undefined) {
+      throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
+    }
+
+    return warehouse;
+  };
 
   const { Form, Section, Field } = useTransactionForm({
     schema,
-    defaultValues,
+    defaultValues: screens.defaultValues,
     namespace: 'stockOperations',
     savedMessage: t('messages.posted', { number: '' }),
     saveFailedMessage: t('transfer.failed'),
     dirty: stockDocument.dirty,
     valuesAfterSave: (saved) => ({ ...saved, notes: '' }),
     serverFields: { warehouse_id: 'warehouse' },
+    onExecute: screens.working
+      ? undefined
+      : (data, input) => {
+          operatedWarehouse(data.warehouse);
+          screens.enter({ ...input, warehouse: normalizeCode(input.warehouse), notes: '' });
+        },
+    onBack:
+      screens.working && !locked
+        ? () => {
+            stockDocument.reset();
+            screens.back();
+          }
+        : undefined,
     onSave: async (data) => {
-      const warehouseCode = normalizeCode(data.warehouse);
-      const warehouse = user.warehouses.find((candidate) => candidate.code === warehouseCode);
-
-      if (warehouse === undefined) {
-        throw new StatusMessageError({ type: 'E', text: tWarehouses('searchHelp.notAssigned', { code: warehouseCode }), id: 'WAREHOUSE_NOT_ASSIGNED' });
-      }
+      const warehouse = operatedWarehouse(data.warehouse);
 
       const resolved = await stockDocument.resolve(warehouse.id, stockDocument.takeFilledRows());
 
@@ -119,12 +144,12 @@ export function TransferStockTransaction() {
       void queryClient.invalidateQueries({ queryKey: stocksQueryKey });
       void queryClient.invalidateQueries({ queryKey: ledgerQueryKey });
       stockDocument.reset();
+      screens.back();
 
       return t('messages.posted', { number: operation.number });
     },
   });
 
-  const locked = submission.unconfirmed;
   const summary = confirmation.summary;
 
   return (
@@ -132,12 +157,14 @@ export function TransferStockTransaction() {
       <div className="grid gap-3">
         <Form>
           <Section name="header">
-            <Field name="warehouse" as={WarehouseField} required readOnly={locked} />
-            <Field name="notes" rows={2} readOnly={locked} />
+            <Field name="warehouse" as={WarehouseField} required readOnly={screens.working} />
+            {screens.working && <Field name="notes" rows={2} readOnly={locked} />}
           </Section>
-          <Section name="items">
-            <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('transfer.hint')} />
-          </Section>
+          {screens.working && (
+            <Section name="items">
+              <StockItemsGrid {...stockDocument.grid} locked={locked} hint={t('transfer.hint')} />
+            </Section>
+          )}
         </Form>
         {locked && <InfoNotice live>{t('messages.locked')}</InfoNotice>}
       </div>

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse, problemResponse, stubApi, testUser, userResponse, type RecordedRequest } from '@/test/fakeApi';
 import { renderRoute } from '@/test/renderRoute';
-import { central, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
+import { central, startDocument, statusBar, stockDocumentRoutes, type } from '@/test/stockDocumentFixtures';
 
 // Pruebas de componente de E3.17 sobre el armazón completo: transferir stock (LT10).
 
@@ -56,6 +56,7 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
 
     expect(await screen.findByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
     await fillRow(1, '7790001000017', 'a-01-01', 'b-02-01', '30');
@@ -86,15 +87,19 @@ describe('LT10: transferir stock', () => {
         { product_id: 4, from_location_id: 6, to_location_id: 7, quantity: 5 },
       ],
     });
+    // Vuelve a la pantalla inicial con el depósito; F8 abre un documento vacío.
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
+    await startDocument();
     expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Artículo 0020' })).toHaveValue('');
-    expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
   });
 
   it('muestra diez posiciones, habilita cada una al completar la anterior y completa descripción y unidad', async () => {
     stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
 
     const grid = await screen.findByRole('grid', { name: 'Posiciones' });
 
@@ -112,10 +117,44 @@ describe('LT10: transferir stock', () => {
     expect(within(grid).getByRole('gridcell', { name: 'UN' })).toBeInTheDocument();
   });
 
+  it('F8 exige un depósito que el usuario opera y F3 vuelve a la pantalla inicial, con aviso si hay posiciones', async () => {
+    stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
+
+    renderRoute('/t/LT10');
+    await type('Depósito', 'NORTE');
+    await userEvent.keyboard('{F8}');
+
+    expect(await statusBar().findByRole('alert')).toHaveTextContent('Depósito: El valor no existe.');
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+
+    await type('Depósito', 'CENTRAL');
+    await startDocument();
+    expect(screen.getByRole('textbox', { name: 'Depósito' })).toBeDisabled();
+
+    // Sin posiciones, F3 vuelve sin preguntar.
+    await userEvent.keyboard('{F3}');
+    expect(await screen.findByRole('textbox', { name: 'Depósito' })).toBeEnabled();
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+
+    await startDocument();
+    await type('Artículo 0010', 'TOR-M8');
+    await userEvent.keyboard('{F3}');
+
+    const dialog = await screen.findByRole('dialog', { name: 'Salir sin grabar' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salir sin grabar' }));
+    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+
+    // El documento descartado no vuelve al entrar de nuevo.
+    await startDocument();
+    expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
+  });
+
   it('informa la posición de un artículo inexistente y no envía nada', async () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '3');
     await fillRow(2, 'NO-EXISTE', 'A-01-01', 'B-02-01', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
@@ -129,6 +168,7 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'A-01-01', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -148,6 +188,7 @@ describe('LT10: transferir stock', () => {
     stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await type('Artículo 0010', 'TOR-M8');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -165,6 +206,7 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '3');
     await userEvent.keyboard('{Control>}s{/Control}');
 
@@ -190,6 +232,7 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(() => responses.shift() ?? posted()), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '45');
     await postWithConfirmation();
 
@@ -222,6 +265,7 @@ describe('LT10: transferir stock', () => {
     );
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '3');
     await fillRow(2, 'TOR-M8', 'A-01-01', 'B-02-01', '4');
     await postWithConfirmation();
@@ -240,6 +284,7 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(() => (responses.shift() ?? posted)()), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '10');
     await postWithConfirmation();
 
@@ -257,6 +302,7 @@ describe('LT10: transferir stock', () => {
     const [first, second] = api.requestsTo('POST', '/api/v1/inventory/transfers');
 
     expect(second?.headers.get('Idempotency-Key')).toBe(first?.headers.get('Idempotency-Key'));
+    await startDocument();
     expect(screen.getByRole('textbox', { name: 'Cantidad 0010' })).not.toHaveAttribute('readonly');
   });
 
@@ -264,11 +310,13 @@ describe('LT10: transferir stock', () => {
     const api = stubApi(routes(posted), { parameters: { LGN: 'CENTRAL' }, favorites: [] });
 
     renderRoute('/t/LT10');
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '10');
     await postWithConfirmation();
     await waitFor(() => {
       expect(statusBar().getByRole('status')).toHaveTextContent('Operación 4900000009 contabilizada.');
     });
+    await startDocument();
     await fillRow(1, 'TOR-M8', 'A-01-01', 'B-02-01', '10');
     await postWithConfirmation();
 

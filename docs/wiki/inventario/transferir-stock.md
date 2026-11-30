@@ -4,11 +4,19 @@ La transacción `LT10` mueve stock de una ubicación a otra del mismo depósito,
 
 Una transferencia es un documento con una o varias **posiciones**. Cada posición mueve una cantidad de un artículo de una ubicación de origen a una de destino. **Contabilizar** es registrar el documento en forma definitiva: el stock cambia y queda una operación con su número en el [libro de movimientos](/referencia/reglas-de-negocio#libro-de-movimientos). El documento se contabiliza completo o no se contabiliza: si una posición no se puede mover, no se mueve ninguna.
 
-## Cabecera {#cabecera}
+El documento se carga en dos pantallas: la **pantalla inicial**, con lo que vale para todas las posiciones, y la **pantalla de trabajo**, con las notas y las posiciones.
+
+## Pantalla inicial {#pantalla-inicial}
+
+Ingrese el depósito y presione <kbd>F8</kbd>. El sistema lo controla y abre la pantalla de trabajo.
 
 ### Depósito {#warehouse}
 
 El depósito de la transferencia, entre los que el usuario opera. Origen y destino son siempre del mismo depósito. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn). Un depósito en el que el usuario no opera se informa con [`WAREHOUSE_NOT_ASSIGNED`](/referencia/mensajes#warehouse-not-assigned); uno inactivo, con [`WAREHOUSE_INACTIVE`](/referencia/mensajes#warehouse-inactive).
+
+## Pantalla de trabajo {#pantalla-de-trabajo}
+
+Arriba se ve el depósito, sin poder cambiarlo. Para cambiarlo, vuelva a la pantalla inicial con <kbd>F3</kbd>; si ya cargó posiciones o notas, el sistema pide confirmación antes de descartarlas ([datos sin grabar](/primeros-pasos/pantalla-principal#datos-sin-grabar)).
 
 ### Notas {#notes}
 
@@ -43,9 +51,9 @@ Las unidades a mover, en la unidad base del artículo: un número entero mayor q
 
 ## Contabilizar {#contabilizar}
 
-1. Complete la cabecera y las posiciones.
+1. Complete las posiciones y, si corresponde, las notas.
 2. Grabe con <kbd>Ctrl</kbd>+<kbd>S</kbd>. La pantalla controla los datos y muestra un resumen con cada posición: artículo, origen, destino, cantidad y el **Disponible en origen** en ese momento. El disponible es informativo: el sistema lo vuelve a controlar al contabilizar, porque otro usuario puede haberlo cambiado.
-3. Elija **Contabilizar**. El sistema informa **Operación … contabilizada.** con el número de la operación, que se consulta en [Visualizar operación](./visualizar-operacion). El documento queda vacío para la transferencia siguiente, con el mismo depósito.
+3. Elija **Contabilizar**. El sistema informa **Operación … contabilizada.** con el número de la operación, que se consulta en [Visualizar operación](./visualizar-operacion). El sistema vuelve a la pantalla inicial con el mismo depósito: <kbd>F8</kbd> abre un documento vacío para la transferencia siguiente.
 
 **Cancelar** en el resumen vuelve al documento sin registrar nada.
 
