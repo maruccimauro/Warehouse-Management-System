@@ -58,19 +58,34 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimits(): void
     {
         RateLimiter::for('api', function (Request $request): Limit {
-            $user = $request->user();
+            $user = self::requester($request);
 
             return $user === null
-                ? Limit::perMinute((int) config('wms.rate_limits.guest_per_minute'))->by('api:ip:'.$request->ip())
-                : Limit::perMinute((int) config('wms.rate_limits.api_per_minute'))->by('api:user:'.$user->getAuthIdentifier());
+                ? Limit::perMinute(self::perMinute('guest_per_minute'))->by('api:ip:'.$request->ip())
+                : Limit::perMinute(self::perMinute('api_per_minute'))->by('api:user:'.$user);
         });
 
         // Las rutas que la usan exigen sesión (auth:sanctum antes del límite).
         RateLimiter::for('stock-postings', function (Request $request): Limit {
-            $user = $request->user();
+            $user = self::requester($request);
 
-            return Limit::perMinute((int) config('wms.rate_limits.stock_postings_per_minute'))
-                ->by('stock-postings:'.($user === null ? 'ip:'.$request->ip() : 'user:'.$user->getAuthIdentifier()));
+            return Limit::perMinute(self::perMinute('stock_postings_per_minute'))
+                ->by('stock-postings:'.($user === null ? 'ip:'.$request->ip() : 'user:'.$user));
         });
+    }
+
+    private static function perMinute(string $limit): int
+    {
+        $value = config("wms.rate_limits.{$limit}");
+
+        return is_numeric($value) ? (int) $value : 60;
+    }
+
+    /** Identificador del usuario de la sesión, o null sin sesión. */
+    private static function requester(Request $request): ?string
+    {
+        $id = $request->user()?->getAuthIdentifier();
+
+        return is_int($id) || is_string($id) ? (string) $id : null;
     }
 }
