@@ -11,15 +11,22 @@ La wiki es el manual de usuario. La aplicación enlaza a ella con claves de ayud
 
 | Sección | Carpeta | Contenido |
 | - | - | - |
-| Primeros pasos | `primeros-pasos/` | Ingreso, pantalla principal, formularios, F4, pantallas de selección, listas y las transacciones de cualquier usuario (SU3) |
-| Operario | `operario/` | Transacciones de la operación diaria del depósito |
-| Supervisor | `supervisor/` | Aprobaciones, reversiones, bloqueos e inventario físico |
-| Compras | `compras/` | Proveedores y órdenes de compra |
-| Administración | `administracion/` | Depósitos, zonas y ubicaciones, catálogo, usuarios y roles |
-| Referencia | `referencia/` | Transacciones, teclas, estados, movimientos, mensajes, permisos y reglas de negocio |
+Las transacciones se ordenan igual que el árbol del menú: una sección por carpeta del menú, agrupadas en el `sidebar` bajo el área (**Logística**, **Compras**, **Sistema**). La sección la da el objeto o el área a la que pertenece la transacción, no el rol que la usa: una misma página la buscan el operario, el supervisor y quien administra, y el menú ya les muestra dónde está (decisión del usuario del 30/11/2026).
 
-- Una sección se publica (carpeta, `sidebar` y `nav` en `.vitepress/config.ts`) cuando tiene su primera página real. No hay páginas "en construcción".
-- Cada transacción tiene una página propia en la sección del puesto que la usa y una fila en `referencia/transacciones.md`.
+| Área | Sección | Carpeta | Contenido |
+| - | - | - | - |
+| | Primeros pasos | `primeros-pasos/` | Ingreso, pantalla principal, formularios, F4, pantallas de selección, listas y la bandeja de entrada (SBWP) |
+| Logística | Estructura del depósito | `estructura-del-deposito/` | Depósitos, zonas, ubicaciones y su bloqueo |
+| Logística | Inventario | `inventario/` | Stock, movimientos y operaciones; stock mínimo y umbrales de ajuste |
+| Logística | Catálogo | `catalogo/` | Catálogo, categorías y unidades de medida |
+| Compras | Proveedores | `proveedores/` | Proveedores y catálogo del proveedor |
+| Sistema | Datos de usuario | `datos-de-usuario/` | Parámetros de usuario (SU3) |
+| Sistema | Usuarios | `usuarios/` | Usuarios |
+| Sistema | Roles | `roles/` | Roles |
+| | Referencia | `referencia/` | Transacciones, teclas, estados, movimientos, mensajes, permisos y reglas de negocio |
+
+- Una sección se publica (carpeta y `sidebar` en `.vitepress/config.ts`) cuando tiene su primera página real. No hay páginas "en construcción". Una carpeta nueva del menú es una sección nueva de la wiki, en el mismo lote.
+- Cada transacción tiene una página propia en la sección de su carpeta del menú y una fila en `referencia/transacciones.md`. Si una transacción cambia de carpeta en el menú, su página se mueve en el mismo lote.
 - Lo que comparten varias transacciones (los campos de la ficha de ubicación en crear, modificar y visualizar) se escribe una sola vez en un fragmento de `<sección>/partes/` y cada página lo incluye con `<!--@include: ./partes/archivo.md-->`. `partes/` está en `srcExclude`: no genera páginas propias. Las anclas del fragmento quedan en cada página que lo incluye, y `check:help-links` expande los `@include` al verificarlas.
 - Las rutas y los nombres de archivo van en español, en minúsculas y con guiones: `primeros-pasos/parametros-de-usuario.md`.
 

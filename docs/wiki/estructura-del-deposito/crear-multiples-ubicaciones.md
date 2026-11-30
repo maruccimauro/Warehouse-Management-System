@@ -27,7 +27,7 @@ Un lote crea como máximo 2.000 ubicaciones. Si la plantilla supera el límite, 
 
 ### Depósito {#warehouse}
 
-Depósito donde se crean las ubicaciones, entre los asignados al usuario. Se completa con el parámetro [`LGN`](/primeros-pasos/parametros-de-usuario#lgn) y ofrece la [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda#deposito).
+Depósito donde se crean las ubicaciones, entre los asignados al usuario. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn) y ofrece la [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda#deposito).
 
 ### Zona {#zone}
 

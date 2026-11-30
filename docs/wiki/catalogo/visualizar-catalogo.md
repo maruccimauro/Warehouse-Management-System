@@ -10,7 +10,7 @@ La transacción `MM03` muestra los datos de un artículo sin modificarlos. Cualq
 
 ## Proveedores del artículo {#proveedores}
 
-Debajo de la ficha, la [lista](/primeros-pasos/listas) **Proveedores del artículo** muestra los proveedores vinculados, con su identificador fiscal, si están activos, el código con que cada uno identifica el artículo y su plazo de entrega. Los vínculos se mantienen en [Gestionar catálogo del proveedor](/compras/catalogo-del-proveedor).
+Debajo de la ficha, la [lista](/primeros-pasos/listas) **Proveedores del artículo** muestra los proveedores vinculados, con su identificador fiscal, si están activos, el código con que cada uno identifica el artículo y su plazo de entrega. Los vínculos se mantienen en [Gestionar catálogo del proveedor](/proveedores/catalogo-del-proveedor).
 
 ::: tip
 En la [Lista del catálogo](./lista-del-catalogo), el doble clic sobre una fila abre esta transacción directamente en la ficha de ese artículo.

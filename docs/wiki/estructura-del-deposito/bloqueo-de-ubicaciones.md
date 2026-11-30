@@ -10,7 +10,7 @@ Ingrese el **Depósito** y la **Ubicación** y continúe con <kbd>F8</kbd>. Si l
 
 ### Depósito {#warehouse}
 
-Depósito de la ubicación, entre los asignados al usuario. Se completa con el parámetro [`LGN`](/primeros-pasos/parametros-de-usuario#lgn).
+Depósito de la ubicación, entre los asignados al usuario. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn).
 
 ### Ubicación {#code}
 
@@ -25,7 +25,7 @@ Solo se bloquea una ubicación activa.
 
 ### Motivo del bloqueo {#reason}
 
-Obligatorio, de hasta 255 caracteres. Explica por qué se bloquea; se ve en la ficha de la ubicación y en la [lista de ubicaciones](/administracion/lista-de-ubicaciones).
+Obligatorio, de hasta 255 caracteres. Explica por qué se bloquea; se ve en la ficha de la ubicación y en la [lista de ubicaciones](/estructura-del-deposito/lista-de-ubicaciones).
 
 ## Desbloquear {#desbloquear}
 

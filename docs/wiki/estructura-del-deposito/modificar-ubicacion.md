@@ -8,6 +8,6 @@ La transacción `LS02N` cambia la zona, las coordenadas, la capacidad y el estad
 2. Cambie los datos necesarios. El código no se modifica.
 3. Grabe con <kbd>Ctrl</kbd>+<kbd>S</kbd>. El sistema informa **Ubicación … grabada.** y vuelve a la pantalla inicial.
 
-Para bloquear o desbloquear la ubicación, use [Bloquear o desbloquear ubicación](/supervisor/bloqueo-de-ubicaciones).
+Para bloquear o desbloquear la ubicación, use [Bloquear o desbloquear ubicación](/estructura-del-deposito/bloqueo-de-ubicaciones).
 
 <!--@include: ./partes/ubicacion-campos.md-->

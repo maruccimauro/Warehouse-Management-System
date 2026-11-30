@@ -29,7 +29,7 @@ Revierte una transferencia: devuelve el stock de la ubicación de destino a la d
 
 ## Ajustes {#ajustes}
 
-Un **ajuste** corrige el stock registrado para que coincida con el real, con un motivo que decide el código. Un ajuste positivo no puede tener como destino una ubicación de sistema; uno negativo sí, porque registra una pérdida real. Una posición que supera el umbral de aprobación de su artículo no genera movimientos hasta que otro usuario la aprueba ([Gestionar umbrales de ajuste](/administracion/umbrales-de-ajuste)).
+Un **ajuste** corrige el stock registrado para que coincida con el real, con un motivo que decide el código. Un ajuste positivo no puede tener como destino una ubicación de sistema; uno negativo sí, porque registra una pérdida real. Una posición que supera el umbral de aprobación de su artículo no genera movimientos hasta que otro usuario la aprueba ([Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste)).
 
 ### 551 Baja por daño {#mov-551}
 

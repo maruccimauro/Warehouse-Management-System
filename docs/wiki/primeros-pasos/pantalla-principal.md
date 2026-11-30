@@ -72,7 +72,7 @@ El mensaje queda en la barra hasta que otra acción muestra el suyo o hasta que 
 
 Los mensajes E y W muestran su código entre paréntesis, por ejemplo `(WAREHOUSE_INACTIVE)`. El código es un enlace a su explicación en la [referencia de mensajes](/referencia/mensajes).
 
-A la derecha, la barra muestra la transacción abierta, el **Depósito por defecto** (el parámetro [`LGN`](./parametros-de-usuario#lgn)), el usuario y el idioma.
+A la derecha, la barra muestra la transacción abierta, el **Depósito por defecto** (el parámetro [`LGN`](../datos-de-usuario/parametros-de-usuario#lgn)), el usuario y el idioma.
 
 ## Ayuda {#ayuda}
 

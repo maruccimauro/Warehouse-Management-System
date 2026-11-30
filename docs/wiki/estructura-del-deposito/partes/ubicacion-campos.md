@@ -4,7 +4,7 @@ La transacción empieza con dos campos. Complételos y continúe con <kbd>F8</kb
 
 ### Depósito {#warehouse}
 
-Depósito de la ubicación. Se elige con la [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda#deposito) (<kbd>F4</kbd>) y se completa con el parámetro de usuario [`LGN`](/primeros-pasos/parametros-de-usuario#lgn). Para crear o modificar, el campo ofrece los depósitos asignados al usuario; para visualizar, todos los que el usuario puede consultar.
+Depósito de la ubicación. Se elige con la [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda#deposito) (<kbd>F4</kbd>) y se completa con el parámetro de usuario [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn). Para crear o modificar, el campo ofrece los depósitos asignados al usuario; para visualizar, todos los que el usuario puede consultar.
 
 ### Ubicación {#code}
 
@@ -20,7 +20,7 @@ Zona del depósito a la que pertenece la ubicación, con su [ayuda de búsqueda]
 
 ### Estado {#status}
 
-Estado de la ubicación (ver la [referencia de estados](/referencia/estados#location)). Al modificar, una ubicación activa se puede desactivar y una inactiva se puede activar. Una ubicación bloqueada o en conteo no cambia de estado desde esta pantalla: el bloqueo se maneja en [Bloquear o desbloquear ubicación](/supervisor/bloqueo-de-ubicaciones). Una ubicación de sistema no se desactiva, y una con stock físico tampoco ([`LOCATION_NOT_EMPTY`](/referencia/mensajes#location-not-empty)).
+Estado de la ubicación (ver la [referencia de estados](/referencia/estados#location)). Al modificar, una ubicación activa se puede desactivar y una inactiva se puede activar. Una ubicación bloqueada o en conteo no cambia de estado desde esta pantalla: el bloqueo se maneja en [Bloquear o desbloquear ubicación](/estructura-del-deposito/bloqueo-de-ubicaciones). Una ubicación de sistema no se desactiva, y una con stock físico tampoco ([`LOCATION_NOT_EMPTY`](/referencia/mensajes#location-not-empty)).
 
 Debajo de la ficha se ven el estado actual y, si está bloqueada, el motivo.
 

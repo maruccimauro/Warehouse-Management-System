@@ -8,7 +8,7 @@ Ingrese el **Depósito** y la **Zona** y presione <kbd>F8</kbd>.
 
 ### Depósito {#warehouse}
 
-Depósito de la zona, con <kbd>F4</kbd>. Se completa con el parámetro de usuario [`LGN`](/primeros-pasos/parametros-de-usuario#lgn). Ofrece los depósitos que el usuario puede consultar.
+Depósito de la zona, con <kbd>F4</kbd>. Se completa con el parámetro de usuario [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn). Ofrece los depósitos que el usuario puede consultar.
 
 ### Zona {#zone}
 

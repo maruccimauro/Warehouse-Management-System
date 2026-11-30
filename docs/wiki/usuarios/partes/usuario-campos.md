@@ -34,7 +34,7 @@ La misma contraseña inicial, para evitar errores de tipeo. Si no coincide, el c
 
 ### Roles {#roles}
 
-Roles asignados, cada uno con su casilla. Un **rol** reúne los permisos de un puesto de trabajo; [Visualizar rol](./visualizar-rol) muestra los permisos de cada uno y la [referencia de permisos](/referencia/permisos) explica qué habilita cada permiso. Los cambios de roles rigen en la siguiente acción del usuario, sin cerrar su sesión.
+Roles asignados, cada uno con su casilla. Un **rol** reúne los permisos de un puesto de trabajo; [Visualizar rol](../roles/visualizar-rol) muestra los permisos de cada uno y la [referencia de permisos](/referencia/permisos) explica qué habilita cada permiso. Los cambios de roles rigen en la siguiente acción del usuario, sin cerrar su sesión.
 
 Nadie cambia sus propios roles, y solo se asignan o quitan roles cuyos permisos tiene quien hace el cambio. Si no se cumple, el sistema rechaza la grabación con [`FORBIDDEN`](/referencia/mensajes#forbidden).
 

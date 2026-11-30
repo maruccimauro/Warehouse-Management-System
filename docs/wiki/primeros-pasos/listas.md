@@ -13,7 +13,7 @@ En las listas de datos maestros, que pueden tener miles de filas, el servidor or
 
 Una lista paginada muestra 50 filas por vez. Debajo de la lista se indican las filas visibles y los botones para pasar de página: **Primera página**, **Página anterior**, **Página siguiente** y **Última página**.
 
-Las listas que crecen sin límite, como la [lista de movimientos](/operario/lista-de-movimientos), no cuentan el total: el pie muestra solo las filas visibles (**51–100**) y el número de página, y no ofrecen **Última página**. Se recorren hacia adelante y hacia atrás.
+Las listas que crecen sin límite, como la [lista de movimientos](/inventario/lista-de-movimientos), no cuentan el total: el pie muestra solo las filas visibles (**51–100**) y el número de página, y no ofrecen **Última página**. Se recorren hacia adelante y hacia atrás.
 
 Cambiar el orden o un filtro vuelve a la primera página.
 

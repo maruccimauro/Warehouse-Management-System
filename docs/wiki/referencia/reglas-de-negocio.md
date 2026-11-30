@@ -60,7 +60,7 @@ Las categorías forman un árbol de hasta 5 niveles, contando la categoría raí
 
 ### Contraseña inicial {#contrasena-inicial}
 
-La contraseña que fija un administrador, al [crear el usuario](/administracion/crear-usuario) o al [restablecerla](/administracion/modificar-usuario#contrasena-inicial), es inicial: hasta cambiarla, el usuario no puede operar. El cambio pide la contraseña actual, no admite repetirla y exige al menos 12 caracteres. Restablecer la contraseña cierra las sesiones abiertas del usuario.
+La contraseña que fija un administrador, al [crear el usuario](/usuarios/crear-usuario) o al [restablecerla](/usuarios/modificar-usuario#contrasena-inicial), es inicial: hasta cambiarla, el usuario no puede operar. El cambio pide la contraseña actual, no admite repetirla y exige al menos 12 caracteres. Restablecer la contraseña cierra las sesiones abiertas del usuario.
 
 **Por qué:** solo el usuario conoce la contraseña con la que opera; la que conoce el administrador sirve únicamente para el primer ingreso.
 
@@ -119,13 +119,13 @@ Todo cambio de stock queda registrado como una operación con sus [movimientos](
 
 **Por qué:** el libro es la historia del stock. Si un movimiento pudiera cambiarse o borrarse, el físico dejaría de poder explicarse y se perdería quién hizo qué y cuándo.
 
-**Dónde se ve:** en la [Lista de stock](/operario/lista-de-stock).
+**Dónde se ve:** en la [Lista de stock](/inventario/lista-de-stock).
 
 ## Controles de inventario {#controles-de-inventario}
 
 ### Quién fija los umbrales de ajuste {#umbrales-de-ajuste}
 
-Los [umbrales de ajuste](/administracion/umbrales-de-ajuste) de un artículo en un depósito los fija solo quien tiene [`inventory.thresholds.manage`](./permisos#inventory-thresholds-manage), en los depósitos donde opera. Quien ajusta stock no fija su propio umbral. Cada cambio de umbral queda auditado.
+Los [umbrales de ajuste](/inventario/umbrales-de-ajuste) de un artículo en un depósito los fija solo quien tiene [`inventory.thresholds.manage`](./permisos#inventory-thresholds-manage), en los depósitos donde opera. Quien ajusta stock no fija su propio umbral. Cada cambio de umbral queda auditado.
 
 **Por qué:** el umbral es el control sobre los ajustes; quien opera no fija el control de su propia operación.
 

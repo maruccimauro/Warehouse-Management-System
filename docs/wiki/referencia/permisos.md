@@ -52,7 +52,7 @@ Crear y modificar categorías, unidades de medida y los datos generales de los a
 
 ### `catalog.min_stock.manage` {#catalog-min-stock-manage}
 
-Modificar el stock mínimo de un artículo en los depósitos donde el usuario opera: [Gestionar stock mínimo](/supervisor/stock-minimo) y [Modificar stock mínimo](/supervisor/modificar-stock-minimo). Lo tienen el Administrador y el Supervisor.
+Modificar el stock mínimo de un artículo en los depósitos donde el usuario opera: [Gestionar stock mínimo](/inventario/stock-minimo) y [Modificar stock mínimo](/inventario/modificar-stock-minimo). Lo tienen el Administrador y el Supervisor.
 
 ### `suppliers.manage` {#suppliers-manage}
 
@@ -62,7 +62,7 @@ Crear, modificar, activar y desactivar proveedores, y vincularlos con los artíc
 
 ### `inventory.thresholds.manage` {#inventory-thresholds-manage}
 
-Fijar los umbrales de aprobación de ajustes de un artículo en los depósitos donde el usuario opera: [Gestionar umbrales de ajuste](/administracion/umbrales-de-ajuste) y [Modificar umbrales de ajuste](/administracion/modificar-umbrales-de-ajuste). Es un control central: quien ajusta stock no fija su propio umbral. Lo tienen el Administrador, el Gerente de operaciones y el Jefe de operaciones.
+Fijar los umbrales de aprobación de ajustes de un artículo en los depósitos donde el usuario opera: [Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste) y [Modificar umbrales de ajuste](/inventario/modificar-umbrales-de-ajuste). Es un control central: quien ajusta stock no fija su propio umbral. Lo tienen el Administrador, el Gerente de operaciones y el Jefe de operaciones.
 
 ### `inventory.initial_load` {#inventory-initial-load}
 
@@ -72,10 +72,10 @@ Cargar el stock inicial de los artículos en los depósitos donde el usuario ope
 
 ### `users.view` {#users-view}
 
-Consultar usuarios, con sus roles y depósitos, y los roles con sus permisos: [Visualizar usuario](/administracion/visualizar-usuario), [Lista de usuarios](/administracion/lista-de-usuarios) y [Visualizar rol](/administracion/visualizar-rol). No permite cambiar nada. Lo tienen el Administrador y el Auditor.
+Consultar usuarios, con sus roles y depósitos, y los roles con sus permisos: [Visualizar usuario](/usuarios/visualizar-usuario), [Lista de usuarios](/usuarios/lista-de-usuarios) y [Visualizar rol](/roles/visualizar-rol). No permite cambiar nada. Lo tienen el Administrador y el Auditor.
 
 ### `users.manage` {#users-manage}
 
-Crear y modificar usuarios, asignar roles, depósitos y contraseñas iniciales, y activar o desactivar cuentas: [Gestionar usuarios](/administracion/usuarios), [Crear usuario](/administracion/crear-usuario) y [Modificar usuario](/administracion/modificar-usuario). Incluye la consulta de usuarios y roles. Solo lo tiene el Administrador.
+Crear y modificar usuarios, asignar roles, depósitos y contraseñas iniciales, y activar o desactivar cuentas: [Gestionar usuarios](/usuarios/usuarios), [Crear usuario](/usuarios/crear-usuario) y [Modificar usuario](/usuarios/modificar-usuario). Incluye la consulta de usuarios y roles. Solo lo tiene el Administrador.
 
 Nadie modifica sus propios roles, y solo se asignan o quitan roles cuyos permisos tiene quien hace el cambio.

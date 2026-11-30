@@ -8,7 +8,7 @@ La transacción empieza con una [pantalla de selección](/primeros-pasos/pantall
 
 ### Depósito {#warehouse}
 
-Obligatorio. Depósito cuyas ubicaciones se listan, entre los que el usuario puede consultar. Se completa con el parámetro [`LGN`](/primeros-pasos/parametros-de-usuario#lgn).
+Obligatorio. Depósito cuyas ubicaciones se listan, entre los que el usuario puede consultar. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn).
 
 ### Ubicación {#code}
 

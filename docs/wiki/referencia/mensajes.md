@@ -190,7 +190,7 @@ La ubicación indicada no existe en el depósito. La ficha no se abre.
 
 ### `LOCATION_BATCH_TOO_LARGE` {#location-batch-too-large}
 
-La plantilla de [Crear múltiples ubicaciones](/administracion/crear-multiples-ubicaciones#limite) crea más ubicaciones que el máximo por lote (2.000). El mensaje indica la cantidad calculada y el máximo; no se crea ninguna ubicación.
+La plantilla de [Crear múltiples ubicaciones](/estructura-del-deposito/crear-multiples-ubicaciones#limite) crea más ubicaciones que el máximo por lote (2.000). El mensaje indica la cantidad calculada y el máximo; no se crea ninguna ubicación.
 
 **Qué hacer:** divida la estructura en varios lotes, por ejemplo uno por grupo de pasillos.
 
@@ -211,19 +211,19 @@ No existe un proveedor con el número indicado. La ficha no se abre.
 
 No existe un usuario con el código indicado. La ficha no se abre.
 
-**Qué hacer:** verifique el código o busque el usuario con <kbd>F4</kbd> por nombre o email. Para darlo de alta, use [Crear usuario](/administracion/crear-usuario).
+**Qué hacer:** verifique el código o busque el usuario con <kbd>F4</kbd> por nombre o email. Para darlo de alta, use [Crear usuario](/usuarios/crear-usuario).
 
 ### `OPERATION_NOT_FOUND` {#operation-not-found}
 
 No existe una operación con el número indicado en los depósitos que el usuario consulta. La operación no se abre.
 
-**Qué hacer:** verifique el número, o búsquela en la [lista de movimientos](/operario/lista-de-movimientos) por artículo, ubicación o fecha.
+**Qué hacer:** verifique el número, o búsquela en la [lista de movimientos](/inventario/lista-de-movimientos) por artículo, ubicación o fecha.
 
 ### `SUPPLIER_PRODUCT_NOT_FOUND` {#supplier-product-not-found}
 
 El artículo existe, pero no está vinculado al proveedor indicado. La ficha no se abre.
 
-**Qué hacer:** verifique el proveedor y el artículo, o vincúlelos con [Crear artículo del proveedor](/compras/crear-articulo-del-proveedor).
+**Qué hacer:** verifique el proveedor y el artículo, o vincúlelos con [Crear artículo del proveedor](/proveedores/crear-articulo-del-proveedor).
 
 ## Errores técnicos {#errores-tecnicos}
 

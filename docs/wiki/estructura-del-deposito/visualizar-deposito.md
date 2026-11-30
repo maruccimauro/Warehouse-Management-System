@@ -8,7 +8,7 @@ Ingrese el **Depósito** y presione <kbd>F8</kbd>.
 
 ### Depósito {#warehouse}
 
-Código del depósito. <kbd>F4</kbd> ofrece los depósitos que el usuario puede consultar, activos e inactivos. Se completa con el parámetro de usuario [`LGN`](/primeros-pasos/parametros-de-usuario#lgn).
+Código del depósito. <kbd>F4</kbd> ofrece los depósitos que el usuario puede consultar, activos e inactivos. Se completa con el parámetro de usuario [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn).
 
 ## Ficha {#ficha}
 

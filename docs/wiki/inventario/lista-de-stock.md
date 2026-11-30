@@ -10,7 +10,7 @@ La transacción empieza con una [pantalla de selección](/primeros-pasos/pantall
 
 ### Depósito {#warehouse}
 
-Restringe los depósitos con un valor, un rango, varios valores o un patrón con `*`. La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) ofrece los depósitos que el usuario consulta. Se completa con el parámetro [`LGN`](/primeros-pasos/parametros-de-usuario#lgn); bórrelo para ver todos los depósitos.
+Restringe los depósitos con un valor, un rango, varios valores o un patrón con `*`. La [ayuda de búsqueda](/primeros-pasos/ayuda-de-busqueda) (<kbd>F4</kbd>) ofrece los depósitos que el usuario consulta. Se completa con el parámetro [`LGN`](/datos-de-usuario/parametros-de-usuario#lgn); bórrelo para ver todos los depósitos.
 
 Un depósito que el usuario no puede consultar no devuelve filas, igual que uno sin stock.
 

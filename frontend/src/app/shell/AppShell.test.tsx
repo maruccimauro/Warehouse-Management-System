@@ -464,7 +464,7 @@ describe('armazón: ayuda F1', () => {
 
     // false: la tecla se cancela y el navegador no abre su propia ayuda.
     expect(fireEvent.keyDown(lgn, { key: 'F1' })).toBe(false);
-    expect(open).toHaveBeenCalledWith('/docs/primeros-pasos/parametros-de-usuario#lgn', 'wms-help');
+    expect(open).toHaveBeenCalledWith('/docs/datos-de-usuario/parametros-de-usuario#lgn', 'wms-help');
   });
 
   it('sin un campo con ayuda propia abre la página de la transacción', async () => {
@@ -474,7 +474,7 @@ describe('armazón: ayuda F1', () => {
     heading().focus();
     fireEvent.keyDown(heading(), { key: 'F1' });
 
-    expect(open).toHaveBeenCalledWith('/docs/primeros-pasos/parametros-de-usuario', 'wms-help');
+    expect(open).toHaveBeenCalledWith('/docs/datos-de-usuario/parametros-de-usuario', 'wms-help');
   });
 
   it('en el menú abre el inicio de la wiki', async () => {
@@ -496,7 +496,7 @@ describe('armazón: ayuda F1', () => {
     screen.getByLabelText('Idioma').focus();
     await userEvent.click(help);
 
-    expect(open).toHaveBeenCalledWith('/docs/primeros-pasos/parametros-de-usuario#locale', 'wms-help');
+    expect(open).toHaveBeenCalledWith('/docs/datos-de-usuario/parametros-de-usuario#locale', 'wms-help');
   });
 
   it('el menú contextual del área de trabajo ofrece la ayuda', async () => {
@@ -506,7 +506,7 @@ describe('armazón: ayuda F1', () => {
     fireEvent.contextMenu(heading());
     await userEvent.click(screen.getByRole('menuitem', { name: 'Ayuda' }));
 
-    expect(open).toHaveBeenCalledWith('/docs/primeros-pasos/parametros-de-usuario', 'wms-help');
+    expect(open).toHaveBeenCalledWith('/docs/datos-de-usuario/parametros-de-usuario', 'wms-help');
   });
 
   it('el código de un error documentado enlaza a su explicación', async () => {

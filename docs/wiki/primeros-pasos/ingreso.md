@@ -1,6 +1,6 @@
 # Ingreso al sistema
 
-Para trabajar en el WMS se necesita una cuenta de usuario, que crea el administrador del sistema en [Crear usuario](/administracion/crear-usuario) con uno o más roles y los depósitos en los que el usuario opera.
+Para trabajar en el WMS se necesita una cuenta de usuario, que crea el administrador del sistema en [Crear usuario](/usuarios/crear-usuario) con uno o más roles y los depósitos en los que el usuario opera.
 
 ## Iniciar sesión {#iniciar-sesion}
 
@@ -33,7 +33,7 @@ La contraseña que fija el administrador al crear la cuenta, o al resetearla, es
 Si prefiere hacerlo más tarde, **Cerrar sesión** sale del sistema; en el próximo ingreso se vuelve a pedir el cambio.
 
 ::: tip
-La contraseña también se cambia en cualquier momento desde la transacción [SU3](./parametros-de-usuario#contrasena).
+La contraseña también se cambia en cualquier momento desde la transacción [SU3](../datos-de-usuario/parametros-de-usuario#contrasena).
 :::
 
 ## Cerrar sesión {#cerrar-sesion}

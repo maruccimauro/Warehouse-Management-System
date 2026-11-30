@@ -10,7 +10,7 @@ Para modificar o visualizar, <kbd>F4</kbd> busca en el catálogo por fragmento d
 
 ## Datos generales {#datos-generales}
 
-Los datos generales valen para todos los depósitos. Lo propio del artículo en cada depósito se mantiene aparte, con otro responsable: el stock mínimo en [Gestionar stock mínimo](/supervisor/stock-minimo) y los umbrales de aprobación de ajustes en [Gestionar umbrales de ajuste](/administracion/umbrales-de-ajuste).
+Los datos generales valen para todos los depósitos. Lo propio del artículo en cada depósito se mantiene aparte, con otro responsable: el stock mínimo en [Gestionar stock mínimo](/inventario/stock-minimo) y los umbrales de aprobación de ajustes en [Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste).
 
 ### Nombre {#name}
 
@@ -30,11 +30,11 @@ Opcional, de hasta 64 caracteres, sin espacios. Es único en el catálogo ([`VAL
 
 ### Categoría {#category}
 
-Opcional. Agrupa artículos afines. Se muestra con su ruta desde la categoría superior, por ejemplo **Ferretería / Tornillería**, y se elige con <kbd>F4</kbd>. Escrita a mano, se acepta sin distinguir mayúsculas. Las categorías se mantienen en [Gestionar categorías](/administracion/categorias).
+Opcional. Agrupa artículos afines. Se muestra con su ruta desde la categoría superior, por ejemplo **Ferretería / Tornillería**, y se elige con <kbd>F4</kbd>. Escrita a mano, se acepta sin distinguir mayúsculas. Las categorías se mantienen en [Gestionar categorías](/catalogo/categorias).
 
 ### Unidad base {#base-uom}
 
-Obligatoria. Unidad en que se cuenta el stock del artículo, por ejemplo `UN` (unidad) o `G` (gramo), con su <kbd>F4</kbd>. Se elige al crear y no cambia después: todas las cantidades del artículo quedan expresadas en ella. Las unidades se mantienen en [Gestionar unidades de medida](/administracion/unidades-de-medida).
+Obligatoria. Unidad en que se cuenta el stock del artículo, por ejemplo `UN` (unidad) o `G` (gramo), con su <kbd>F4</kbd>. Se elige al crear y no cambia después: todas las cantidades del artículo quedan expresadas en ella. Las unidades se mantienen en [Gestionar unidades de medida](/catalogo/unidades-de-medida).
 
 ## Peso y medidas {#peso-y-medidas}
 

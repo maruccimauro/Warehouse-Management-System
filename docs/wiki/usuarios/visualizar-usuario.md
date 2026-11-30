@@ -4,7 +4,7 @@ La transacción `ZW93` muestra los datos, el estado, los roles y los depósitos 
 
 ## Pantalla inicial {#inicial}
 
-Ingrese el **Usuario** y presione <kbd>F8</kbd>. La [Lista de usuarios](./lista-de-usuarios) y la pestaña **Usuarios** de [Visualizar rol](./visualizar-rol) abren esta transacción con doble clic sobre un usuario.
+Ingrese el **Usuario** y presione <kbd>F8</kbd>. La [Lista de usuarios](./lista-de-usuarios) y la pestaña **Usuarios** de [Visualizar rol](../roles/visualizar-rol) abren esta transacción con doble clic sobre un usuario.
 
 ### Usuario {#user}
 

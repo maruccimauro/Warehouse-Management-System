@@ -2,7 +2,7 @@
 
 La transacción `MM01` da de alta un artículo en el catálogo. Exige el permiso [`catalog.manage`](/referencia/permisos#catalog-manage) y está en el menú en **Logística ▸ Catálogo**.
 
-Un **artículo** es cada elemento del catálogo: lo que el depósito guarda y mueve, identificado por su **SKU**. El catálogo es uno solo para todos los depósitos; el [stock mínimo](/supervisor/stock-minimo) y los [umbrales de aprobación de ajustes](/administracion/umbrales-de-ajuste) se mantienen por depósito en sus propias transacciones.
+Un **artículo** es cada elemento del catálogo: lo que el depósito guarda y mueve, identificado por su **SKU**. El catálogo es uno solo para todos los depósitos; el [stock mínimo](/inventario/stock-minimo) y los [umbrales de aprobación de ajustes](/inventario/umbrales-de-ajuste) se mantienen por depósito en sus propias transacciones.
 
 ## Crear un artículo {#crear}
 

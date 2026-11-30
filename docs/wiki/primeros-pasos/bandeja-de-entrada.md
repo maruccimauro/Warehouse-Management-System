@@ -27,7 +27,7 @@ Doble clic o <kbd>Enter</kbd> sobre un aviso lo marca como leído y, si el aviso
 
 | Aviso | Quién lo recibe | Al abrirlo |
 | - | - | - |
-| **Se asignó el rol … al usuario …** | Todos los administradores activos, incluido quien asignó el rol, cuando un usuario suma un [rol crítico](/referencia/reglas-de-negocio#roles-criticos) | Abre [Visualizar usuario](/administracion/visualizar-usuario) con ese usuario |
+| **Se asignó el rol … al usuario …** | Todos los administradores activos, incluido quien asignó el rol, cuando un usuario suma un [rol crítico](/referencia/reglas-de-negocio#roles-criticos) | Abre [Visualizar usuario](/usuarios/visualizar-usuario) con ese usuario |
 
 ## Marcar y archivar {#acciones}
 

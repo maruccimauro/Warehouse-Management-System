@@ -6,7 +6,7 @@ Los cambios de idioma y de parámetros se aplican al grabar con <kbd>Ctrl</kbd>+
 
 ## Datos del usuario {#datos-del-usuario}
 
-Muestra el **Usuario** (el código de la cuenta), el **Nombre** y el **Correo electrónico**, de solo lectura. Los modifica el administrador en [Modificar usuario](/administracion/modificar-usuario).
+Muestra el **Usuario** (el código de la cuenta), el **Nombre** y el **Correo electrónico**, de solo lectura. Los modifica el administrador en [Modificar usuario](/usuarios/modificar-usuario).
 
 ## Valores fijos {#valores-fijos}
 
@@ -20,11 +20,11 @@ Un **parámetro de usuario** es un valor que el sistema usa para completar un ca
 
 ### LGN: depósito por defecto {#lgn}
 
-Depósito con el que se completa el campo **Depósito** de las pantallas operativas. Se elige con la [ayuda de búsqueda](./ayuda-de-busqueda#deposito) (<kbd>F4</kbd>), que ofrece solo los depósitos asignados al usuario. Un valor que no existe o que no está asignado no se graba (**LGN: El valor no existe.**).
+Depósito con el que se completa el campo **Depósito** de las pantallas operativas. Se elige con la [ayuda de búsqueda](../primeros-pasos/ayuda-de-busqueda#deposito) (<kbd>F4</kbd>), que ofrece solo los depósitos asignados al usuario. Un valor que no existe o que no está asignado no se graba (**LGN: El valor no existe.**).
 
 Si el usuario no tiene depósitos asignados, el campo muestra **Sin depósitos asignados** y no se puede completar. Si el administrador quita después el depósito del parámetro de los asignados al usuario, las pantallas dejan el campo vacío.
 
-El depósito por defecto se ve también a la derecha de la [barra de estado](./pantalla-principal#barra-de-estado).
+El depósito por defecto se ve también a la derecha de la [barra de estado](../primeros-pasos/pantalla-principal#barra-de-estado).
 
 ## Contraseña {#contrasena}
 

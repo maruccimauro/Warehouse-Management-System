@@ -12,6 +12,6 @@ La transacción `MM02` cambia los datos generales de un artículo y su estado. E
 Discontinuar o bloquear un artículo limita lo que se puede hacer con él a partir de ese momento. Antes de cambiar el estado, revise su efecto en la [referencia de estados](/referencia/estados#product).
 :::
 
-Los proveedores del artículo se mantienen en [Gestionar catálogo del proveedor](/compras/catalogo-del-proveedor); su stock mínimo en cada depósito, en [Gestionar stock mínimo](/supervisor/stock-minimo), y sus umbrales de aprobación de ajustes, en [Gestionar umbrales de ajuste](/administracion/umbrales-de-ajuste).
+Los proveedores del artículo se mantienen en [Gestionar catálogo del proveedor](/proveedores/catalogo-del-proveedor); su stock mínimo en cada depósito, en [Gestionar stock mínimo](/inventario/stock-minimo), y sus umbrales de aprobación de ajustes, en [Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste).
 
 <!--@include: ./partes/catalogo-campos.md-->

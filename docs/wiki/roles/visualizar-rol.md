@@ -2,7 +2,7 @@
 
 La transacción `PFCG` muestra los permisos de un rol y los usuarios que lo tienen. Exige el permiso [`users.view`](/referencia/permisos#users-view) o [`users.manage`](/referencia/permisos#users-manage) y está en el menú en **Sistema ▸ Roles**.
 
-Un **rol** reúne los permisos de un puesto de trabajo. Los roles son fijos: no se crean ni se modifican, y se asignan a los usuarios en [Modificar usuario](./modificar-usuario).
+Un **rol** reúne los permisos de un puesto de trabajo. Los roles son fijos: no se crean ni se modifican, y se asignan a los usuarios en [Modificar usuario](../usuarios/modificar-usuario).
 
 ## Pantalla inicial {#inicial}
 
@@ -26,4 +26,4 @@ Un rol incluye también permisos de funciones que el sistema todavía no ofrece.
 
 ### Usuarios {#usuarios}
 
-La [lista](/primeros-pasos/listas) de los usuarios que tienen el rol, activos e inactivos, con las mismas columnas que la [Lista de usuarios](./lista-de-usuarios). Doble clic sobre una fila abre el usuario en [Visualizar usuario](./visualizar-usuario).
+La [lista](/primeros-pasos/listas) de los usuarios que tienen el rol, activos e inactivos, con las mismas columnas que la [Lista de usuarios](../usuarios/lista-de-usuarios). Doble clic sobre una fila abre el usuario en [Visualizar usuario](../usuarios/visualizar-usuario).
