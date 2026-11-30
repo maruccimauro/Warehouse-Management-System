@@ -14070,7 +14070,7 @@
                         "type": "array",
                         "items": {
                             "type": "string",
-                            "pattern": "^[A-Z][A-Z0-9_]{1,19}$"
+                            "pattern": "^(?:[A-Z][A-Z0-9_]{1,19}|[A-Z][A-Z0-9_]{1,16}-\\d{1,2})$"
                         },
                         "maxItems": 50,
                         "uniqueItems": true
