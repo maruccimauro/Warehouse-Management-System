@@ -33,6 +33,7 @@ Un mismo objeto y una misma acción se nombran igual en toda la aplicación: tí
 - **Cancelar**: cierra sin tomar cambios.
 - **Borrar pestaña** y **Borrar todo**: vacían lo visible o todo el diálogo.
 - **Grabar** (Ctrl+S) y **Ejecutar** (F8) en la barra estándar, sin variantes.
+- **Contabilizar**: registra en forma definitiva un documento que mueve stock (transferencia, ajuste, carga inicial, reversión y, más adelante, recepción, despacho e inventario). Es el botón del resumen que se abre con **Grabar** (Ctrl+S), y el mensaje S dice "Operación N contabilizada.". Un maestro se **graba** y se puede volver a modificar; un documento de stock se **contabiliza** y solo se corrige con una reversión, por eso los dos verbos no se mezclan. La wiki define el término en cada página que lo usa (decisión A1 del usuario del 30/11/2026).
 
 ## Wiki
 
