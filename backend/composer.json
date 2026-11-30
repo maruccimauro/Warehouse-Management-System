@@ -42,6 +42,10 @@
     "scripts": {
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test --parallel"
+        ],
+        "test:serial": [
+            "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
         "post-autoload-dump": [
@@ -85,6 +89,8 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts-descriptions": {
+        "test": "Pruebas en paralelo, una base wms_testing_test_N por proceso (sin el grupo concurrency).",
+        "test:serial": "Las mismas pruebas en un solo proceso, sobre wms_testing: para depurar una falla.",
         "test:concurrency": "Pruebas de concurrencia con procesos en paralelo (grupo concurrency, fuera de composer test).",
         "lint": "Verifica el estilo con Pint sin modificar archivos.",
         "format": "Aplica el estilo de Pint.",

@@ -51,7 +51,8 @@ The first start takes a few minutes: it builds the PHP image and installs the ba
 | Task | Command |
 | - | - |
 | Follow the backend start | `docker compose logs -f app` |
-| Backend checks (Pint, PHPStan, Pest) | `docker compose exec app composer check` |
+| Backend checks (Pint, PHPStan, Pest in parallel, one database per process) | `docker compose exec app composer check` |
+| Backend tests in a single process, to debug a failure | `docker compose exec app composer test:serial` |
 | Concurrency tests (parallel processes, outside `composer check`) | `docker compose exec app composer test:concurrency` |
 | Reconcile the inventory (stocks against ledger, reservations, blocks and audit; exits 1 on differences) | `docker compose exec app php artisan wms:reconcile` |
 | Frontend checks (tsc, ESLint, Vitest) | `docker compose exec frontend npm run check` |
@@ -115,7 +116,8 @@ El primer arranque tarda unos minutos: construye la imagen de PHP e instala las 
 | Tarea | Comando |
 | - | - |
 | Seguir el arranque del backend | `docker compose logs -f app` |
-| Verificación del backend (Pint, PHPStan, Pest) | `docker compose exec app composer check` |
+| Verificación del backend (Pint, PHPStan, Pest en paralelo, una base por proceso) | `docker compose exec app composer check` |
+| Pruebas del backend en un solo proceso, para depurar una falla | `docker compose exec app composer test:serial` |
 | Pruebas de concurrencia (procesos en paralelo, fuera de `composer check`) | `docker compose exec app composer test:concurrency` |
 | Conciliar el inventario (existencias contra libro, reservas, bloqueos y auditoría; sale con 1 si hay diferencias) | `docker compose exec app php artisan wms:reconcile` |
 | Verificación del frontend (tsc, ESLint, Vitest) | `docker compose exec frontend npm run check` |

@@ -8,8 +8,9 @@ use Illuminate\Support\Facades\DB;
 */
 
 it('runs against the postgresql testing database', function () {
+    // En paralelo, cada proceso usa su copia (wms_testing_test_1, _2, ...).
     expect(DB::connection()->getDriverName())->toBe('pgsql')
-        ->and(DB::selectOne('select current_database() as name')->name)->toBe('wms_testing');
+        ->and(DB::selectOne('select current_database() as name')->name)->toMatch('/^wms_testing(_test_\d+)?$/');
 });
 
 it('uses utc in the application and in the database session', function () {

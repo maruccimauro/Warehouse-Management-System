@@ -93,16 +93,18 @@ jobs:
 
       - name: Pruebas (Pest)
         if: ${{ !cancelled() && steps.env.conclusion == 'success' }}
-        run: composer test
+        run: composer test -- --processes=4
 
       # Conciliación del inventario (E3.13, ADR-002) sobre lo que la suite deja
       # confirmado en la base; las pruebas de concurrencia y la de propiedades
       # la verifican además sobre sus propios datos. Sale con 1 ante diferencias.
+      # En paralelo, cada proceso deja sus datos en su base: se concilian las cuatro.
       - name: Conciliación del inventario (wms:reconcile)
         if: ${{ !cancelled() && steps.env.conclusion == 'success' }}
-        env:
-          DB_DATABASE: wms_testing
-        run: php artisan wms:reconcile
+        run: |
+          for process in 1 2 3 4; do
+            DB_DATABASE="wms_testing_test_${process}" php artisan wms:reconcile
+          done
 
       # La especificación versionada (ADR-012) tiene que coincidir con la que
       # genera el código: un cambio de contrato sin regenerarla falla acá.
