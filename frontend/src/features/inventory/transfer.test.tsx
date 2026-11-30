@@ -88,7 +88,9 @@ describe('LT10: transferir stock', () => {
       ],
     });
     // Vuelve a la pantalla inicial con el depósito; F8 abre un documento vacío.
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('textbox', { name: 'Depósito' })).toHaveValue('CENTRAL');
     await startDocument();
     expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
@@ -125,7 +127,9 @@ describe('LT10: transferir stock', () => {
     await userEvent.keyboard('{F8}');
 
     expect(await statusBar().findByRole('alert')).toHaveTextContent('Depósito: El valor no existe.');
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
 
     await type('Depósito', 'CENTRAL');
     await startDocument();
@@ -134,7 +138,9 @@ describe('LT10: transferir stock', () => {
     // Sin posiciones, F3 vuelve sin preguntar.
     await userEvent.keyboard('{F3}');
     expect(await screen.findByRole('textbox', { name: 'Depósito' })).toBeEnabled();
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
 
     await startDocument();
     await type('Artículo 0010', 'TOR-M8');
@@ -143,7 +149,9 @@ describe('LT10: transferir stock', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Salir sin grabar' });
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salir sin grabar' }));
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
 
     // El documento descartado no vuelve al entrar de nuevo.
     await startDocument();

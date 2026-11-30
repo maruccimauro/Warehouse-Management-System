@@ -133,7 +133,9 @@ describe('MB120: ajustar stock', () => {
       ],
     });
     // Vuelve a la pantalla inicial con la dirección y el motivo del documento.
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('combobox', { name: 'Dirección' })).toHaveValue('out');
     expect(screen.getByRole('combobox', { name: 'Motivo' })).toHaveValue('damage');
   });
@@ -203,7 +205,9 @@ describe('MB120: ajustar stock', () => {
     await userEvent.keyboard('{F8}');
 
     expect(await statusBar().findByRole('alert')).toHaveTextContent('Dirección');
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
 
     await chooseHeader('Salida', 'Daño');
     await startDocument();

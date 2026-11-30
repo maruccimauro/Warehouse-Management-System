@@ -94,7 +94,9 @@ describe('MB1C: cargar stock inicial', () => {
       ],
     });
     // Vuelve a la pantalla inicial con depósito y zona; F8 abre un documento vacío, sin notas.
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
     expect(screen.getByRole('textbox', { name: 'Zona' })).toHaveValue('ALM');
     await startDocument();
     expect(screen.getByRole('textbox', { name: 'Artículo 0010' })).toHaveValue('');
@@ -109,7 +111,9 @@ describe('MB1C: cargar stock inicial', () => {
     await userEvent.keyboard('{F8}');
 
     expect(await statusBar().findByRole('alert')).toHaveTextContent('Zona');
-    expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('grid', { name: 'Posiciones' })).not.toBeInTheDocument();
+    });
 
     await startLoad();
     expect(screen.getByRole('textbox', { name: 'Zona' })).toBeDisabled();
