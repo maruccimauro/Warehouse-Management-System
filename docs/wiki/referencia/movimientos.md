@@ -10,10 +10,10 @@ Esta página lista los códigos de las operaciones disponibles hoy. Los de recep
 | - | - | - | - | - |
 | [931](#mov-931) | Salida y entrada | Transferencia, salida / Transferencia, entrada | [Transferir stock (LT10)](/inventario/transferir-stock) | 932 |
 | [932](#mov-932) | Entrada y salida | Anulación de transferencia, salida / Anulación de transferencia, entrada | Reversión de una transferencia | 931 |
-| [551](#mov-551) | Salida | Baja por daño | Ajuste negativo por daño | 552 |
+| [551](#mov-551) | Salida | Baja por daño | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por daño | 552 |
 | [552](#mov-552) | Entrada | Anulación de baja por daño | Reversión de una baja por daño | 551 |
-| [711](#mov-711) | Salida | Diferencia manual, salida | Ajuste negativo por pérdida o por corrección | 712 |
-| [712](#mov-712) | Entrada | Diferencia manual, entrada | Ajuste positivo por sobrante o por corrección | 711 |
+| [711](#mov-711) | Salida | Diferencia manual, salida | [Ajustar stock (MB120)](/inventario/ajustar-stock), salida por pérdida o por corrección | 712 |
+| [712](#mov-712) | Entrada | Diferencia manual, entrada | [Ajustar stock (MB120)](/inventario/ajustar-stock), entrada por sobrante o por corrección | 711 |
 | [561](#mov-561) | Entrada | Carga inicial de stock | Carga inicial de stock | 562 |
 | [562](#mov-562) | Salida | Anulación de carga inicial | Reversión de una carga inicial | 561 |
 
@@ -29,7 +29,7 @@ Revierte una transferencia: devuelve el stock de la ubicación de destino a la d
 
 ## Ajustes {#ajustes}
 
-Un **ajuste** corrige el stock registrado para que coincida con el real, con un motivo que decide el código. Un ajuste positivo no puede tener como destino una ubicación de sistema; uno negativo sí, porque registra una pérdida real. Una posición que supera el umbral de aprobación de su artículo no genera movimientos hasta que otro usuario la aprueba ([Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste)).
+Un **ajuste** corrige el stock registrado para que coincida con el real, con un motivo que decide el código ([Ajustar stock](/inventario/ajustar-stock)). Un ajuste positivo no puede tener como destino una ubicación de sistema; uno negativo sí, porque registra una pérdida real. Una posición que supera el umbral de aprobación de su artículo no genera movimientos hasta que otro usuario la aprueba ([Gestionar umbrales de ajuste](/inventario/umbrales-de-ajuste)).
 
 ### 551 Baja por daño {#mov-551}
 

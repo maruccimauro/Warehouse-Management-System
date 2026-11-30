@@ -9,7 +9,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
 | [Stock](#stock) | [Cantidades del stock](#cantidades-del-stock), [El libro de movimientos](#libro-de-movimientos), [Un documento se contabiliza completo](#documento-completo), [Ubicaciones que admiten movimientos](#ubicaciones-que-admiten-movimientos) |
-| [Controles de inventario](#controles-de-inventario) | [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
+| [Controles de inventario](#controles-de-inventario) | [Motivos de un ajuste](#motivos-de-ajuste), [Ajustes que esperan aprobación](#ajuste-con-aprobacion), [Quién fija los umbrales de ajuste](#umbrales-de-ajuste) |
 | [Bandeja de entrada](#bandeja-de-entrada) | [Retención de la bandeja](#retencion-de-la-bandeja) |
 
 ## Acceso a los depósitos {#acceso}
@@ -125,7 +125,7 @@ Todo cambio de stock queda registrado como una operación con sus [movimientos](
 
 ### Un documento se contabiliza completo {#documento-completo}
 
-Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
+Un documento que mueve stock, como una [transferencia](/inventario/transferir-stock) o un [ajuste](/inventario/ajustar-stock), se contabiliza con todas sus posiciones o con ninguna: si una posición no cumple una regla, no se registra ningún movimiento del documento. En un ajuste, las posiciones que [esperan aprobación](#ajuste-con-aprobacion) quedan pendientes y las demás se contabilizan juntas. Cada documento se registra una sola vez, aunque llegue repetido por un reenvío después de un corte de conexión.
 
 **Por qué:** una tarea real, como reacomodar una estantería, no puede quedar hecha a medias en el libro, y un reenvío no puede duplicar el stock que se movió.
 
@@ -133,13 +133,29 @@ Un documento que mueve stock, como una [transferencia](/inventario/transferir-st
 
 ### Ubicaciones que admiten movimientos {#ubicaciones-que-admiten-movimientos}
 
-Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inactiva no recibe ni entrega stock. Una ubicación con capacidad máxima no recibe más unidades que esa capacidad. Las ubicaciones de sistema (RECEPCION, PACKING y DESPACHO) solo las cargan sus propios procesos, así que no son destino de una transferencia. Una transferencia no tiene el mismo origen y destino.
+Solo una ubicación activa admite movimientos: una bloqueada, en conteo o inactiva no recibe ni entrega stock. Una ubicación con capacidad máxima no recibe más unidades que esa capacidad. Las ubicaciones de sistema (RECEPCION, PACKING y DESPACHO) solo las cargan sus propios procesos, así que no son destino de una transferencia ni de un ajuste de entrada; un ajuste de salida sí las admite, porque registra una pérdida real. Una transferencia no tiene el mismo origen y destino.
 
 **Por qué:** una ubicación bloqueada o en conteo tiene una razón para no moverse; superar la capacidad deja mercadería que físicamente no entra, y cargar a mano una ubicación de sistema rompería el circuito de recepción y despacho.
 
 **Mensajes:** [`LOCATION_BLOCKED`](./mensajes#location-blocked), [`LOCATION_CAPACITY_EXCEEDED`](./mensajes#location-capacity-exceeded), [`SYSTEM_LOCATION_NOT_ALLOWED`](./mensajes#system-location-not-allowed) y [`SAME_SOURCE_AND_DESTINATION`](./mensajes#same-source-and-destination).
 
 ## Controles de inventario {#controles-de-inventario}
+
+### Motivos de un ajuste {#motivos-de-ajuste}
+
+Todo [ajuste](/inventario/ajustar-stock) lleva un motivo de una lista cerrada, que depende de la dirección: una entrada es por **Sobrante** o por **Corrección**; una salida, por **Daño**, por **Pérdida** o por **Corrección**. El motivo decide el [código de movimiento](./movimientos#ajustes): 712 para las entradas, 551 para el daño y 711 para la pérdida y la corrección de salida. Un documento lleva un solo motivo.
+
+**Por qué:** el motivo explica cada diferencia de inventario y permite separar las bajas por daño de las pérdidas y de las correcciones de carga.
+
+**Mensajes:** [`VALIDATION_FAILED`](./mensajes#validation-failed) si el motivo no corresponde a la dirección.
+
+### Ajustes que esperan aprobación {#ajuste-con-aprobacion}
+
+Una posición de un ajuste cuya cantidad supera el [umbral de aprobación](/inventario/umbrales-de-ajuste) de su artículo para esa dirección en el depósito no mueve stock: queda pendiente hasta que otro usuario con el permiso `inventory.adjust.approve` la aprueba o la rechaza. Quien creó el ajuste no decide sobre él. Una cantidad igual al umbral, o un artículo sin umbral, se contabiliza en el momento. Al aprobarse, la posición se contabiliza con los mismos controles de stock y de ubicación que cualquier movimiento.
+
+**Por qué:** un ajuste grande cambia el valor del inventario sin un documento externo que lo respalde; un segundo usuario lo revisa antes de registrarlo.
+
+**Mensajes:** el mensaje S de [Ajustar stock](/inventario/ajustar-stock#contabilizar) informa cuántas posiciones esperan aprobación.
 
 ### Quién fija los umbrales de ajuste {#umbrales-de-ajuste}
 

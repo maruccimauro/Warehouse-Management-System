@@ -28,6 +28,7 @@ const mmbePage = 'inventario/lista-de-stock';
 const mb51Page = 'inventario/lista-de-movimientos';
 const mb03Page = 'inventario/visualizar-operacion';
 const lt10Page = 'inventario/transferir-stock';
+const mb120Page = 'inventario/ajustar-stock';
 const mb100Page = 'inventario/stock-minimo';
 const mb102Page = 'inventario/modificar-stock-minimo';
 const mb103Page = 'inventario/visualizar-stock-minimo';
@@ -185,6 +186,7 @@ const documentedPermissions = [
   'catalog.manage',
   'catalog.min_stock.manage',
   'inventory.thresholds.manage',
+  'inventory.adjust',
   'inventory.initial_load',
   'inventory.transfer',
   'suppliers.manage',
@@ -227,6 +229,7 @@ const fixedLinks = {
   'transaction.MB51': mb51Page,
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
+  'transaction.MB120': mb120Page,
   'transaction.MB100': mb100Page,
   'transaction.MB102': mb102Page,
   'transaction.MB103': mb103Page,
@@ -288,6 +291,7 @@ const fixedLinks = {
   ...fieldLinks('MB51', mb51Page, ['warehouse', 'sku', 'location', 'movementCode', 'user', 'date']),
   ...fieldLinks('MB03', mb03Page, ['operation']),
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
+  ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MB100', mb100Page, ['sku', ...minStockFields]),
   ...fieldLinks('MB102', mb102Page, minStockFields),
   ...fieldLinks('MB103', mb103Page, minStockFields),

@@ -6,8 +6,11 @@
   "fields": {
     "warehouse": "Depósito",
     "notes": "Notas",
+    "direction": "Dirección",
+    "reason": "Motivo",
     "item": "Pos.",
     "sku": "SKU",
+    "location": "Ubicación",
     "fromLocation": "Ubicación de origen",
     "toLocation": "Ubicación de destino",
     "quantity": "Cantidad"
@@ -16,8 +19,7 @@
     "add": "Agregar posición",
     "remove": "Quitar la posición {{item}}",
     "removeShort": "Quitar",
-    "limit": "Un documento admite hasta {{max}} posiciones.",
-    "hint": "Una fila por artículo y ubicación de origen. Las filas vacías no se contabilizan."
+    "limit": "Un documento admite hasta {{max}} posiciones."
   },
   "summary": {
     "item": "Pos.",
@@ -25,7 +27,9 @@
     "fromLocation": "Origen",
     "toLocation": "Destino",
     "quantity": "Cantidad",
-    "available": "Disponible en origen"
+    "available": "Disponible en origen",
+    "location": "Ubicación",
+    "availableAtLocation": "Disponible en la ubicación"
   },
   "confirm": {
     "post": "Contabilizar",
@@ -36,7 +40,8 @@
     "confirm_one": "Se contabiliza la transferencia de {{count}} posición en el depósito {{warehouse}}.",
     "confirm_other": "Se contabiliza la transferencia de {{count}} posiciones en el depósito {{warehouse}}.",
     "cancelled": "No se contabilizó la transferencia.",
-    "failed": "No fue posible contabilizar la transferencia."
+    "failed": "No fue posible contabilizar la transferencia.",
+    "hint": "Una fila por artículo y ubicación de origen. Las filas vacías no se contabilizan."
   },
   "messages": {
     "posted": "Operación {{number}} contabilizada.",
@@ -52,5 +57,20 @@
     "inProgress": "El documento enviado antes todavía se está procesando. Espere unos segundos y vuelva a grabar sin cambiar los datos: el sistema no lo registra dos veces.",
     "keyReused": "El sistema ya recibió un documento de esta pantalla con otros datos. Antes de cargar otro, verifique en la Lista de movimientos (MB51) si quedó contabilizado, para no duplicar movimientos. Para cargar uno nuevo, salga de la transacción y vuelva a entrar.",
     "locked": "Hay un envío sin respuesta: los datos quedan fijos hasta saber si se contabilizó. Vuelva a grabar sin cambiarlos."
+  },
+  "adjust": {
+    "hint": "Una fila por artículo y ubicación. Las filas vacías no se contabilizan.",
+    "selectDirection": "Seleccione la dirección",
+    "selectReason": "Seleccione el motivo",
+    "confirmTitle": "Contabilizar ajuste",
+    "confirm_one": "Se contabiliza el ajuste de {{count}} posición en el depósito {{warehouse}}, con dirección {{direction}} y motivo {{reason}}. Si la cantidad supera el umbral de aprobación del artículo, la posición queda pendiente.",
+    "confirm_other": "Se contabiliza el ajuste de {{count}} posiciones en el depósito {{warehouse}}, con dirección {{direction}} y motivo {{reason}}. Las posiciones que superan el umbral de aprobación de su artículo quedan pendientes.",
+    "cancelled": "No se contabilizó el ajuste.",
+    "failed": "No fue posible contabilizar el ajuste.",
+    "posted": "Documento de ajuste {{number}} contabilizado en la operación {{operation}}.",
+    "pending_one": "Documento de ajuste {{number}}: la posición espera aprobación.",
+    "pending_other": "Documento de ajuste {{number}}: las {{count}} posiciones esperan aprobación.",
+    "partial_one": "Documento de ajuste {{number}}: {{count}} de {{total}} posiciones espera aprobación; el resto se contabilizó en la operación {{operation}}.",
+    "partial_other": "Documento de ajuste {{number}}: {{count}} de {{total}} posiciones esperan aprobación; el resto se contabilizó en la operación {{operation}}."
   }
 }

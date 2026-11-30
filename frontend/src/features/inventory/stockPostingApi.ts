@@ -32,6 +32,49 @@ export function transferStock(input: TransferInput, idempotencyKey: string): Pro
   return api.request('POST', '/inventory/transfers', { body: input, idempotencyKey, schema: postedOperationResponse });
 }
 
+export type AdjustmentDirection = 'in' | 'out';
+
+// Motivos que admite cada dirección (INV-008, AdjustStock::reasonsFor). La carga inicial tiene
+// su propia transacción (MB1C).
+export const adjustmentReasons: Readonly<Record<AdjustmentDirection, readonly string[]>> = {
+  in: ['found', 'correction'],
+  out: ['damage', 'loss', 'correction'],
+};
+
+export interface LocatedItemInput {
+  product_id: number;
+  location_id: number;
+  quantity: number;
+}
+
+export interface AdjustmentInput {
+  warehouse_id: number;
+  direction: AdjustmentDirection;
+  reason_code: string;
+  notes?: string;
+  items: LocatedItemInput[];
+}
+
+// Documento de ajuste: cada posición se contabiliza en el momento o queda pendiente de
+// aprobación si supera el umbral de su artículo. El servidor responde 201 o 202 según haya
+// pendientes; la pantalla lo deduce de las posiciones, que son el contrato.
+const adjustmentResponse = z
+  .object({
+    data: z.object({
+      id: z.number().int(),
+      number: z.string(),
+      status: z.string(),
+      items: z.array(z.object({ item_number: z.number().int(), status: z.string(), operation_number: z.string().nullable() })),
+    }),
+  })
+  .transform((response) => response.data);
+
+export type PostedAdjustment = z.infer<typeof adjustmentResponse>;
+
+export function adjustStock(input: AdjustmentInput, idempotencyKey: string): Promise<PostedAdjustment> {
+  return api.request('POST', '/inventory/adjustments', { body: input, idempotencyKey, schema: adjustmentResponse });
+}
+
 // Filtro de lista que admite el backend por campo (ListRequest::MAX_FILTER_VALUES).
 const maxFilterValues = 50;
 

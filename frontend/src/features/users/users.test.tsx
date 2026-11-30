@@ -30,7 +30,7 @@ function user(overrides: Record<string, unknown> = {}) {
 const roles = [
   { name: 'administrator', permissions: ['users.manage', 'users.view', 'warehouses.manage'] },
   { name: 'supervisor', permissions: ['inventory.adjust', 'locations.block'] },
-  { name: 'operator', permissions: ['inventory.adjust', 'warehouses.view_all'] },
+  { name: 'operator', permissions: ['inventory.block', 'warehouses.view_all'] },
   { name: 'purchasing', permissions: ['suppliers.manage'] },
   { name: 'auditor', permissions: ['audit.view', 'users.view', 'warehouses.view_all'] },
 ];
@@ -317,9 +317,9 @@ describe('PFCG: visualizar rol', () => {
     expect(await screen.findByRole('heading', { name: /Operador/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'warehouses.view_all' })).toHaveAttribute('href', '/docs/referencia/permisos#warehouses-view-all');
     // Un permiso de una etapa posterior todavía no tiene entrada en la referencia.
-    expect(screen.getByRole('cell', { name: 'inventory.adjust' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'inventory.adjust' })).not.toBeInTheDocument();
-    expect(screen.getByText('Ajustar stock con un motivo.')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'inventory.block' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'inventory.block' })).not.toBeInTheDocument();
+    expect(screen.getByText('Bloquear y liberar cantidades de stock.')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Usuarios' }));
 

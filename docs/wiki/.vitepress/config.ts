@@ -87,6 +87,7 @@ export default defineConfig({
               { text: 'Lista de movimientos (MB51)', link: '/inventario/lista-de-movimientos' },
               { text: 'Visualizar operación (MB03)', link: '/inventario/visualizar-operacion' },
               { text: 'Transferir stock (LT10)', link: '/inventario/transferir-stock' },
+              { text: 'Ajustar stock (MB120)', link: '/inventario/ajustar-stock' },
               { text: 'Gestionar stock mínimo (MB100)', link: '/inventario/stock-minimo' },
               { text: 'Modificar stock mínimo (MB102)', link: '/inventario/modificar-stock-minimo' },
               { text: 'Visualizar stock mínimo (MB103)', link: '/inventario/visualizar-stock-minimo' },

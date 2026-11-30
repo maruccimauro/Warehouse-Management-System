@@ -22,6 +22,7 @@ Cada pantalla del sistema es una transacción con un código, que la abre desde 
 | `MB51` | Lista de movimientos | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Lista de movimientos](/inventario/lista-de-movimientos) |
 | `MB03` | Visualizar operación | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar operación](/inventario/visualizar-operacion) |
 | `LT10` | Transferir stock | Logística ▸ Inventario | [`inventory.transfer`](./permisos#inventory-transfer) | [Transferir stock](/inventario/transferir-stock) |
+| `MB120` | Ajustar stock | Logística ▸ Inventario | [`inventory.adjust`](./permisos#inventory-adjust) | [Ajustar stock](/inventario/ajustar-stock) |
 | `MB100` | Gestionar stock mínimo | Logística ▸ Inventario | [`catalog.min_stock.manage`](./permisos#catalog-min-stock-manage) | [Gestionar stock mínimo](/inventario/stock-minimo) |
 | `MB102` | Modificar stock mínimo | Logística ▸ Inventario | [`catalog.min_stock.manage`](./permisos#catalog-min-stock-manage) | [Modificar stock mínimo](/inventario/modificar-stock-minimo) |
 | `MB103` | Visualizar stock mínimo | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar stock mínimo](/inventario/visualizar-stock-minimo) |
