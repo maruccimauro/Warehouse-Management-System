@@ -4,7 +4,7 @@ Una **regla de negocio** es una condición que el sistema controla siempre, en c
 
 | Tema | Reglas |
 | - | - |
-| [Acceso a los depósitos](#acceso) | [Consulta y operación por depósito](#alcance-por-deposito) |
+| [Acceso a los depósitos](#acceso) | [Consulta y operación por depósito](#alcance-por-deposito), [Quién ve la auditoría](#alcance-de-la-auditoria) |
 | [Depósitos](#depositos) | [Un depósito inactivo no admite operaciones](#deposito-inactivo), [Una ubicación con stock no se desactiva](#ubicacion-con-stock) |
 | [Datos maestros](#datos-maestros) | [Los datos maestros no se borran](#bajas-logicas), [Jerarquía de categorías](#jerarquia-de-categorias) |
 | [Usuarios y seguridad](#usuarios) | [Contraseña inicial](#contrasena-inicial), [Usuario inactivo](#usuario-inactivo), [Siempre hay un administrador](#ultimo-administrador), [Sin escalada de privilegios](#sin-escalada-de-privilegios), [Roles críticos](#roles-criticos) |
@@ -21,6 +21,20 @@ Un usuario opera solo en los depósitos que tiene asignados en su ficha. Con el 
 **Por qué:** cada depósito tiene su propio personal responsable. Ver los demás ayuda a coordinar; modificarlos no corresponde.
 
 **Mensajes:** un depósito que el usuario no puede ver se informa como inexistente. Una acción sobre un depósito que ve pero en el que no opera se rechaza con [`WAREHOUSE_NOT_ASSIGNED`](./mensajes#warehouse-not-assigned).
+
+### Quién ve la auditoría {#alcance-de-la-auditoria}
+
+La [Lista de auditoría](/inventario/lista-de-auditoria) exige [`audit.view`](./permisos#audit-view), y dentro de ella cada usuario ve:
+
+- los registros de un depósito, si puede consultar ese depósito;
+- los registros que no pertenecen a un depósito (cambios del catálogo, de proveedores y de usuarios), solo si consulta todos los depósitos con [`warehouses.view_all`](./permisos#warehouses-view-all);
+- los registros de cambios de usuarios, solo si además puede consultar usuarios con [`users.view`](./permisos#users-view).
+
+Los registros de auditoría no se modifican ni se borran.
+
+**Por qué:** la auditoría no puede mostrar lo que el resto del sistema le oculta al usuario. Un supervisor no consulta usuarios, así que tampoco ve por la auditoría los cambios de roles y depósitos de otros usuarios.
+
+**Mensajes:** sin `audit.view`, la transacción no se abre y el servidor rechaza la consulta con [`FORBIDDEN`](./mensajes#forbidden).
 
 ## Depósitos {#depositos}
 

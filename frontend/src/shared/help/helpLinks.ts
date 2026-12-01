@@ -27,6 +27,7 @@ const ls120Page = 'estructura-del-deposito/bloqueo-de-ubicaciones';
 const mmbePage = 'inventario/lista-de-stock';
 const mb51Page = 'inventario/lista-de-movimientos';
 const mb03Page = 'inventario/visualizar-operacion';
+const scu3Page = 'inventario/lista-de-auditoria';
 const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
 const mb1cPage = 'inventario/cargar-stock-inicial';
@@ -208,6 +209,7 @@ const documentedPermissions = [
   'suppliers.manage',
   'users.view',
   'users.manage',
+  'audit.view',
 ] as const;
 
 type DocumentedMessageCode = (typeof documentedMessageCodes)[number];
@@ -243,6 +245,7 @@ const fixedLinks = {
   'transaction.LS120': ls120Page,
   'transaction.MMBE': mmbePage,
   'transaction.MB51': mb51Page,
+  'transaction.SCU3': scu3Page,
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
   'transaction.MB120': mb120Page,
@@ -313,6 +316,9 @@ const fixedLinks = {
   // La fecha toma el id del diccionario (postedAt); el ancla de la wiki no cambia.
   'field.MB51.postedAt': `${mb51Page}#date`,
   ...fieldLinks('MB03', mb03Page, ['operation']),
+  ...fieldLinks('SCU3', scu3Page, ['warehouse', 'user', 'auditAction', 'auditEntity']),
+  // La fecha toma el id del diccionario (occurredAt); el ancla de la wiki es date, como en MB51.
+  'field.SCU3.occurredAt': `${scu3Page}#date`,
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'zone', 'notes', 'sku', 'location', 'quantity']),

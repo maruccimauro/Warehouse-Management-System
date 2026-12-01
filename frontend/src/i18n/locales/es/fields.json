@@ -201,5 +201,37 @@
   "blockedAt": {
     "label": "Fecha del bloqueo",
     "column": "Fecha del bloqueo"
+  },
+  "occurredAt": {
+    "label": "Fecha",
+    "column": "Fecha y hora"
+  },
+  "auditAction": {
+    "label": "Acción",
+    "column": "Acción"
+  },
+  "auditEntity": {
+    "label": "Entidad",
+    "column": "Entidad"
+  },
+  "auditObject": {
+    "label": "Objeto",
+    "column": "Objeto"
+  },
+  "auditAttribute": {
+    "label": "Campo",
+    "column": "Campo"
+  },
+  "valueBefore": {
+    "label": "Antes",
+    "column": "Antes"
+  },
+  "valueAfter": {
+    "label": "Después",
+    "column": "Después"
+  },
+  "valueChanged": {
+    "label": "Modificado",
+    "column": "Modificado"
   }
 }

@@ -86,6 +86,7 @@ export default defineConfig({
               { text: 'Lista de stock (MMBE)', link: '/inventario/lista-de-stock' },
               { text: 'Lista de movimientos (MB51)', link: '/inventario/lista-de-movimientos' },
               { text: 'Visualizar operación (MB03)', link: '/inventario/visualizar-operacion' },
+              { text: 'Lista de auditoría (SCU3)', link: '/inventario/lista-de-auditoria' },
               { text: 'Transferir stock (LT10)', link: '/inventario/transferir-stock' },
               { text: 'Ajustar stock (MB120)', link: '/inventario/ajustar-stock' },
               { text: 'Cargar stock inicial (MB1C)', link: '/inventario/cargar-stock-inicial' },

@@ -95,3 +95,9 @@ Consultar usuarios, con sus roles y depósitos, y los roles con sus permisos: [V
 Crear y modificar usuarios, asignar roles, depósitos y contraseñas iniciales, y activar o desactivar cuentas: [Gestionar usuarios](/usuarios/usuarios), [Crear usuario](/usuarios/crear-usuario) y [Modificar usuario](/usuarios/modificar-usuario). Incluye la consulta de usuarios y roles. Solo lo tiene el Administrador.
 
 Nadie modifica sus propios roles, y solo se asignan o quitan roles cuyos permisos tiene quien hace el cambio.
+
+## Auditoría {#auditoria}
+
+### `audit.view` {#audit-view}
+
+Consultar los registros de auditoría con la [Lista de auditoría](/inventario/lista-de-auditoria): quién cambió qué, cuándo y con qué valores antes y después. No permite cambiar nada. Qué registros ve cada usuario depende además de sus depósitos y de [`users.view`](#users-view) ([quién ve la auditoría](./reglas-de-negocio#alcance-de-la-auditoria)). Lo tienen el Administrador, el Gerente de operaciones, el Jefe de operaciones, el Supervisor y el Auditor.

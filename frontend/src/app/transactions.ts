@@ -158,6 +158,13 @@ export const transactions: readonly TransactionDefinition[] = [
     component: lazy(() => import('@/features/inventory/MovementListTransaction').then((module) => ({ default: module.MovementListTransaction }))),
   },
   {
+    code: 'SCU3',
+    titleKey: 'titles.SCU3',
+    permission: 'audit.view',
+    helpKey: 'transaction.SCU3',
+    component: lazy(() => import('@/features/audit/AuditLogListTransaction').then((module) => ({ default: module.AuditLogListTransaction }))),
+  },
+  {
     code: 'MB03',
     titleKey: 'titles.MB03',
     permission: null,
@@ -485,6 +492,7 @@ export const menuTree: readonly MenuNode[] = [
           { kind: 'transaction', code: 'MMBE' },
           { kind: 'transaction', code: 'MB51' },
           { kind: 'transaction', code: 'MB03' },
+          { kind: 'transaction', code: 'SCU3' },
           { kind: 'transaction', code: 'LT10' },
           { kind: 'transaction', code: 'MB120' },
           { kind: 'transaction', code: 'MB1C' },

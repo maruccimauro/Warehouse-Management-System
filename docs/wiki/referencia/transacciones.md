@@ -21,6 +21,7 @@ Cada pantalla del sistema es una transacción con un código, que la abre desde 
 | `MMBE` | Lista de stock | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Lista de stock](/inventario/lista-de-stock) |
 | `MB51` | Lista de movimientos | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Lista de movimientos](/inventario/lista-de-movimientos) |
 | `MB03` | Visualizar operación | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar operación](/inventario/visualizar-operacion) |
+| `SCU3` | Lista de auditoría | Logística ▸ Inventario | [`audit.view`](./permisos#audit-view) | [Lista de auditoría](/inventario/lista-de-auditoria) |
 | `LT10` | Transferir stock | Logística ▸ Inventario | [`inventory.transfer`](./permisos#inventory-transfer) | [Transferir stock](/inventario/transferir-stock) |
 | `MB120` | Ajustar stock | Logística ▸ Inventario | [`inventory.adjust`](./permisos#inventory-adjust) | [Ajustar stock](/inventario/ajustar-stock) |
 | `MB1C` | Cargar stock inicial | Logística ▸ Inventario | [`inventory.initial_load`](./permisos#inventory-initial-load) | [Cargar stock inicial](/inventario/cargar-stock-inicial) |

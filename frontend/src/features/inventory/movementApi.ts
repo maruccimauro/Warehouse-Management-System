@@ -110,7 +110,7 @@ export const ledgerQueryKey = ['inventory', 'ledger'] as const;
 const movementPage = cursorPageSchema(movementSchema);
 
 // Zona horaria del navegador: la API filtra cada fecha por el día completo en esa zona.
-function browserTimeZone(): string {
+export function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 

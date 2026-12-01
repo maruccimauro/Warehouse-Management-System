@@ -1,0 +1,91 @@
+{
+  "list": {
+    "selection": "Lista de auditoría",
+    "hint": "Acote por depósito, usuario, acción o entidad (un valor, un rango o un patrón con *) y por fecha, o ejecute con F8 sin criterios para ver todos los registros que su alcance permite, del más reciente al más antiguo. Los registros sin depósito, como los cambios de usuarios y del catálogo, aparecen solo si el criterio Depósito está vacío. Doble clic en una línea abre su detalle.",
+    "title": "Registros de auditoría"
+  },
+  "detail": {
+    "record": "Registro",
+    "values": "Valores",
+    "noValues": "El registro no guarda valores.",
+    "ip": "Dirección IP",
+    "requestId": "Identificador de la petición",
+    "changed": "Sí"
+  },
+  "actionHelp": {
+    "title": "Acciones",
+    "code": "Código",
+    "name": "Acción",
+    "invalid": "La acción {{action}} no existe."
+  },
+  "entityHelp": {
+    "title": "Entidades",
+    "code": "Código",
+    "name": "Entidad",
+    "invalid": "La entidad {{entity}} no existe."
+  },
+  "actions": {
+    "inventory_operation.created": "Operación de stock registrada",
+    "stock_adjustment.created": "Ajuste creado",
+    "stock_adjustment.items_approved": "Posiciones de ajuste aprobadas",
+    "stock_adjustment.items_rejected": "Posiciones de ajuste rechazadas",
+    "stock_block.created": "Stock bloqueado",
+    "stock_block.released": "Stock desbloqueado",
+    "location.blocked": "Ubicación bloqueada",
+    "location.unblocked": "Ubicación desbloqueada",
+    "warehouse.activated": "Depósito activado",
+    "warehouse.deactivated": "Depósito desactivado",
+    "product.status_changed": "Estado del artículo modificado",
+    "product.adjustment_thresholds_changed": "Umbrales de ajuste modificados",
+    "supplier.activated": "Proveedor activado",
+    "supplier.deactivated": "Proveedor desactivado",
+    "user.created": "Usuario creado",
+    "user.activated": "Usuario activado",
+    "user.deactivated": "Usuario desactivado",
+    "user.roles_changed": "Roles modificados",
+    "user.warehouses_changed": "Depósitos del usuario modificados",
+    "user.password_reset": "Contraseña reseteada",
+    "user.password_changed": "Contraseña cambiada"
+  },
+  "entities": {
+    "inventory_operation": "Operación de stock",
+    "stock_adjustment": "Ajuste de stock",
+    "stock_block": "Bloqueo de stock",
+    "location": "Ubicación",
+    "warehouse": "Depósito",
+    "product": "Artículo",
+    "supplier": "Proveedor",
+    "user": "Usuario"
+  },
+  "attributes": {
+    "adjustment_in_approval_threshold": "Umbral de ajustes positivos",
+    "adjustment_out_approval_threshold": "Umbral de ajustes negativos",
+    "decision_notes": "Motivo de la decisión",
+    "direction": "Dirección",
+    "email": "Email",
+    "is_active": "Activo",
+    "items": "Posiciones",
+    "lines": "Líneas",
+    "notes": "Notas",
+    "number": "Número",
+    "operation_id": "Id de la operación",
+    "pending_items": "Posiciones pendientes",
+    "quantity": "Cantidad",
+    "quantity_released": "Cantidad desbloqueada",
+    "reason_code": "Motivo",
+    "reference_id": "Id del documento origen",
+    "reference_type": "Tipo del documento origen",
+    "reverses_operation_id": "Id de la operación revertida",
+    "roles": "Roles",
+    "status": "Estado",
+    "status_reason": "Motivo del estado",
+    "stock_id": "Id de la existencia",
+    "type": "Tipo",
+    "username": "Usuario",
+    "warehouse_ids": "Ids de los depósitos"
+  },
+  "values": {
+    "true": "Sí",
+    "false": "No"
+  }
+}
