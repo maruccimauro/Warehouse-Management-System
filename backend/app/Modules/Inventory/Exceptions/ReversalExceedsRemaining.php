@@ -9,7 +9,7 @@ use Throwable;
 
 /**
  * La reversión de una línea supera lo que queda sin revertir (REG-012,
- * ADR-013). ReverseOperation la valida por posición antes de contabilizar e
+ * ADR-013). OperationReversal la valida por línea antes de contabilizar e
  * informa la posición y su saldo; el trigger stock_movements_validate_reversal
  * es la garantía, porque bloquea la línea original: dos reversiones
  * concurrentes se serializan y la segunda ve lo que revirtió la primera.

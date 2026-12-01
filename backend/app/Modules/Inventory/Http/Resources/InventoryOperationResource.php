@@ -41,7 +41,7 @@ class InventoryOperationResource extends JsonResource
     /**
      * Relaciones del detalle (GET /inventory/operations/{id}): las líneas con
      * lo revertido de cada una (la suma de los delta de sus reversiones, como
-     * ReverseOperation::remaining), el nombre del artículo y el texto del
+     * OperationReversal::remaining), el nombre del artículo y el texto del
      * código de movimiento; el depósito y el usuario por su código; el
      * documento origen, la operación revertida y las reversiones en orden.
      *

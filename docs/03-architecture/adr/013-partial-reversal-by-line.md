@@ -23,6 +23,7 @@ El detalle por documento está en [domain-model.md](../domain-model.md#reversion
 ## Implementación
 
 - 29/11/2026, E3.09: `ReverseOperation` revierte desde el libro transferencias, ajustes y cargas iniciales por posición (`item_number`) y cantidad, o el saldo de todas las posiciones sin indicarlas. Calcula el saldo de cada posición con lo ya revertido de sus líneas y lo valida antes de contabilizar, para responder con la posición y su saldo; la garantía ante reversiones simultáneas sigue siendo el trigger. La reversión conserva la posición de cada línea original. Una operación de documento, una reversión o un ajuste que consumió una reserva responden 409 `OPERATION_NOT_REVERSIBLE`.
+- 01/12/2026: la selección de líneas y cantidades, la validación del saldo y el armado del borrador `reversal` pasan al servicio `OperationReversal`, que trabaja por línea y no por par. `ReverseOperation` conserva solo la guarda del libro (tipos reversibles desde el libro y sin líneas que consumieron una reserva) y usa la selección por posición del servicio, sin cambio de comportamiento. Las reversiones de documentos que lleguen (recepción, guardado, pick, inventario) eligen sus líneas con el mismo servicio, incluidas las formas no pareadas: un guardado que sale una vez del origen y entra en varios destinos se revierte con una salida por destino elegido y una sola entrada al origen por la suma.
 
 ## Alternativas consideradas
 
