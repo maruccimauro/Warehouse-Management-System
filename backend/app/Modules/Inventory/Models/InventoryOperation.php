@@ -2,6 +2,7 @@
 
 namespace App\Modules\Inventory\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\OperationType;
@@ -39,7 +40,7 @@ use LogicException;
  * @property Carbon $performed_at
  */
 #[Fillable(['number', 'type', 'warehouse_id', 'reference_type', 'reference_id', 'reverses_operation_id', 'reason_code', 'notes', 'idempotency_key', 'performed_by', 'performed_at'])]
-class InventoryOperation extends Model
+class InventoryOperation extends Model implements AuditSubject
 {
     use ScopedByWarehouse;
 
@@ -136,5 +137,13 @@ class InventoryOperation extends Model
     public function reference(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el número de la operación.
+     */
+    public function auditKey(): string
+    {
+        return $this->formattedNumber();
     }
 }

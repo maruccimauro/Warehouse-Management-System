@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Shared\Numbering\InternalNumber;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon $updated_at
  */
 #[Fillable(['tax_id', 'name', 'email', 'phone', 'is_active'])]
-class Supplier extends Model
+class Supplier extends Model implements AuditSubject
 {
     /** Formato del identificador ya normalizado (suppliers_tax_id_format_check). */
     public const TAX_ID_PATTERN = '/^[A-Z0-9]{5,20}$/';
@@ -116,5 +117,13 @@ class Supplier extends Model
     public function productLinks(): HasMany
     {
         return $this->hasMany(ProductSupplier::class);
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el número del proveedor.
+     */
+    public function auditKey(): string
+    {
+        return self::formatNumber($this->number);
     }
 }

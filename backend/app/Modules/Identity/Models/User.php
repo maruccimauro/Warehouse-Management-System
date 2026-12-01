@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Identity\Database\Factories\UserFactory;
 use App\Modules\Warehouse\Models\Warehouse;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -32,7 +33,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Fillable(['username', 'name', 'email', 'password', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
 #[UseFactory(UserFactory::class)]
-class User extends Authenticatable
+class User extends Authenticatable implements AuditSubject
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -99,5 +100,13 @@ class User extends Authenticatable
     protected function username(): Attribute
     {
         return Attribute::make(set: fn (string $value): string => mb_strtoupper($value));
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el código del usuario.
+     */
+    public function auditKey(): string
+    {
+        return $this->username;
     }
 }

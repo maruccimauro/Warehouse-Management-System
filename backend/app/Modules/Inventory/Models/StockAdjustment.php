@@ -2,6 +2,7 @@
 
 namespace App\Modules\Inventory\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Enums\AdjustmentReason;
 use App\Modules\Inventory\Enums\MovementDirection;
@@ -40,7 +41,7 @@ use LogicException;
  */
 #[Fillable(['number', 'warehouse_id', 'direction', 'reason_code', 'notes', 'created_by', 'created_at'])]
 #[Table('stock_adjustments')]
-class StockAdjustment extends Model
+class StockAdjustment extends Model implements AuditSubject
 {
     use ScopedByWarehouse;
 
@@ -124,5 +125,13 @@ class StockAdjustment extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el número del documento de ajuste.
+     */
+    public function auditKey(): string
+    {
+        return $this->formattedNumber();
     }
 }

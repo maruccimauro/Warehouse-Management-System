@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Catalog\Database\Factories\ProductFactory;
 use App\Modules\Catalog\Enums\ProductStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['sku', 'barcode', 'name', 'description', 'category_id', 'base_uom_id', 'weight_grams', 'length_mm', 'width_mm', 'height_mm', 'status'])]
 #[UseFactory(ProductFactory::class)]
-class Product extends Model
+class Product extends Model implements AuditSubject
 {
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
@@ -97,5 +98,13 @@ class Product extends Model
     public function supplierLinks(): HasMany
     {
         return $this->hasMany(ProductSupplier::class);
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el SKU del artículo.
+     */
+    public function auditKey(): string
+    {
+        return $this->sku;
     }
 }

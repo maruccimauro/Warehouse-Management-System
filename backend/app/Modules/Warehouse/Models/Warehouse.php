@@ -2,6 +2,7 @@
 
 namespace App\Modules\Warehouse\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Warehouse\Database\Factories\WarehouseFactory;
 use App\Modules\Warehouse\Models\Concerns\ScopedByWarehouse;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable(['code', 'name', 'address', 'is_active'])]
 #[UseFactory(WarehouseFactory::class)]
-class Warehouse extends Model
+class Warehouse extends Model implements AuditSubject
 {
     /** @use HasFactory<WarehouseFactory> */
     use HasFactory, ScopedByWarehouse;
@@ -71,5 +72,13 @@ class Warehouse extends Model
     public function locations(): HasMany
     {
         return $this->hasMany(Location::class);
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el código del depósito.
+     */
+    public function auditKey(): string
+    {
+        return $this->code;
     }
 }

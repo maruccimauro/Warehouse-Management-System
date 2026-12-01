@@ -2,6 +2,7 @@
 
 namespace App\Modules\Warehouse\Models;
 
+use App\Modules\Audit\Contracts\AuditSubject;
 use App\Modules\Warehouse\Enums\LocationStatus;
 use App\Modules\Warehouse\Enums\SystemLocationRole;
 use App\Modules\Warehouse\Models\Concerns\ScopedByWarehouse;
@@ -33,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Fillable(['warehouse_id', 'zone_id', 'code', 'aisle', 'rack', 'level', 'position', 'status', 'status_reason', 'max_units', 'system_role'])]
-class Location extends Model
+class Location extends Model implements AuditSubject
 {
     use ScopedByWarehouse;
 
@@ -73,5 +74,13 @@ class Location extends Model
     public function zone(): BelongsTo
     {
         return $this->belongsTo(Zone::class);
+    }
+
+    /**
+     * Clave del objeto en la lista de auditoría: el código de la ubicación.
+     */
+    public function auditKey(): string
+    {
+        return $this->code;
     }
 }

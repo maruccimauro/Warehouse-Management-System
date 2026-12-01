@@ -2,9 +2,13 @@
 
 namespace App\Modules\Audit\Models;
 
+use App\Modules\Identity\Authorization\Permission;
+use App\Modules\Identity\Authorization\WarehouseAccess;
 use App\Modules\Identity\Models\User;
 use App\Modules\Warehouse\Models\Warehouse;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -43,6 +47,28 @@ class AuditLog extends Model
             'before' => 'array',
             'after' => 'array',
         ];
+    }
+
+    /**
+     * Registros que el usuario puede consultar (D3 de E3.11): los de un
+     * depósito, dentro de su alcance de consulta (REG-005); los que no tienen
+     * depósito (catálogo, usuarios), solo con warehouses.view_all, porque
+     * restrictToVisible compara el depósito con IN y descarta los nulos; los
+     * de un usuario, además, con users.view, para que quien no consulta
+     * usuarios no vea por la auditoría los cambios de roles y depósitos que
+     * esa transacción le oculta. Son condiciones de la consulta y no un filtro
+     * posterior, para que el cursor no devuelva páginas cortas.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        app(WarehouseAccess::class)->restrictToVisible($query, $user, $this->qualifyColumn('warehouse_id'));
+
+        if (! $user->checkPermissionTo(Permission::UsersView->value)) {
+            $query->where($this->qualifyColumn('auditable_type'), '<>', $user->getMorphClass());
+        }
     }
 
     /**
