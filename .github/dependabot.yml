@@ -1,0 +1,45 @@
+# Actualizaciones de dependencias (A4 del consolidado, E8 S-09): una revisión
+# semanal por ecosistema. Las versiones menores y de parche van agrupadas en
+# una sola propuesta por ecosistema para no llenar el repositorio de PR; las
+# mayores llegan de a una porque pueden romper compatibilidad. Las alertas de
+# seguridad abren su propuesta en el momento, sin esperar a la semana.
+version: 2
+
+updates:
+  - package-ecosystem: composer
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      composer-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      frontend-menores:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /docs/wiki
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      wiki-menores:
+        update-types: [minor, patch]
+
+  # Las actions están fijadas por SHA (ci.yml): Dependabot actualiza el SHA y el
+  # comentario con la versión.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
