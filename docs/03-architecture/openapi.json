@@ -4212,12 +4212,32 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "`WAREHOUSE_INACTIVE`: El dep\u00f3sito est\u00e1 inactivo.\n\n`PRODUCT_NOT_OPERABLE`: El estado del art\u00edculo no admite la operaci\u00f3n.\n\n`LOCATION_BLOCKED`: La ubicaci\u00f3n no admite movimientos.\n\n`LOCATION_CAPACITY_EXCEEDED`: La operaci\u00f3n supera la capacidad de la ubicaci\u00f3n.\n\n`REVERSAL_EXCEEDS_REMAINING`: La reversi\u00f3n supera lo que queda por revertir.\n\n`INSUFFICIENT_STOCK`: No hay stock suficiente.\n\n`RESERVED_STOCK_NOT_AVAILABLE`: El stock est\u00e1 reservado.\n\n`IDEMPOTENCY_KEY_REUSED`: La clave de idempotencia ya se us\u00f3 con otro contenido.\n\n`VALIDATION_FAILED`: Los datos enviados no son v\u00e1lidos.",
+                    "409": {
+                        "description": "`OPERATION_NOT_REVERSIBLE`: La operaci\u00f3n no se revierte desde el libro.\n\n`IDEMPOTENCY_REQUEST_IN_PROGRESS`: Otra solicitud con la misma clave de idempotencia sigue en curso.",
                         "content": {
                             "application/problem+json": {
                                 "schema": {
                                     "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsOperationNotReversible"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsIdempotencyRequestInProgress"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`REVERSAL_EXCEEDS_REMAINING`: La reversi\u00f3n supera lo que queda por revertir.\n\n`WAREHOUSE_INACTIVE`: El dep\u00f3sito est\u00e1 inactivo.\n\n`PRODUCT_NOT_OPERABLE`: El estado del art\u00edculo no admite la operaci\u00f3n.\n\n`LOCATION_BLOCKED`: La ubicaci\u00f3n no admite movimientos.\n\n`LOCATION_CAPACITY_EXCEEDED`: La operaci\u00f3n supera la capacidad de la ubicaci\u00f3n.\n\n`INSUFFICIENT_STOCK`: No hay stock suficiente.\n\n`RESERVED_STOCK_NOT_AVAILABLE`: El stock est\u00e1 reservado.\n\n`IDEMPOTENCY_KEY_REUSED`: La clave de idempotencia ya se us\u00f3 con otro contenido.\n\n`VALIDATION_FAILED`: Los datos enviados no son v\u00e1lidos.",
+                        "content": {
+                            "application/problem+json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ProblemDetailsReversalExceedsRemaining"
+                                        },
                                         {
                                             "$ref": "#/components/schemas/ProblemDetailsWarehouseInactive"
                                         },
@@ -4231,9 +4251,6 @@
                                             "$ref": "#/components/schemas/ProblemDetailsLocationCapacityExceeded"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/ProblemDetailsReversalExceedsRemaining"
-                                        },
-                                        {
                                             "$ref": "#/components/schemas/ProblemDetailsInsufficientStock"
                                         },
                                         {
@@ -4244,23 +4261,6 @@
                                         },
                                         {
                                             "$ref": "#/components/schemas/ProblemDetailsValidationFailed"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "`OPERATION_NOT_REVERSIBLE`: La operaci\u00f3n no se revierte desde el libro.\n\n`IDEMPOTENCY_REQUEST_IN_PROGRESS`: Otra solicitud con la misma clave de idempotencia sigue en curso.",
-                        "content": {
-                            "application/problem+json": {
-                                "schema": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/components/schemas/ProblemDetailsOperationNotReversible"
-                                        },
-                                        {
-                                            "$ref": "#/components/schemas/ProblemDetailsIdempotencyRequestInProgress"
                                         }
                                     ]
                                 }
