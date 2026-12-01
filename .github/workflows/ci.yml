@@ -76,6 +76,12 @@ jobs:
         id: deps
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # Avisos de seguridad publicados sobre las versiones de composer.lock,
+      # también las de desarrollo (A4). Corre aunque fallen los demás pasos.
+      - name: Auditoría de dependencias (composer audit)
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
+        run: composer audit --no-interaction
+
       - name: Preparar el entorno
         id: env
         run: |
@@ -150,6 +156,14 @@ jobs:
         id: deps
         run: npm ci --no-audit --no-fund
 
+      # Avisos de seguridad de lo que llega al navegador (A4). Las dependencias
+      # de desarrollo (Vite, Vitest, ESLint) no se publican: sus avisos los
+      # cubren las propuestas de Dependabot, sin bloquear el CI por un aviso del
+      # servidor de desarrollo que todavía no tenga versión corregida.
+      - name: Auditoría de dependencias (npm audit)
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
+        run: npm audit --omit=dev
+
       - name: Tipos (tsc)
         if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         run: npm run typecheck
@@ -188,6 +202,9 @@ jobs:
       - name: Instalar dependencias
         id: deps
         run: npm ci --no-audit --no-fund
+
+      # Sin npm audit: la wiki solo tiene dependencias de desarrollo y se publica
+      # como HTML estático. Sus actualizaciones las propone Dependabot (A4).
 
       # Cada clave de frontend/src/shared/help/helpLinks.ts con su página y su ancla (DM-11).
       - name: Claves de ayuda
