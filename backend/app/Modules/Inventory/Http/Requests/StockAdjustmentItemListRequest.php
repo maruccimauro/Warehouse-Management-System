@@ -4,13 +4,13 @@ namespace App\Modules\Inventory\Http\Requests;
 
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Enums\StockAdjustmentItemStatus;
+use App\Modules\Inventory\Models\Stock;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Inventory\Models\StockAdjustmentItem;
 use App\Shared\Http\Listing\FilterMode;
 use App\Shared\Http\Listing\ListRequest;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
@@ -136,7 +136,7 @@ class StockAdjustmentItemListRequest extends ListRequest
                 'inventory_operations.number as operation_number',
             ])
             ->selectSub(
-                DB::table('stocks')
+                Stock::query()
                     ->selectRaw('COALESCE(SUM(quantity_on_hand - quantity_reserved - quantity_blocked), 0)')
                     ->whereColumn('stocks.product_id', 'stock_adjustment_items.product_id')
                     ->whereColumn('stocks.location_id', 'stock_adjustment_items.location_id'),
