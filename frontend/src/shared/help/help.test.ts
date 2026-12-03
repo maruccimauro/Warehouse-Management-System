@@ -26,7 +26,7 @@ describe('claves de ayuda', () => {
     expect(isHelpKey('field.SU3.lgn')).toBe(true);
     expect(isHelpKey('message.UNKNOWN')).toBe(false);
     expect(isHelpKey('toString')).toBe(false);
-    expect(Object.keys(helpLinks)).not.toContain('message.SELF_APPROVAL_NOT_ALLOWED');
+    expect(Object.keys(helpLinks)).not.toContain('message.REVERSAL_LINE_WITHOUT_ORIGINAL');
   });
 });
 
