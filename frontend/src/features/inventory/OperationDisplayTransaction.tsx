@@ -26,6 +26,7 @@ import { MovementCode } from './MovementCode';
 import { OperationInitialScreen } from './OperationInitialScreen';
 import { hasReversibleBalance, reversalPositions } from './reversalPositions';
 import { formatItemNumber } from './itemNumbers';
+import { adjustmentLink } from './adjustmentApi';
 
 const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as const;
 
@@ -34,7 +35,7 @@ const reasons = ['damage', 'loss', 'found', 'correction', 'initial_load'] as con
 // los movimientos con original, revertido y neto por línea, y las reversiones. La reversión es
 // otra operación: el original no cambia y muestra cuánto se revirtió (DM-15). MB51 la abre con
 // el número de la línea; los números de la operación revertida y de las reversiones abren la
-// suya. Sin permiso propio: alcanza con el alcance de consulta (REG-005).
+// suya, y el documento de ajuste de origen abre MB123. Sin permiso propio: alcanza con el alcance de consulta (REG-005).
 export function OperationDisplayTransaction() {
   const { t } = useTranslation('ledger');
   const { show } = useStatusBar();
@@ -132,12 +133,15 @@ function OperationDetail({ operation, onBack }: { operation: Operation; onBack: 
     : operation.type;
   const reason = operation.reason_code;
   const reasonLabel = reason === null ? undefined : (reasons as readonly string[]).includes(reason) ? t(`reasons.${reason as (typeof reasons)[number]}`) : reason;
-  const reference =
-    operation.reference_type === null
-      ? undefined
-      : operation.reference_type === 'stock_adjustment'
-        ? t('referenceTypes.stock_adjustment', { number: operation.reference_number ?? String(operation.reference_id) })
-        : `${operation.reference_type} ${String(operation.reference_id)}`;
+  // El documento de ajuste abre su visualización (MB123); otro origen se muestra como texto.
+  const reference: ReactNode =
+    operation.reference_type === null ? undefined : operation.reference_type === 'stock_adjustment' && operation.reference_number != null ? (
+      <Link to={adjustmentLink(operation.reference_number)} className="underline underline-offset-2 hover:text-ink">
+        {t('referenceTypes.stock_adjustment', { number: operation.reference_number })}
+      </Link>
+    ) : (
+      `${operation.reference_type} ${String(operation.reference_id)}`
+    );
 
   const columns = useMemo(
     (): GridColumn<OperationLine>[] => [

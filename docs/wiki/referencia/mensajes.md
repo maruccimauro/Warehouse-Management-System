@@ -285,6 +285,12 @@ No existe una operación con el número indicado en los depósitos que el usuari
 
 **Qué hacer:** verifique el número, o búsquela en la [lista de movimientos](/inventario/lista-de-movimientos) por artículo, ubicación o fecha.
 
+### `ADJUSTMENT_NOT_FOUND` {#adjustment-not-found}
+
+No existe un documento de ajuste con el número indicado en los depósitos que el usuario consulta. El documento no se abre.
+
+**Qué hacer:** verifique el número. El número del documento lo informa [Ajustar stock](/inventario/ajustar-stock) al contabilizarlo, y aparece como **Documento origen** en [Visualizar operación](/inventario/visualizar-operacion#cabecera).
+
 ### `OPERATION_FULLY_REVERSED` {#operation-fully-reversed}
 
 La operación ya está revertida por completo: ninguna posición tiene saldo para revertir. [Revertir operación](/inventario/revertir-operacion) no abre la pantalla de trabajo.

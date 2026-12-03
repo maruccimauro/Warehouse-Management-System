@@ -233,5 +233,61 @@
   "valueChanged": {
     "label": "Modificado",
     "column": "Modificado"
+  },
+  "adjustment": {
+    "label": "Documento de ajuste",
+    "column": "Documento"
+  },
+  "adjustmentStatus": {
+    "label": "Estado de la posición",
+    "column": "Estado",
+    "values": {
+      "posted": "Contabilizada",
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada"
+    }
+  },
+  "adjustmentDirection": {
+    "label": "Dirección",
+    "column": "Dirección",
+    "values": {
+      "in": "Entrada",
+      "out": "Salida"
+    }
+  },
+  "adjustmentReason": {
+    "label": "Motivo",
+    "column": "Motivo",
+    "values": {
+      "damage": "Daño",
+      "loss": "Pérdida",
+      "found": "Sobrante",
+      "correction": "Corrección"
+    }
+  },
+  "approvalThreshold": {
+    "label": "Umbral de aprobación",
+    "column": "Umbral"
+  },
+  "requester": {
+    "label": "Solicitante",
+    "column": "Solicitante"
+  },
+  "requestedAt": {
+    "label": "Fecha de solicitud",
+    "column": "Fecha de solicitud"
+  },
+  "decidedBy": {
+    "label": "Decidido por",
+    "column": "Decidido por"
+  },
+  "decidedAt": {
+    "label": "Fecha de decisión",
+    "column": "Fecha de decisión"
+  },
+  "decisionNotes": {
+    "label": "Notas de la decisión",
+    "column": "Notas de la decisión"
   }
 }

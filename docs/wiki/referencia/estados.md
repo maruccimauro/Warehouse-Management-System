@@ -88,6 +88,33 @@ Puede ingresar al sistema.
 
 No puede ingresar ([`USER_INACTIVE`](./mensajes#user-inactive)) y sus sesiones abiertas se cierran al desactivarlo.
 
+## Posición de ajuste {#adjustment-item}
+
+Cada posición de un [documento de ajuste](/inventario/visualizar-documento-de-ajuste) tiene su propio estado. Nace **Contabilizada** si su cantidad no supera el umbral de aprobación de su artículo, o **Pendiente** si lo supera ([ajustes que esperan aprobación](/referencia/reglas-de-negocio#ajuste-con-aprobacion)).
+
+| Desde | Hacia | Quién lo hace |
+| - | - | - |
+| Pendiente | Aprobada | Otro usuario con [`inventory.adjust.approve`](./permisos#inventory-adjust-approve) que opera en el depósito, nunca quien registró el ajuste |
+| Pendiente | Rechazada | El mismo, con un motivo obligatorio |
+
+Una posición contabilizada, aprobada o rechazada no cambia más.
+
+### Contabilizada {#adjustment-item-posted}
+
+Se contabilizó al registrar el documento, sin pedir aprobación: el stock ya cambió y la posición tiene su operación.
+
+### Pendiente {#adjustment-item-pending}
+
+Superó el umbral y espera la decisión de otro usuario. No mueve stock ni lo aparta: la disponibilidad se controla recién al aprobarla.
+
+### Aprobada {#adjustment-item-approved}
+
+Otro usuario la aprobó y el sistema la contabilizó en una operación nueva del documento.
+
+### Rechazada {#adjustment-item-rejected}
+
+Otro usuario la rechazó con un motivo. No movió stock y no se puede volver a decidir; si el ajuste corresponde, se registra un documento nuevo.
+
 ## Bloqueo de stock {#stock-block}
 
 | Desde | Hacia | Quién lo hace |

@@ -20,7 +20,8 @@ use Illuminate\Validation\Rule;
 /**
  * GET /inventory/adjustments (E3.23, D5 del plan de E3): documentos de ajuste
  * de los depósitos visibles, con los criterios depósito, estado de posición,
- * artículo y solicitante. filter[status] devuelve los documentos con alguna
+ * artículo, solicitante y número (para abrir un documento por su número en
+ * MB123). filter[status] devuelve los documentos con alguna
  * posición en ese estado; sin el parámetro, pending, que es la bandeja del
  * aprobador (índice stock_adjustment_items_pending_index). filter[status]
  * vacío no restringe, como todo criterio vacío.
@@ -39,6 +40,7 @@ class StockAdjustmentListRequest extends ListRequest
             'status' => FilterMode::Custom,
             'product_id' => FilterMode::Custom,
             'created_by' => FilterMode::Exact,
+            'number' => FilterMode::Selection,
         ];
     }
 
@@ -59,6 +61,7 @@ class StockAdjustmentListRequest extends ListRequest
             'status' => ['string', Rule::enum(StockAdjustmentItemStatus::class)],
             'product_id' => ['integer', 'min:1'],
             'created_by' => ['integer', 'min:1'],
+            'number' => ['integer', 'min:1'],
         ];
     }
 

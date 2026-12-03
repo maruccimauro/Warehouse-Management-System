@@ -1,0 +1,10 @@
+{
+  "display": {
+    "initial": "Visualizar documento de ajuste",
+    "header": "Cabecera",
+    "items": "Posiciones",
+    "notes": "Notas",
+    "notFound": "El documento de ajuste {{number}} no existe.",
+    "loadFailed": "No se pudo leer el documento de ajuste."
+  }
+}

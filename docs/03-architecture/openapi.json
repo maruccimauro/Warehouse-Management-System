@@ -94,6 +94,54 @@
                             ],
                             "minimum": 1
                         }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "number": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "type": "string",
+                                                "description": "Operador de una entrada de FilterMode::Selection, con los c\u00f3digos de OPTION de un SELECT-OPTIONS de SAP. CP y NP comparan con un patr\u00f3n en el que * reemplaza cualquier cantidad de caracteres (E2.12, D3); el resto del valor se busca literal y sin distinguir may\u00fasculas. + y # de SAP no se admiten.\n",
+                                                "enum": [
+                                                    "EQ",
+                                                    "NE",
+                                                    "GT",
+                                                    "GE",
+                                                    "LT",
+                                                    "LE",
+                                                    "BT",
+                                                    "NB"
+                                                ]
+                                            },
+                                            "low": {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            },
+                                            "high": {
+                                                "type": "integer",
+                                                "minimum": 1
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "x-deepObject-style": "qs"
                     }
                 ],
                 "responses": {
@@ -14560,6 +14608,9 @@
                     "warehouse_id": {
                         "type": "integer"
                     },
+                    "warehouse_code": {
+                        "type": "string"
+                    },
                     "direction": {
                         "type": "string",
                         "enum": [
@@ -14593,6 +14644,9 @@
                     "created_by": {
                         "type": "integer"
                     },
+                    "created_by_username": {
+                        "type": "string"
+                    },
                     "created_at": {
                         "type": [
                             "string",
@@ -14611,6 +14665,12 @@
                                     "type": "integer"
                                 },
                                 "sku": {
+                                    "type": "string"
+                                },
+                                "product_name": {
+                                    "type": "string"
+                                },
+                                "base_uom_code": {
                                     "type": "string"
                                 },
                                 "location_id": {
@@ -14655,6 +14715,12 @@
                                         "null"
                                     ]
                                 },
+                                "decided_by_username": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
                                 "decided_at": {
                                     "type": [
                                         "string",
@@ -14672,6 +14738,8 @@
                                 "item_number",
                                 "product_id",
                                 "sku",
+                                "product_name",
+                                "base_uom_code",
                                 "location_id",
                                 "location_code",
                                 "quantity",
@@ -14680,6 +14748,7 @@
                                 "operation_id",
                                 "operation_number",
                                 "decided_by",
+                                "decided_by_username",
                                 "decided_at",
                                 "decision_notes"
                             ]
@@ -14696,11 +14765,13 @@
                     "id",
                     "number",
                     "warehouse_id",
+                    "warehouse_code",
                     "direction",
                     "reason_code",
                     "status",
                     "notes",
                     "created_by",
+                    "created_by_username",
                     "created_at",
                     "items"
                 ],

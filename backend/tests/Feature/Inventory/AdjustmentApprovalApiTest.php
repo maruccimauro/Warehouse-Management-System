@@ -527,7 +527,21 @@ describe('consultation', function () {
             ->assertJsonPath('data.status', 'pending_approval')
             ->assertJsonPath('data.items.*.item_number', [10, 20, 30])
             ->assertJsonPath('data.items.*.approval_threshold', [10, 10, 5])
+            ->assertJsonPath('data.warehouse_code', 'CENTRAL')
+            ->assertJsonPath('data.created_by_username', $this->creator->username)
+            ->assertJsonPath('data.items.0.product_name', $this->bolt->name)
+            ->assertJsonPath('data.items.0.base_uom_code', fn (?string $code): bool => $code !== null && $code !== '')
+            ->assertJsonPath('data.items.0.decided_by_username', null)
             ->assertJsonCount(1, 'data.operations');
+    });
+
+    it('finds a document by its number (MB123)', function () {
+        $adjustment = approvalMixedOut();
+        approvalAdjustment('out', [[$this->bolt, $this->a, 2]]);
+
+        $this->getJson("/api/v1/inventory/adjustments?filter[status]=&filter[number][0][sign]=I&filter[number][0][option]=EQ&filter[number][0][low]={$adjustment->number}")
+            ->assertOk()
+            ->assertJsonPath('data.*.id', [$adjustment->id]);
     });
 
     it('lists the documents with pending items by default', function () {

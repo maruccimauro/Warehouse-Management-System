@@ -89,6 +89,7 @@ export default defineConfig({
               { text: 'Lista de auditoría (SCU3)', link: '/inventario/lista-de-auditoria' },
               { text: 'Transferir stock (LT10)', link: '/inventario/transferir-stock' },
               { text: 'Ajustar stock (MB120)', link: '/inventario/ajustar-stock' },
+              { text: 'Visualizar documento de ajuste (MB123)', link: '/inventario/visualizar-documento-de-ajuste' },
               { text: 'Cargar stock inicial (MB1C)', link: '/inventario/cargar-stock-inicial' },
               { text: 'Revertir operación (MBST)', link: '/inventario/revertir-operacion' },
               { text: 'Bloquear o desbloquear stock (MB130)', link: '/inventario/bloquear-o-desbloquear-stock' },

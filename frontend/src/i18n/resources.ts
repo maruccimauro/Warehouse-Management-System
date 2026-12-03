@@ -1,3 +1,4 @@
+import esAdjustments from './locales/es/adjustments.json';
 import esAudit from './locales/es/audit.json';
 import esAuth from './locales/es/auth.json';
 import esCategories from './locales/es/categories.json';
@@ -31,6 +32,7 @@ import esZones from './locales/es/zones.json';
 // agregar su carpeta en locales/ y registrarla acá y en languages: los componentes no cambian.
 export const resources = {
   es: {
+    adjustments: esAdjustments,
     audit: esAudit,
     auth: esAuth,
     categories: esCategories,

@@ -20,7 +20,7 @@ La operación también se abre con doble clic o <kbd>Enter</kbd> en una línea d
 | **Tipo** | Qué operación es: **Transferencia**, **Ajuste positivo**, **Ajuste negativo** o **Reversión** |
 | **Depósito** | El depósito de la operación |
 | **Motivo** | En un ajuste, el motivo: **Daño**, **Pérdida**, **Sobrante**, **Corrección** o **Carga inicial** |
-| **Documento origen** | El documento que generó la operación, como el ajuste del que sale, cuando lo hay |
+| **Documento origen** | El documento que generó la operación, cuando lo hay. Un ajuste se muestra como **Ajuste** y su número, con enlace a [Visualizar documento de ajuste](./visualizar-documento-de-ajuste) |
 | **Revierte a** | En una reversión, la operación que revierte, con enlace para abrirla |
 | **Usuario** y **Fecha y hora** | Quién registró la operación y cuándo |
 | **Notas** | El texto que se escribió al registrarla, si lo hay |

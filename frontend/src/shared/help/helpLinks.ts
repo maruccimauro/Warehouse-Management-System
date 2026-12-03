@@ -30,6 +30,7 @@ const mb03Page = 'inventario/visualizar-operacion';
 const scu3Page = 'inventario/lista-de-auditoria';
 const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
+const mb123Page = 'inventario/visualizar-documento-de-ajuste';
 const mb1cPage = 'inventario/cargar-stock-inicial';
 const mbstPage = 'inventario/revertir-operacion';
 const mb130Page = 'inventario/bloquear-o-desbloquear-stock';
@@ -160,6 +161,7 @@ const documentedMessageCodes = [
   'USER_NOT_FOUND',
   'WAREHOUSE_NOT_ASSIGNED',
   'OPERATION_NOT_FOUND',
+  'ADJUSTMENT_NOT_FOUND',
   // Operaciones que escriben stock (E3.17).
   'SAME_SOURCE_AND_DESTINATION',
   'LOCATION_BLOCKED',
@@ -190,6 +192,7 @@ const documentedStates = {
   supplier: ['active', 'inactive'],
   user: ['active', 'inactive'],
   stockBlock: ['active', 'released'],
+  adjustmentItem: ['posted', 'pending', 'approved', 'rejected'],
 } as const;
 
 const documentedPermissions = [
@@ -202,6 +205,7 @@ const documentedPermissions = [
   'catalog.min_stock.manage',
   'inventory.thresholds.manage',
   'inventory.adjust',
+  'inventory.adjust.approve',
   'inventory.initial_load',
   'inventory.transfer',
   'inventory.reverse',
@@ -249,6 +253,7 @@ const fixedLinks = {
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
   'transaction.MB120': mb120Page,
+  'transaction.MB123': mb123Page,
   'transaction.MB1C': mb1cPage,
   'transaction.MBST': mbstPage,
   'transaction.MB130': mb130Page,
@@ -321,6 +326,7 @@ const fixedLinks = {
   'field.SCU3.occurredAt': `${scu3Page}#date`,
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
+  ...fieldLinks('MB123', mb123Page, ['adjustment']),
   ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'zone', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MBST', mbstPage, ['operation', 'reason', 'reverseQuantity']),
   ...fieldLinks('MB130', mb130Page, ['warehouse', 'action', 'proposedReason', 'sku', 'location', 'quantity', 'blockReason', 'blockNotes', 'releaseQuantity']),
