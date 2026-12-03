@@ -5,6 +5,7 @@ namespace App\Modules\Inventory\Models;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Models\User;
 use App\Modules\Inventory\Enums\StockAdjustmentItemStatus;
+use App\Modules\Warehouse\Models\Concerns\ScopedByWarehouse;
 use App\Modules\Warehouse\Models\Location;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -36,6 +37,8 @@ use Illuminate\Support\Carbon;
 #[Table('stock_adjustment_items')]
 class StockAdjustmentItem extends Model
 {
+    use ScopedByWarehouse;
+
     public $timestamps = false;
 
     /**

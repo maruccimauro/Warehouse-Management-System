@@ -17,6 +17,7 @@ $id = '[1-9][0-9]{0,17}';
 
 Route::middleware('auth:sanctum')->prefix('/inventory')->name('inventory.')->group(function () use ($id) {
     Route::get('/adjustments', [AdjustmentController::class, 'index'])->name('adjustments.index');
+    Route::get('/adjustment-items', [AdjustmentController::class, 'items'])->name('adjustment-items.index');
     Route::get('/adjustments/{adjustment}', [AdjustmentController::class, 'show'])->where('adjustment', $id)->name('adjustments.show');
     Route::get('/blocks', [StockBlockController::class, 'index'])->name('blocks.index');
     Route::get('/movements', [StockMovementController::class, 'index'])->name('movements.index');

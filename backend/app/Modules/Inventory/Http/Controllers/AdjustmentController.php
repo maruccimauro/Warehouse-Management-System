@@ -9,7 +9,9 @@ use App\Modules\Inventory\Actions\RejectAdjustmentItems;
 use App\Modules\Inventory\Http\Requests\AdjustStockRequest;
 use App\Modules\Inventory\Http\Requests\ApproveAdjustmentItemsRequest;
 use App\Modules\Inventory\Http\Requests\RejectAdjustmentItemsRequest;
+use App\Modules\Inventory\Http\Requests\StockAdjustmentItemListRequest;
 use App\Modules\Inventory\Http\Requests\StockAdjustmentListRequest;
+use App\Modules\Inventory\Http\Resources\StockAdjustmentItemResource;
 use App\Modules\Inventory\Http\Resources\StockAdjustmentResource;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Shared\Http\Idempotency\Idempotency;
@@ -22,7 +24,7 @@ use Illuminate\Support\Facades\Gate;
  * Ajustes de stock. POST /inventory/adjustments (E3.05), idempotente
  * (ADR-007): 201 si todas las posiciones se contabilizaron y 202 si alguna
  * espera aprobación. Consulta y decisión de posiciones pendientes (E3.23):
- * listado, detalle, y aprobación y rechazo idempotentes, que responden 200
+ * listado, detalle, lista por posición (E3.24) y aprobación y rechazo idempotentes, que responden 200
  * con el documento actualizado.
  */
 final class AdjustmentController
@@ -33,6 +35,17 @@ final class AdjustmentController
         $user = $request->user();
 
         return StockAdjustmentResource::collection($request->adjustments($user, StockAdjustmentResource::relations(withOperations: false)));
+    }
+
+    /**
+     * Posiciones que pasaron por aprobación, una fila por posición (E3.24).
+     */
+    public function items(StockAdjustmentItemListRequest $request): AnonymousResourceCollection
+    {
+        /** @var User $user la ruta exige auth:sanctum */
+        $user = $request->user();
+
+        return StockAdjustmentItemResource::collection($request->items($user));
     }
 
     public function show(StockAdjustment $adjustment): StockAdjustmentResource

@@ -357,6 +357,74 @@ describe('decision rules', function () {
     });
 });
 
+describe('request list by item', function () {
+    it('lists one row per pending item with its document and presentation columns', function () {
+        $adjustment = approvalMixedOut();
+
+        $this->getJson('/api/v1/inventory/adjustment-items')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('data.*.item_number', [20, 30])
+            ->assertJsonPath('data.0.adjustment_id', $adjustment->id)
+            ->assertJsonPath('data.0.adjustment_number', $adjustment->formattedNumber())
+            ->assertJsonPath('data.0.direction', 'out')
+            ->assertJsonPath('data.0.reason_code', 'loss')
+            ->assertJsonPath('data.0.warehouse_code', 'CENTRAL')
+            ->assertJsonPath('data.0.sku', 'TOR-M8')
+            ->assertJsonPath('data.0.location_code', 'B-01-01')
+            ->assertJsonPath('data.0.quantity', 30)
+            ->assertJsonPath('data.0.quantity_available', 100)
+            ->assertJsonPath('data.0.approval_threshold', 10)
+            ->assertJsonPath('data.0.created_by_username', $this->creator->username)
+            ->assertJsonPath('data.0.status', 'pending')
+            ->assertJsonPath('data.1.sku', 'TUE-M8')
+            ->assertJsonPath('data.1.quantity_available', 50);
+    });
+
+    it('never lists the items posted without approval (D3 of E3.24)', function () {
+        $adjustment = approvalMixedOut();
+        approvalPost($adjustment, 'approve', [20])->assertOk();
+        approvalPost($adjustment, 'reject', [30], ['notes' => 'Conteo mal hecho'])->assertOk();
+
+        $this->getJson('/api/v1/inventory/adjustment-items?filter[status]=')
+            ->assertOk()
+            ->assertJsonPath('data.*.item_number', [20, 30])
+            ->assertJsonPath('data.*.status', ['approved', 'rejected'])
+            ->assertJsonPath('data.0.decided_by_username', $this->approver->username)
+            ->assertJsonPath('data.0.operation_number', fn (?string $number): bool => $number !== null)
+            ->assertJsonPath('data.1.decision_notes', 'Conteo mal hecho');
+
+        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][]=rejected')
+            ->assertOk()
+            ->assertJsonPath('data.*.item_number', [30]);
+
+        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][]=posted')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('filter.status.0');
+    });
+
+    it('filters by warehouse code, SKU, requester and document within the view scope', function () {
+        $other = app(CreateWarehouse::class)('NORTE', 'Depósito norte');
+        $north = approvalLocation($other, 'N-01-01');
+        app(SetProductAdjustmentThresholds::class)($this->bolt, $other, 10, 10);
+        approvalAdjustment('in', [[$this->bolt, $north, 40]], $other, userWithAccess(Role::Supervisor, [$other]));
+        $bolts = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
+        $nuts = approvalAdjustment('in', [[$this->nut, $this->a, 40]], creator: $this->approver);
+
+        // Sin roles: sin warehouses.view_all, solo ve el depósito asignado.
+        $this->actingAs(userWithAccess(null, [$this->warehouse]));
+
+        $list = fn (string $query): TestResponse => $this->getJson("/api/v1/inventory/adjustment-items?{$query}")->assertOk();
+
+        $list('')->assertJsonPath('data.*.adjustment_id', [$nuts->id, $bolts->id]);
+        $list('filter[sku][0][sign]=I&filter[sku][0][option]=EQ&filter[sku][0][low]=TUE-M8')->assertJsonPath('data.*.adjustment_id', [$nuts->id]);
+        $list("filter[username][0][sign]=I&filter[username][0][option]=EQ&filter[username][0][low]={$this->creator->username}")->assertJsonPath('data.*.adjustment_id', [$bolts->id]);
+        $list('filter[warehouse_code][0][sign]=I&filter[warehouse_code][0][option]=EQ&filter[warehouse_code][0][low]=NORTE')->assertJsonCount(0, 'data');
+        $list("filter[adjustment_number][0][sign]=I&filter[adjustment_number][0][option]=EQ&filter[adjustment_number][0][low]={$bolts->number}")->assertJsonPath('data.*.adjustment_id', [$bolts->id]);
+        $list("filter[adjustment_id]={$nuts->id}")->assertJsonPath('data.*.adjustment_id', [$nuts->id]);
+    });
+});
+
 describe('authorization', function () {
     it('answers 404 for a document outside the view scope and for an unknown one', function () {
         $other = app(CreateWarehouse::class)('NORTE', 'Depósito norte');
@@ -385,14 +453,15 @@ describe('authorization', function () {
         $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertOk();
     });
 
-    it('answers 403 without the adjustment permissions', function () {
+    it('lets any session consult within its scope but decide only with inventory.adjust.approve (A11 of E3.24)', function () {
         $adjustment = approvalAdjustment('in', [[$this->bolt, $this->a, 40]]);
 
         $this->actingAs(userWithAccess(Role::Operator, [$this->warehouse]));
 
         approvalPost($adjustment, 'approve', [10])->assertForbidden();
-        $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertForbidden();
-        $this->getJson('/api/v1/inventory/adjustments')->assertForbidden();
+        $this->getJson("/api/v1/inventory/adjustments/{$adjustment->id}")->assertOk();
+        $this->getJson('/api/v1/inventory/adjustments')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/inventory/adjustment-items')->assertOk()->assertJsonCount(1, 'data');
     });
 
     it('lets a user with only inventory.adjust consult the documents but not decide', function () {
