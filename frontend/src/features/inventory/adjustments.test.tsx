@@ -75,7 +75,9 @@ function routes() {
 }
 
 async function fill(label: string, text: string) {
-  const field = await screen.findByRole('textbox', { name: label });
+  // La primera pantalla del archivo carga el chunk diferido: con la suite completa en paralelo
+  // puede pasar el segundo que findBy espera por defecto.
+  const field = await screen.findByRole('textbox', { name: label }, { timeout: 5000 });
 
   await userEvent.clear(field);
   await userEvent.type(field, text);
