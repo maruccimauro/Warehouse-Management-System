@@ -16,6 +16,7 @@ use App\Modules\Inventory\Exceptions\LocationCapacityExceeded;
 use App\Modules\Inventory\Exceptions\ReservedStockNotAvailable;
 use App\Modules\Inventory\Exceptions\SystemLocationNotAllowed;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Inventory\Services\PendingAdjustmentNotifier;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\Warehouse\Actions\LockActiveWarehouse;
 use App\Modules\Warehouse\Exceptions\WarehouseInactive;
@@ -47,6 +48,9 @@ use LogicException;
  * StockLedger valida el resto bajo bloqueo para las posted. El depósito se
  * bloquea primero (nivel 0 de ADR-003) aunque ninguna posición se
  * contabilice, para que un depósito inactivo no acumule solicitudes.
+ *
+ * Si alguna posición queda pendiente, avisa en la bandeja a quienes pueden
+ * aprobarla en el depósito (D16.12, PendingAdjustmentNotifier).
  */
 final class AdjustStock
 {
@@ -57,6 +61,7 @@ final class AdjustStock
         private readonly StockLedger $ledger,
         private readonly LockActiveWarehouse $lockActiveWarehouse,
         private readonly AuditLogger $audit,
+        private readonly PendingAdjustmentNotifier $notifier,
     ) {}
 
     /**
@@ -175,6 +180,8 @@ final class AdjustStock
                 'pending_items' => $pendingCount,
                 'operation_id' => $operation?->id,
             ], $operation?->id);
+
+            $this->notifier->notify($adjustment, $pendingCount);
 
             return $adjustment;
         }, attempts: 3);

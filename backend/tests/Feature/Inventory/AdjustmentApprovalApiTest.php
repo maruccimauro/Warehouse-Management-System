@@ -6,6 +6,7 @@ use App\Modules\Catalog\Models\Product;
 use App\Modules\Identity\Actions\SyncRolesAndPermissions;
 use App\Modules\Identity\Authorization\Role;
 use App\Modules\Identity\Models\User;
+use App\Modules\Inbox\Models\InboxMessage;
 use App\Modules\Inventory\Actions\AdjustStock;
 use App\Modules\Inventory\Data\AdjustmentItem;
 use App\Modules\Inventory\Data\MovementLine;
@@ -18,6 +19,7 @@ use App\Modules\Inventory\Exceptions\AdjustmentItemNotPending;
 use App\Modules\Inventory\Models\InventoryOperation;
 use App\Modules\Inventory\Models\Stock;
 use App\Modules\Inventory\Models\StockAdjustment;
+use App\Modules\Inventory\Services\PendingAdjustmentNotifier;
 use App\Modules\Inventory\Services\StockLedger;
 use App\Modules\Warehouse\Actions\CreateWarehouse;
 use App\Modules\Warehouse\Enums\ZoneType;
@@ -422,6 +424,43 @@ describe('request list by item', function () {
         $list('filter[warehouse_code][0][sign]=I&filter[warehouse_code][0][option]=EQ&filter[warehouse_code][0][low]=NORTE')->assertJsonCount(0, 'data');
         $list("filter[adjustment_number][0][sign]=I&filter[adjustment_number][0][option]=EQ&filter[adjustment_number][0][low]={$bolts->number}")->assertJsonPath('data.*.adjustment_id', [$bolts->id]);
         $list("filter[adjustment_id]={$nuts->id}")->assertJsonPath('data.*.adjustment_id', [$nuts->id]);
+    });
+});
+
+/**
+ * @return list<int>
+ */
+function pendingNoticeRecipients(): array
+{
+    return InboxMessage::query()->where('type', PendingAdjustmentNotifier::MESSAGE_TYPE)->pluck('recipient_id')->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)->all();
+}
+
+describe('pending approval notice', function () {
+    it('notifies the active approvers who operate in the warehouse, except the creator (D16.12)', function () {
+        $other = app(CreateWarehouse::class)('NORTE', 'Depósito norte');
+        $northSupervisor = userWithAccess(Role::Supervisor, [$other]);
+        $inactive = userWithAccess(Role::Supervisor, [$this->warehouse]);
+        $inactive->forceFill(['is_active' => false])->save();
+        $operator = userWithAccess(Role::Operator, [$this->warehouse]);
+
+        $adjustment = approvalMixedOut();
+
+        expect(pendingNoticeRecipients())->toContain($this->approver->id)
+            ->not->toContain($this->creator->id)
+            ->not->toContain($northSupervisor->id)
+            ->not->toContain($inactive->id)
+            ->not->toContain($operator->id);
+
+        $message = InboxMessage::query()->where('recipient_id', $this->approver->id)->firstOrFail();
+        expect($message->subject_type)->toBe(StockAdjustment::REFERENCE_TYPE)
+            ->and($message->subject_id)->toBe($adjustment->id)
+            ->and($message->parameters)->toEqualCanonicalizing(['number' => $adjustment->formattedNumber(), 'warehouse' => 'CENTRAL', 'items' => 2]);
+    });
+
+    it('sends no notice when every item was posted', function () {
+        approvalAdjustment('out', [[$this->bolt, $this->a, 2]]);
+
+        expect(pendingNoticeRecipients())->toBe([]);
     });
 });
 
