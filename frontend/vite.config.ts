@@ -49,7 +49,7 @@ export default defineConfig({
     // (protección contra DNS rebinding); las IP se aceptan siempre.
     allowedHosts: ['localhost'],
     // El cliente de HMR abre el WebSocket contra el puerto público de Nginx, no contra 5173.
-    hmr: {
+    ws: {
       clientPort: publicPort,
     },
     // Los eventos de archivos no atraviesan el montaje de Windows o macOS hacia el contenedor:

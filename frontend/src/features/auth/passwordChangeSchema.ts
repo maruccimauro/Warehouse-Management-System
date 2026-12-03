@@ -19,11 +19,11 @@ export function createPasswordChangeSchema(t: TFunction<'auth'>) {
     })
     .refine((values) => values.password_confirmation === values.password, {
       path: ['password_confirmation'],
-      message: t('passwordChange.validation.mismatch'),
+      error: t('passwordChange.validation.mismatch'),
     })
     .refine((values) => values.password !== values.current_password, {
       path: ['password'],
-      message: t('passwordChange.validation.sameAsCurrent'),
+      error: t('passwordChange.validation.sameAsCurrent'),
     });
 }
 
