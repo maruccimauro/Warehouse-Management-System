@@ -8,6 +8,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Inbox\Contracts\Inbox;
 use App\Modules\Inventory\Models\StockAdjustment;
 use App\Modules\Warehouse\Models\Warehouse;
+use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 /**
  * Aviso de posiciones de ajuste pendientes (D16.12, E3.24): un documento con
@@ -15,7 +16,9 @@ use App\Modules\Warehouse\Models\Warehouse;
  * activo que puede aprobarlas, es decir, con inventory.adjust.approve y que
  * opera en el depósito del documento. El creador no lo recibe porque no puede
  * decidir su propio ajuste (SELF_APPROVAL_NOT_ALLOWED). Corre en la
- * transacción del ajuste: si se revierte, el aviso no queda.
+ * transacción del ajuste: si se revierte, el aviso no queda. Si el permiso no
+ * existe en la base (una instalación sin la sincronización de permisos), nadie
+ * lo tiene y no hay a quién avisar: el ajuste no falla por eso.
  */
 final class PendingAdjustmentNotifier
 {
@@ -32,11 +35,17 @@ final class PendingAdjustmentNotifier
             return;
         }
 
-        $approvers = User::query()
-            ->where('is_active', true)
-            ->whereKeyNot($adjustment->created_by)
-            ->permission(Permission::InventoryAdjustApprove->value)
-            ->get()
+        try {
+            $holders = User::query()
+                ->where('is_active', true)
+                ->whereKeyNot($adjustment->created_by)
+                ->permission(Permission::InventoryAdjustApprove->value)
+                ->get();
+        } catch (PermissionDoesNotExist) {
+            return;
+        }
+
+        $approvers = $holders
             ->filter(fn (User $user): bool => $this->access->canOperate($user, $adjustment->warehouse_id))
             ->map(fn (User $user): int => $user->id)
             ->values()
