@@ -2,7 +2,7 @@
 
 La transacción `MB123` muestra un **documento de ajuste** completo: su cabecera y todas sus posiciones, cada una con su estado. Cualquier usuario con sesión la puede abrir, para los documentos de los depósitos que puede [consultar](/referencia/reglas-de-negocio#alcance-por-deposito), y está en el menú en **Logística ▸ Inventario**.
 
-Un documento de ajuste se registra con [Ajustar stock](./ajustar-stock): tiene una dirección, un motivo y una o varias **posiciones**, cada una con un artículo, una ubicación y una cantidad. Se identifica por su número de diez dígitos (`5100000007`). Las posiciones que superan el umbral de aprobación de su artículo quedan pendientes hasta que otro usuario las decide, así que un mismo documento puede tener posiciones contabilizadas, pendientes, aprobadas y rechazadas. Esta transacción solo consulta: no cambia el documento.
+Un documento de ajuste se registra con [Ajustar stock](./ajustar-stock): tiene una dirección, un motivo y una o varias **posiciones**, cada una con un artículo, una ubicación y una cantidad. Se identifica por su número de diez dígitos (`5100000007`). Las posiciones que superan el umbral de aprobación de su artículo quedan pendientes hasta que otro usuario las decide, así que un mismo documento puede tener posiciones contabilizadas, pendientes, aprobadas y rechazadas. Esta transacción solo consulta: las posiciones pendientes se aprueban o se rechazan en la [Lista de solicitudes de ajuste](./lista-de-solicitudes-de-ajuste).
 
 ## Pantalla inicial {#pantalla-inicial}
 
@@ -10,7 +10,7 @@ Un documento de ajuste se registra con [Ajustar stock](./ajustar-stock): tiene u
 
 El número del documento. Se puede escribir sin los ceros de la izquierda: `5100000007` y `0005100000007` abren el mismo. <kbd>F8</kbd> abre el documento; si no existe, o es de un depósito que el usuario no consulta, se informa **El documento de ajuste … no existe.** ([`ADJUSTMENT_NOT_FOUND`](/referencia/mensajes#adjustment-not-found)).
 
-El documento también se abre desde el **Documento origen** de [Visualizar operación](./visualizar-operacion#cabecera). <kbd>F3</kbd> vuelve a la pantalla inicial con el número cargado.
+El documento también se abre desde el **Documento origen** de [Visualizar operación](./visualizar-operacion#cabecera) y con doble clic en una fila de la [Lista de solicitudes de ajuste](./lista-de-solicitudes-de-ajuste). <kbd>F3</kbd> vuelve a la pantalla inicial con el número cargado.
 
 ## Cabecera {#cabecera}
 

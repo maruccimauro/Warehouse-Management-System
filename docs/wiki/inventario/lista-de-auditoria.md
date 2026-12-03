@@ -67,7 +67,7 @@ Doble clic o <kbd>Enter</kbd> en una línea abre el detalle del registro:
 | - | - | - |
 | **Operación de stock registrada** | Toda operación de stock: transferencia, ajuste, carga inicial o reversión | El número y el tipo de la operación, el motivo, el documento origen, la operación revertida y la cantidad de líneas |
 | **Ajuste creado** | [Ajustar stock](./ajustar-stock) | El número del ajuste, la dirección, el motivo, la cantidad de posiciones y cuántas esperan aprobación |
-| **Posiciones de ajuste aprobadas** y **Posiciones de ajuste rechazadas** | La decisión sobre las posiciones de un ajuste que esperan aprobación | Las posiciones decididas, su estado antes y después, el motivo de la decisión y, al aprobar, la operación que las contabilizó |
+| **Posiciones de ajuste aprobadas** y **Posiciones de ajuste rechazadas** | La decisión sobre las posiciones de un ajuste que esperan aprobación, en la [Lista de solicitudes de ajuste](./lista-de-solicitudes-de-ajuste) | Las posiciones decididas, su estado antes y después, el motivo de la decisión y, al aprobar, la operación que las contabilizó |
 | **Stock bloqueado** y **Stock desbloqueado** | [Bloquear o desbloquear stock](./bloquear-o-desbloquear-stock) | Al bloquear, la existencia, la cantidad, el motivo y las notas; al desbloquear, la cantidad desbloqueada, el total desbloqueado y el estado del bloqueo |
 | **Umbrales de ajuste modificados** | [Modificar umbrales de ajuste](./modificar-umbrales-de-ajuste) | Los dos umbrales antes y después |
 | **Ubicación bloqueada** y **Ubicación desbloqueada** | [Bloquear o desbloquear ubicación](/estructura-del-deposito/bloqueo-de-ubicaciones) | El estado y su motivo antes y después |

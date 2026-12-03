@@ -13,6 +13,8 @@ interface ConfirmDialogProps {
   children?: ReactNode;
   // wide: para un contenido con tabla.
   size?: 'default' | 'wide';
+  // Confirmar deshabilitado mientras falta un dato del contenido (el motivo de un rechazo).
+  confirmDisabled?: boolean;
 }
 
 const confirmValue = 'confirm';
@@ -20,7 +22,7 @@ const confirmValue = 'confirm';
 // Confirmación modal sobre <dialog> nativo con showModal(): el navegador aporta la página
 // inerte, la contención del foco, Esc y la devolución del foco al cerrar. El foco inicial va
 // a la acción segura (cancelar), como el botón por defecto de los popups de SAP.
-export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, children, size = 'default' }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, children, size = 'default', confirmDisabled = false }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -74,6 +76,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel,
       {children !== undefined && <div className="max-h-[60dvh] overflow-auto px-4 pb-3">{children}</div>}
       <div className="flex flex-wrap justify-end gap-2 border-t border-border px-4 py-2">
         <Button
+          disabled={confirmDisabled}
           onClick={() => {
             dialogRef.current?.close(confirmValue);
           }}

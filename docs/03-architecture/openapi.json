@@ -539,23 +539,6 @@
                         }
                     },
                     {
-                        "name": "filter[status][]",
-                        "in": "query",
-                        "required": true,
-                        "description": "Estado de una posici\u00f3n de ajuste; coincide con stock_adjustment_items_status_check. posted y approved movieron stock; pending espera la decisi\u00f3n de otro usuario y rejected no lo movi\u00f3 nunca.\n",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "enum": [
-                                    "pending",
-                                    "approved",
-                                    "rejected"
-                                ]
-                            }
-                        }
-                    },
-                    {
                         "name": "filter[product_id][]",
                         "in": "query",
                         "required": true,
@@ -615,6 +598,42 @@
                                             "high": {
                                                 "type": "string",
                                                 "maxLength": 100
+                                            }
+                                        },
+                                        "required": [
+                                            "option",
+                                            "low"
+                                        ]
+                                    }
+                                },
+                                "status": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "sign": {
+                                                "$ref": "#/components/schemas/SelectionSign"
+                                            },
+                                            "option": {
+                                                "$ref": "#/components/schemas/SelectionOption"
+                                            },
+                                            "low": {
+                                                "type": "string",
+                                                "description": "Estado de una posici\u00f3n de ajuste; coincide con stock_adjustment_items_status_check. posted y approved movieron stock; pending espera la decisi\u00f3n de otro usuario y rejected no lo movi\u00f3 nunca.\n",
+                                                "enum": [
+                                                    "pending",
+                                                    "approved",
+                                                    "rejected"
+                                                ]
+                                            },
+                                            "high": {
+                                                "type": "string",
+                                                "description": "Estado de una posici\u00f3n de ajuste; coincide con stock_adjustment_items_status_check. posted y approved movieron stock; pending espera la decisi\u00f3n de otro usuario y rejected no lo movi\u00f3 nunca.\n",
+                                                "enum": [
+                                                    "pending",
+                                                    "approved",
+                                                    "rejected"
+                                                ]
                                             }
                                         },
                                         "required": [

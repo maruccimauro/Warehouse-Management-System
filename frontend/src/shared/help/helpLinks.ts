@@ -30,6 +30,7 @@ const mb03Page = 'inventario/visualizar-operacion';
 const scu3Page = 'inventario/lista-de-auditoria';
 const lt10Page = 'inventario/transferir-stock';
 const mb120Page = 'inventario/ajustar-stock';
+const mb121Page = 'inventario/lista-de-solicitudes-de-ajuste';
 const mb123Page = 'inventario/visualizar-documento-de-ajuste';
 const mb1cPage = 'inventario/cargar-stock-inicial';
 const mbstPage = 'inventario/revertir-operacion';
@@ -179,6 +180,11 @@ const documentedMessageCodes = [
   'STOCK_BLOCK_NOT_ACTIVE',
   'STOCK_BLOCK_RELEASE_EXCEEDS_REMAINING',
   'NOTHING_TO_UNBLOCK',
+  // Lista de solicitudes de ajuste (E3.24).
+  'NOTHING_TO_DECIDE',
+  'ADJUSTMENT_ITEMS_FROM_SEVERAL_DOCUMENTS',
+  'ADJUSTMENT_ITEM_NOT_PENDING',
+  'SELF_APPROVAL_NOT_ALLOWED',
 ] as const;
 
 // Códigos de movimiento de la referencia de movimientos (DM-09): los que generan las operaciones
@@ -253,6 +259,7 @@ const fixedLinks = {
   'transaction.MB03': mb03Page,
   'transaction.LT10': lt10Page,
   'transaction.MB120': mb120Page,
+  'transaction.MB121': mb121Page,
   'transaction.MB123': mb123Page,
   'transaction.MB1C': mb1cPage,
   'transaction.MBST': mbstPage,
@@ -326,6 +333,7 @@ const fixedLinks = {
   'field.SCU3.occurredAt': `${scu3Page}#date`,
   ...fieldLinks('LT10', lt10Page, ['warehouse', 'notes', 'sku', 'fromLocation', 'toLocation', 'quantity']),
   ...fieldLinks('MB120', mb120Page, ['warehouse', 'direction', 'reason', 'notes', 'sku', 'location', 'quantity']),
+  ...fieldLinks('MB121', mb121Page, ['warehouse', 'adjustmentStatus', 'sku', 'requester', 'adjustment', 'decisionNotes']),
   ...fieldLinks('MB123', mb123Page, ['adjustment']),
   ...fieldLinks('MB1C', mb1cPage, ['warehouse', 'zone', 'notes', 'sku', 'location', 'quantity']),
   ...fieldLinks('MBST', mbstPage, ['operation', 'reason', 'reverseQuantity']),

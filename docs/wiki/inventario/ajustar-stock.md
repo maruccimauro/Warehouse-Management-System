@@ -80,7 +80,7 @@ Si una posición no se puede contabilizar, el mensaje empieza con su número (**
 
 Cada artículo tiene, en cada depósito, un umbral para los ajustes de entrada y otro para los de salida, que fija el control central en [Gestionar umbrales de ajuste](./umbrales-de-ajuste). Una posición cuya cantidad supera el umbral de su dirección no mueve stock: queda **pendiente**. Una cantidad igual al umbral se contabiliza, y un artículo sin umbral no pide aprobación ([ajustes que esperan aprobación](/referencia/reglas-de-negocio#ajuste-con-aprobacion)).
 
-La posición pendiente la aprueba o la rechaza otro usuario con el permiso `inventory.adjust.approve`: nadie decide sobre su propio ajuste. Al aprobarla, el sistema la contabiliza con los mismos controles de disponibilidad, ubicación y capacidad; una rechazada no mueve stock. El estado de cada posición del documento se consulta en [Visualizar documento de ajuste](./visualizar-documento-de-ajuste).
+La posición pendiente la aprueba o la rechaza otro usuario con el permiso `inventory.adjust.approve`, en la [Lista de solicitudes de ajuste](./lista-de-solicitudes-de-ajuste): nadie decide sobre su propio ajuste. Quienes pueden decidirla reciben un aviso en su bandeja de entrada. Al aprobarla, el sistema la contabiliza con los mismos controles de disponibilidad, ubicación y capacidad; una rechazada no mueve stock. El estado de cada posición del documento se consulta en [Visualizar documento de ajuste](./visualizar-documento-de-ajuste).
 
 ## Si se corta la conexión {#sin-respuesta}
 

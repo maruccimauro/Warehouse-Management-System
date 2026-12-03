@@ -70,7 +70,7 @@ Ajustar el stock con un motivo en los depósitos donde el usuario opera, con [Aj
 
 ### `inventory.adjust.approve` {#inventory-adjust-approve}
 
-Aprobar o rechazar las posiciones de ajuste que superan el umbral de aprobación de su artículo, en los depósitos donde el usuario opera. Nadie decide sobre su propio ajuste, aunque tenga este permiso. Quien lo tiene recibe en su bandeja el aviso de cada ajuste con posiciones pendientes en esos depósitos. Lo tienen el Administrador, el Gerente de operaciones, el Jefe de operaciones y el Supervisor.
+Aprobar o rechazar las posiciones de ajuste que superan el umbral de aprobación de su artículo, en los depósitos donde el usuario opera, con la [Lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste). Nadie decide sobre su propio ajuste, aunque tenga este permiso. Quien lo tiene recibe en su bandeja el aviso de cada ajuste con posiciones pendientes en esos depósitos. Lo tienen el Administrador, el Gerente de operaciones, el Jefe de operaciones y el Supervisor.
 
 ### `inventory.block` {#inventory-block}
 

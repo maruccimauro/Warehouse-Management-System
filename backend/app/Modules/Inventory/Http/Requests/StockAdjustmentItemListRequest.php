@@ -25,6 +25,8 @@ use Illuminate\Validation\Rule;
  * crear el documento sin pedir aprobación y no es una solicitud (D3 de E3.24);
  * se consulta en el documento. Sin filter[status], pending, que es la bandeja
  * del aprobador (índice stock_adjustment_items_pending_index); vacío, las tres.
+ * El estado es un criterio de selección (incluir o excluir estados), como en
+ * la pantalla de selección de MB121.
  *
  * Criterios: depósito (id o código), estado, artículo (id o SKU), solicitante
  * (id o código de usuario) y documento (id o número). Cada fila suma los datos
@@ -52,7 +54,7 @@ class StockAdjustmentItemListRequest extends ListRequest
         return [
             'warehouse_id' => FilterMode::In,
             'warehouse_code' => FilterMode::Selection,
-            'status' => FilterMode::In,
+            'status' => FilterMode::Selection,
             'product_id' => FilterMode::In,
             'sku' => FilterMode::Selection,
             'created_by' => FilterMode::In,

@@ -24,6 +24,7 @@ Cada pantalla del sistema es una transacción con un código, que la abre desde 
 | `SCU3` | Lista de auditoría | Logística ▸ Inventario | [`audit.view`](./permisos#audit-view) | [Lista de auditoría](/inventario/lista-de-auditoria) |
 | `LT10` | Transferir stock | Logística ▸ Inventario | [`inventory.transfer`](./permisos#inventory-transfer) | [Transferir stock](/inventario/transferir-stock) |
 | `MB120` | Ajustar stock | Logística ▸ Inventario | [`inventory.adjust`](./permisos#inventory-adjust) | [Ajustar stock](/inventario/ajustar-stock) |
+| `MB121` | Lista de solicitudes de ajuste | Logística ▸ Inventario | Ninguno para consultar; [`inventory.adjust.approve`](./permisos#inventory-adjust-approve) para aprobar y rechazar | [Lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste) |
 | `MB123` | Visualizar documento de ajuste | Logística ▸ Inventario | Ninguno: cualquier usuario con sesión | [Visualizar documento de ajuste](/inventario/visualizar-documento-de-ajuste) |
 | `MB1C` | Cargar stock inicial | Logística ▸ Inventario | [`inventory.initial_load`](./permisos#inventory-initial-load) | [Cargar stock inicial](/inventario/cargar-stock-inicial) |
 | `MBST` | Revertir operación | Logística ▸ Inventario | [`inventory.reverse`](./permisos#inventory-reverse) | [Revertir operación](/inventario/revertir-operacion) |

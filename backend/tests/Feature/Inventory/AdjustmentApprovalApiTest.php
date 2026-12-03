@@ -396,13 +396,13 @@ describe('request list by item', function () {
             ->assertJsonPath('data.0.operation_number', fn (?string $number): bool => $number !== null)
             ->assertJsonPath('data.1.decision_notes', 'Conteo mal hecho');
 
-        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][]=rejected')
+        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][0][sign]=I&filter[status][0][option]=EQ&filter[status][0][low]=rejected')
             ->assertOk()
             ->assertJsonPath('data.*.item_number', [30]);
 
-        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][]=posted')
+        $this->getJson('/api/v1/inventory/adjustment-items?filter[status][0][sign]=I&filter[status][0][option]=EQ&filter[status][0][low]=posted')
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('filter.status.0');
+            ->assertJsonValidationErrors('filter.status.0.low');
     });
 
     it('filters by warehouse code, SKU, requester and document within the view scope', function () {

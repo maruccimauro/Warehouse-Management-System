@@ -40,6 +40,9 @@
     "unknown": "Aviso del sistema ({{type}}).",
     "user": {
       "critical_role_assigned": "Se asignó el rol {{roleName}} al usuario {{username}} ({{name}}). Lo asignó {{assigned_by}}."
+    },
+    "inventory": {
+      "adjustment_pending_approval": "El documento de ajuste {{number}} del depósito {{warehouse}} tiene posiciones pendientes de aprobación: {{items}}."
     }
   },
   "exportName": "bandeja-de-entrada",

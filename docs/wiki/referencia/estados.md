@@ -94,7 +94,7 @@ Cada posición de un [documento de ajuste](/inventario/visualizar-documento-de-a
 
 | Desde | Hacia | Quién lo hace |
 | - | - | - |
-| Pendiente | Aprobada | Otro usuario con [`inventory.adjust.approve`](./permisos#inventory-adjust-approve) que opera en el depósito, nunca quien registró el ajuste |
+| Pendiente | Aprobada | Otro usuario con [`inventory.adjust.approve`](./permisos#inventory-adjust-approve) que opera en el depósito, nunca quien registró el ajuste, en la [lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste) |
 | Pendiente | Rechazada | El mismo, con un motivo obligatorio |
 
 Una posición contabilizada, aprobada o rechazada no cambia más.

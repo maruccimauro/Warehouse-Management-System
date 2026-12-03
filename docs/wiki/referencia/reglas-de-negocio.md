@@ -189,7 +189,9 @@ Una posición de un ajuste cuya cantidad supera el [umbral de aprobación](/inve
 
 **Por qué:** un ajuste grande cambia el valor del inventario sin un documento externo que lo respalde; un segundo usuario lo revisa antes de registrarlo.
 
-**Mensajes:** el mensaje S de [Ajustar stock](/inventario/ajustar-stock#contabilizar) informa cuántas posiciones esperan aprobación.
+Las solicitudes se aprueban o se rechazan en la [Lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste), y quienes pueden decidirlas reciben un aviso en su bandeja de entrada.
+
+**Mensajes:** el mensaje S de [Ajustar stock](/inventario/ajustar-stock#contabilizar) informa cuántas posiciones esperan aprobación. [`SELF_APPROVAL_NOT_ALLOWED`](./mensajes#self-approval-not-allowed) si quien registró el ajuste quiere decidirlo; [`ADJUSTMENT_ITEM_NOT_PENDING`](./mensajes#adjustment-item-not-pending) si la posición ya se decidió.
 
 ### Quién fija los umbrales de ajuste {#umbrales-de-ajuste}
 

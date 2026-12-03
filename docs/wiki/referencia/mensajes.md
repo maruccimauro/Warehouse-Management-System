@@ -130,6 +130,18 @@ Un usuario no puede desactivar su propia cuenta.
 
 ## Inventario {#inventario}
 
+### `ADJUSTMENT_ITEM_NOT_PENDING` {#adjustment-item-not-pending}
+
+Una de las posiciones que se quieren aprobar o rechazar ya no está pendiente: se contabilizó al registrar el ajuste, o ya la aprobó o la rechazó otro usuario. El mensaje indica el número de la posición. No se decide ninguna de las posiciones marcadas.
+
+**Qué hacer:** actualice la [lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste) con <kbd>F3</kbd> y <kbd>F8</kbd>, desmarque esa posición y vuelva a decidir las demás.
+
+### `SELF_APPROVAL_NOT_ALLOWED` {#self-approval-not-allowed}
+
+El documento de ajuste lo registró el mismo usuario que quiere aprobarlo o rechazarlo. Nadie decide sobre su propio ajuste, aunque tenga el permiso de aprobar ([ajustes que esperan aprobación](./reglas-de-negocio#ajuste-con-aprobacion)). No se decide ninguna posición.
+
+**Qué hacer:** la decisión la toma otro usuario con el permiso [`inventory.adjust.approve`](./permisos#inventory-adjust-approve) en ese depósito, que recibe el aviso en su bandeja de entrada.
+
 ### `SYSTEM_LOCATION_NOT_ALLOWED` {#system-location-not-allowed}
 
 Una posición tiene como destino una ubicación de sistema (RECEPCION, PACKING o DESPACHO). Esas ubicaciones solo las cargan sus propios procesos, así que no admiten una transferencia, un ajuste positivo ni una carga inicial. El mensaje indica el número de la posición y la ubicación. No se registra ninguna posición de la operación.
@@ -308,6 +320,18 @@ Se grabó en [Revertir operación](/inventario/revertir-operacion) sin escribir 
 Se grabó en [Bloquear o desbloquear stock](/inventario/bloquear-o-desbloquear-stock) con la acción **Desbloquear** sin escribir ninguna cantidad a desbloquear. No se registra nada.
 
 **Qué hacer:** escriba la cantidad en los bloqueos que quiere desbloquear, o use **Desbloquear todo lo pendiente**.
+
+### `NOTHING_TO_DECIDE` {#nothing-to-decide}
+
+Se pulsó **Aprobar** o **Rechazar** en la [lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste) sin marcar ninguna posición. No se decide nada.
+
+**Qué hacer:** marque la casilla de las posiciones pendientes que quiere decidir y vuelva a pulsar el botón.
+
+### `ADJUSTMENT_ITEMS_FROM_SEVERAL_DOCUMENTS` {#adjustment-items-from-several-documents}
+
+Las posiciones marcadas en la [lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste) son de más de un documento de ajuste. Una aprobación o un rechazo decide posiciones de un solo documento. No se decide nada.
+
+**Qué hacer:** deje marcadas solo las posiciones de un documento, decídalas, y repita con el documento siguiente.
 
 ### `SUPPLIER_PRODUCT_NOT_FOUND` {#supplier-product-not-found}
 

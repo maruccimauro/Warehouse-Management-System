@@ -6,5 +6,37 @@
     "notes": "Notas",
     "notFound": "El documento de ajuste {{number}} no existe.",
     "loadFailed": "No se pudo leer el documento de ajuste."
+  },
+  "requests": {
+    "selection": "Lista de solicitudes de ajuste",
+    "hint": "Una fila por posición que superó el umbral de aprobación de su artículo. Las posiciones que se contabilizaron al registrar el ajuste se ven en Visualizar documento de ajuste.",
+    "title": "Solicitudes de ajuste",
+    "toolbar": "Acciones de las solicitudes",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "cancel": "Cancelar",
+    "approveTitle": "Aprobar posiciones",
+    "rejectTitle": "Rechazar posiciones",
+    "approveConfirm_one": "Se aprueba y se contabiliza {{count}} posición del documento de ajuste {{number}}. El sistema vuelve a controlar el stock disponible.",
+    "approveConfirm_other": "Se aprueban y se contabilizan {{count}} posiciones del documento de ajuste {{number}}, todas o ninguna. El sistema vuelve a controlar el stock disponible.",
+    "rejectConfirm_one": "Se rechaza {{count}} posición del documento de ajuste {{number}}. Escriba el motivo del rechazo.",
+    "rejectConfirm_other": "Se rechazan {{count}} posiciones del documento de ajuste {{number}}. Escriba el motivo del rechazo: se guarda en cada posición.",
+    "approved_one": "Documento de ajuste {{number}}: posición aprobada y contabilizada en la operación {{operation}}.",
+    "approved_other": "Documento de ajuste {{number}}: {{count}} posiciones aprobadas y contabilizadas en la operación {{operation}}.",
+    "rejected_one": "Documento de ajuste {{number}}: posición rechazada.",
+    "rejected_other": "Documento de ajuste {{number}}: {{count}} posiciones rechazadas.",
+    "cancelled": "No se decidió ninguna posición.",
+    "decisionFailed": "No fue posible registrar la decisión.",
+    "nothingSelected": "Seleccione las posiciones que quiere aprobar o rechazar.",
+    "severalDocuments": "Las posiciones seleccionadas son de varios documentos de ajuste. Apruebe o rechace las de un documento por vez.",
+    "notPending": "La posición {{item}} del documento de ajuste {{number}} ya no está pendiente de aprobación.",
+    "ownDocument": "El documento de ajuste {{number}} es suyo: lo aprueba o lo rechaza otro usuario.",
+    "itemFailed": "Posición {{item}} del documento de ajuste {{number}}: {{message}}"
+  },
+  "statusHelp": {
+    "title": "Estados de una solicitud de ajuste",
+    "code": "Estado",
+    "name": "Texto",
+    "invalid": "El estado {{status}} no existe. Elija Pendiente, Aprobada o Rechazada."
   }
 }

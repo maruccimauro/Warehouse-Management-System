@@ -28,6 +28,7 @@ Doble clic o <kbd>Enter</kbd> sobre un aviso lo marca como leído y, si el aviso
 | Aviso | Quién lo recibe | Al abrirlo |
 | - | - | - |
 | **Se asignó el rol … al usuario …** | Todos los administradores activos, incluido quien asignó el rol, cuando un usuario suma un [rol crítico](/referencia/reglas-de-negocio#roles-criticos) | Abre [Visualizar usuario](/usuarios/visualizar-usuario) con ese usuario |
+| **El documento de ajuste … del depósito … tiene posiciones pendientes de aprobación: ….** | Los usuarios activos con el permiso [`inventory.adjust.approve`](/referencia/permisos#inventory-adjust-approve) que operan en el depósito del ajuste, salvo quien lo registró, cuando un ajuste deja posiciones que superan su umbral | Abre la [Lista de solicitudes de ajuste](/inventario/lista-de-solicitudes-de-ajuste#bandeja) con las posiciones pendientes de ese documento |
 
 ## Marcar y archivar {#acciones}
 

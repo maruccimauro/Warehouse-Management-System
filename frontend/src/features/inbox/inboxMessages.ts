@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { adjustmentRequestsLink } from '@/features/inventory/adjustmentApi';
 import { userLink } from '@/features/users/userLinks';
 import { useRoleLabel } from '@/features/users/userValues';
 import type { InboxMessage } from './inboxApi';
@@ -19,6 +20,15 @@ export const inboxMessageTypes: Readonly<Record<string, InboxMessageType>> = {
       const username = parameterText(message, 'username');
 
       return username === '' ? undefined : userLink('SU01-50', username);
+    },
+  },
+  // Ajuste con posiciones pendientes de aprobación (E3.24, D16.12): abre la lista de solicitudes
+  // con las posiciones pendientes del documento (MB121).
+  'inventory.adjustment_pending_approval': {
+    link: (message) => {
+      const number = parameterText(message, 'number');
+
+      return number === '' ? undefined : adjustmentRequestsLink(number);
     },
   },
 };
